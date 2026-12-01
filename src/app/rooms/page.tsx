@@ -11,7 +11,7 @@ export default function Rooms() {
   if (!ws) return null;
   const active = ws.rooms.filter((r) => r.status === "active").length;
   return (
-    <Frame stage="Prove" title="Evaluation decision rooms" purpose={`${active} active evaluation${active === 1 ? "" : "s"} · ${ws.rooms.filter((r) => r.status === "draft").length} draft. Drafts are preparation and are not counted.`} action={<Link href="/missions" className="rounded-[6px] border border-ink bg-ink px-3 py-1.5 text-[13.5px] font-medium text-white hover:bg-accent">Open a room from a mission</Link>}>
+    <Frame stage="Prove" title="Evaluation decision rooms" purpose={`${active} active evaluation${active === 1 ? "" : "s"} · ${ws.rooms.filter((r) => r.status === "draft").length} draft. Drafts are preparation and are not counted.`} action={<Link href="/missions" className="rounded-[6px] border border-solid bg-solid px-3 py-1.5 text-[13.5px] font-medium text-white hover:bg-accent">Open a room from a mission</Link>}>
       {ws.rooms.length === 0 ? <Empty title="No rooms">A room is opened from a mission, once there is a problem worth testing.</Empty> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{ws.rooms.map((r) => { const s = roomSummary(r.criteria), rd = readiness(r); const m = ws.missions.find((x) => x.id === r.missionId); return (
           <Link key={r.id} href={`/rooms/${r.id}`} className="rounded-[10px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-ink/50">

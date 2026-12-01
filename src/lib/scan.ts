@@ -41,7 +41,8 @@ export interface RepoScan extends MissionScan {
   authors90d: number; changes: { title: string; url: string; date: string; file: string; families: string[] }[];
 }
 
-export async function scanRepo(input: string, f: F = fetch, token = "", now = new Date()): Promise<RepoScan> {
+export interface ScanStep { id: string; label: string; detail: string }
+export async function scanRepo(input: string, f: F = fetch, token = "", now = new Date(), onStep: (s: ScanStep) => void = () => {}): Promise<RepoScan> {
   const repo = parseRepo(input);
   const headers: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": "revenue-engineering-candidate-demo" };
   if (token) headers.authorization = `Bearer ${token}`;
@@ -67,6 +68,7 @@ export async function scanRepo(input: string, f: F = fetch, token = "", now = ne
   const head = await api<{ sha: string }[]>(`/repos/${meta.full_name}/commits?per_page=1`);
   if (!head?.[0]) throw new ScanError(`${repo} has no commits.`, 422);
   const sha = head[0].sha;
+  onStep({ id: "repo", label: "Repository found", detail: `${meta.full_name} · ${meta.default_branch} @ ${sha.slice(0, 7)}` });
   const tree = await api<{ tree: { path: string; type: string }[]; truncated: boolean }>(`/repos/${meta.full_name}/git/trees/${sha}?recursive=1`);
   const owner = await api<{ name: string | null; blog: string | null }>(`/users/${meta.owner.login}`, true);
   const paths = tree.tree.filter((t) => t.type === "blob").map((t) => t.path);
@@ -75,8 +77,11 @@ export async function scanRepo(input: string, f: F = fetch, token = "", now = ne
   const dirOf = (p: string) => p.split("/").slice(0, 2).join("/") || ".";
   const tfDirs = tally(tfAll.map((p) => (p.includes("/") ? dirOf(p) : ".")));
   const tfRead = tfAll.slice(0, TF_CAP), wfRead = wfAll.slice(0, WF_CAP);
+  onStep({ id: "tree", label: "File list read", detail: `${paths.length.toLocaleString("en-US")} files · ${tfAll.length} Terraform · ${wfAll.length} workflows` });
   const tf = await many(tfRead, async (p) => parseTerraform(p, await raw(sha, p)));
+  onStep({ id: "tf", label: "Terraform parsed", detail: `${tf.reduce((a, t) => a + t.resources.length, 0)} resources declared in ${tfRead.length} files` });
   const workflowFiles = await many(wfRead, async (p) => parseWorkflow(p, await raw(sha, p)));
+  onStep({ id: "wf", label: "Workflows parsed", detail: `${workflowFiles.filter((w) => w.signals.includes("terraform apply")).length} apply Terraform · ${workflowFiles.filter((w) => w.signals.includes("docker/build-push-action")).length} build images` });
   const resources = tf.flatMap((t) => t.resources);
   const aws = resources.filter((r) => r.type.startsWith("aws_"));
 
@@ -93,6 +98,7 @@ export async function scanRepo(input: string, f: F = fetch, token = "", now = ne
     return { title: c.commit.message.split("\n")[0].slice(0, 140), url: pr ? `https://github.com/${meta.full_name}/pull/${pr}` : `https://github.com/${meta.full_name}/commit/${c.sha}`, date: c.commit.author?.date ?? "", file: files[0].filename, families: [...new Set(analysePatch(patch).map((x) => x.failureType))] };
   })).filter((x): x is NonNullable<typeof x> => Boolean(x));
 
+  onStep({ id: "commits", label: "90 days of history read", detail: `${commits.length === 100 ? "100+" : commits.length} commits · ${tfCommits.length} touch infrastructure · ${changes.length} diffs read` });
   const limits: string[] = [];
   if (tree.truncated) limits.push("GitHub truncated the file listing for this repository, so counts are lower bounds.");
   if (tfAll.length > TF_CAP) limits.push(`Read ${TF_CAP} of ${tfAll.length} Terraform files; resource counts are lower bounds.`);

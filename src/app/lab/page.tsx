@@ -72,7 +72,7 @@ function Lab() {
     <Frame stage="Prove · flagship" title="Proof-of-value lab" purpose="Follow one change into production. Run it, fix it, run it again."
       action={<><SimBadge>Local simulator</SimBadge><Btn kind="quiet" onClick={resetSandbox}>Reset</Btn><Btn kind="primary" disabled={state === "running"} onClick={step.go}>{state === "running" ? "Evaluating…" : step.label}</Btn></>}>
       <div className="no-print mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Scenario">
-        {SCENARIOS.map((x) => <Tip key={x.id} text={x.title} side="bottom"><button role="tab" aria-selected={x.id === s.id} onClick={() => router.replace(`/lab?s=${x.id}`, { scroll: false })} className={`rounded-full border px-3 py-1 text-[12.5px] transition-colors duration-150 ${x.id === s.id ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink/50"}`}>{x.family}</button></Tip>)}
+        {SCENARIOS.map((x) => <Tip key={x.id} text={x.title} side="bottom"><button role="tab" aria-selected={x.id === s.id} onClick={() => router.replace(`/lab?s=${x.id}`, { scroll: false })} className={`rounded-full border px-3 py-1 text-[12.5px] transition-colors duration-150 ${x.id === s.id ? "border-ink bg-solid text-white" : "border-line bg-surface hover:border-ink/50"}`}>{x.family}</button></Tip>)}
       </div>
 
       <ol className="mb-4 grid grid-cols-4 gap-y-3 rounded-[10px] border border-line bg-surface px-2 py-3 lg:grid-cols-8" aria-label="Stages from pull request to decision">
@@ -138,7 +138,7 @@ function Lab() {
 
             {tab === "diff" && (<>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-[13px]"><strong className="font-medium">#{s.pr.number}</strong> {s.pr.title} <span className="mono text-[11px] text-muted">{variant === "head" ? `${s.commits.base} → ${s.commits.head}` : `${s.commits.head} → ${s.commits.fix} · proposed fix`}</span></p><Seg label="Diff view" value={mode} onChange={setMode} options={[{ value: "unified", label: "Unified" }, { value: "split", label: "Split" }]} /></div>
-              <div className="mb-2 flex flex-wrap gap-1" role="tablist" aria-label="Files">{s.files.map((x, i) => { const changed = before[x.path] !== after[x.path]; return <button key={x.path} role="tab" aria-selected={i === file} onClick={() => setFile(i)} className={`mono rounded-[4px] border px-2 py-0.5 text-[11px] ${i === file ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink/50"} ${changed ? "" : "opacity-60"}`}>{x.path.split("/").pop()}{changed ? " ●" : ""}</button>; })}</div>
+              <div className="mb-2 flex flex-wrap gap-1" role="tablist" aria-label="Files">{s.files.map((x, i) => { const changed = before[x.path] !== after[x.path]; return <button key={x.path} role="tab" aria-selected={i === file} onClick={() => setFile(i)} className={`mono rounded-[4px] border px-2 py-0.5 text-[11px] ${i === file ? "border-ink bg-solid text-white" : "border-line bg-surface hover:border-ink/50"} ${changed ? "" : "opacity-60"}`}>{x.path.split("/").pop()}{changed ? " ●" : ""}</button>; })}</div>
               <Diff before={before[f.path]} after={after[f.path]} mode={mode} />
               <p className="mt-1.5 text-[12px] text-muted"><span className="mono">{f.path}</span>{f.note ? ` · ${f.note}` : ""}</p>
             </>)}

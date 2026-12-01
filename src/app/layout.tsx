@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="en"><body><DbProvider><Shell>{children}</Shell></DbProvider></body></html>);
+  return (<html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("reveng.theme");if(t==="light")document.documentElement.dataset.theme="light"}catch(e){}` }} /></head><body><DbProvider><Shell>{children}</Shell></DbProvider></body></html>);
 }

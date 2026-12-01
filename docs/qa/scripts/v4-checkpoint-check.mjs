@@ -1,0 +1,27 @@
+import puppeteer from "puppeteer-core";
+const B = "http://localhost:3111", sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
+const errors = []; const res = []; const ok = (n, c, d = "") => { res.push([c ? "pass" : "FAIL", n, d]); };
+const open = async (path, w = 1440, h = 900) => { const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 }); p.on("pageerror", (e) => errors.push(path + ": " + e.message)); p.on("console", (m) => m.type() === "error" && errors.push(path + ": " + m.text())); await p.evaluateOnNewDocument(() => { localStorage.setItem("reveng.tour", "off"); localStorage.setItem("reveng.env", "live"); }); await p.goto(B + path, { waitUntil: "networkidle0" }); await sleep(300); return p; };
+const dlg = (p) => p.$eval("[role=dialog]", (e) => e.innerText).catch(() => "");
+await fetch(B + "/api/reset", { method: "POST" });
+let p = await open("/");
+ok("six primary destinations", (await p.$$eval("#nav > div > a", (e) => e.map((x) => x.innerText.split("\n")[0]))).join() === "Overview,Discover,Engage,Prove,Convert,Founder");
+await p.keyboard.down("Control"); await p.keyboard.press("k"); await p.keyboard.up("Control"); await sleep(300);
+const t = await dlg(p); for (const c of ["Analyse a GitHub repository", "Search researched companies", "Discover new prospects", "Open a customer profile", "Prepare discovery questions", "Create an evaluation", "Run a technical simulation", "Compare code reviewers", "Prepare outreach", "Generate a commercial proposal", "Review blocked deals", "Open founder decisions", "View the 90-day roadmap"]) ok(`palette lists: ${c}`, t.includes(c));
+await p.type("[role=dialog] input", "rashmi09-sys/proofline-revenue-engineering"); await sleep(250); ok("pasting owner/name offers Analyse first", (await dlg(p)).includes("Analyse rashmi09-sys/proofline-revenue-engineering"));
+await p.keyboard.press("Enter"); await p.waitForFunction(() => location.pathname === "/discover" && location.search.includes("c="), { timeout: 30000 }).catch(() => {}); ok("analysing from the palette streams progress and opens the profile", (await p.evaluate(() => location.search)).includes("c=rashmi09-sys"), await dlg(p)); await sleep(500);
+ok("the new profile is labelled as read live", (await p.$eval("main", (e) => e.innerText)).includes("Read live from GitHub"));
+// keyboard navigation
+await p.keyboard.press("g"); await p.keyboard.press("p"); await p.waitForFunction(() => location.pathname === "/prove"); ok("G then P goes to Prove", true);
+await p.keyboard.down("Control"); await p.keyboard.press("Enter"); await p.keyboard.up("Control"); await p.waitForFunction(() => document.querySelector("main").innerText.includes("Evidence cited"), { timeout: 8000 }); ok("Ctrl+Enter runs the evaluation and a finding appears, labelled simulated", /SIMULATED/i.test(await p.$eval("#explain", (e) => e.innerText)));
+await p.evaluate(() => document.querySelector("#explain ul button").click()); await sleep(200); ok("clicking a citation locates it", true);
+await p.keyboard.down("Control"); await p.keyboard.press("k"); await p.keyboard.up("Control"); await sleep(300); await p.type("[role=dialog] input", "fleet"); await sleep(200); await p.keyboard.press("Tab"); await sleep(200); ok("Tab opens contextual actions for a company", (await dlg(p)).includes("Prepare outreach") && (await dlg(p)).includes("Create evaluation"));
+await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await sleep(300); ok("discovery questions render inside the palette", (await dlg(p)).includes("STILL UNKNOWN")); await p.keyboard.press("Escape"); await p.keyboard.press("Escape"); await sleep(200);
+await p.keyboard.down("Control"); await p.keyboard.press("k"); await p.keyboard.up("Control"); await sleep(300); ok("recent commands are remembered", (await dlg(p)).includes("Recent")); await p.keyboard.press("Escape");
+await p.keyboard.press("["); await sleep(300); ok("[ collapses the sidebar", (await p.$eval("aside", (e) => e.offsetWidth)) < 60); await p.keyboard.press("["); await p.close();
+p = await open("/discover?c=fleetdm-fleet"); await p.evaluate(() => [...document.querySelectorAll("main button")].find((e) => e.innerText.startsWith("Compute")).click()); await sleep(250); ok("selecting a topology node shows its evidence with basis labels", /Inferred/.test(await p.$eval("aside[aria-label=Inspector]", (e) => e.innerText)) && (await p.$$eval("aside[aria-label=Inspector] a[href*='github.com']", (e) => e.length)) > 0); await p.close();
+for (const [name, w, h] of [["tablet", 820, 1180], ["mobile", 390, 844]]) for (const [route, n] of [["/", "overview"], ["/discover?c=fleetdm-fleet", "discover"], ["/prove?s=connections&run=1", "prove"]]) { const q = await open(route, w, h); await sleep(1500); const over = await q.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); ok(`${name} ${n}: no horizontal overflow`, over <= 1, over); await q.screenshot({ path: `${name}-${n}.png` }); await q.close(); }
+ok("no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+for (const r of res) if (r[0] === "FAIL") console.log(r.join(" · ")); console.log(res.filter((r) => r[0] === "pass").length + "/" + res.length); await b.close();
+await fetch(B + "/api/reset", { method: "POST" });

@@ -8,7 +8,7 @@ export function Tip({ text, children, side = "top" }: { text: string; children: 
   return (
     <span className="group/tip relative inline-flex">
       {children}
-      <span role="tooltip" className={`rise pointer-events-none absolute left-1/2 z-50 hidden w-max max-w-[240px] -translate-x-1/2 rounded-[6px] bg-ink px-2.5 py-1.5 text-left text-[11.5px] font-normal normal-case leading-snug tracking-normal text-white shadow-lg group-hover/tip:block group-focus-within/tip:block ${side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"}`}>{text}</span>
+      <span role="tooltip" className={`rise pointer-events-none absolute left-1/2 z-50 hidden w-max max-w-[240px] -translate-x-1/2 rounded-[6px] bg-solid px-2.5 py-1.5 text-left text-[11.5px] font-normal normal-case leading-snug tracking-normal text-white shadow-lg group-hover/tip:block group-focus-within/tip:block ${side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"}`}>{text}</span>
     </span>
   );
 }
@@ -34,7 +34,7 @@ export function Drawer({ open, onClose, title, kicker, children, wide }: { open:
   if (!open) return null;
   return (
     <div className="no-print fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Details"}>
-      <button aria-label="Close details" className="absolute inset-0 bg-ink/25" onClick={onClose} />
+      <button aria-label="Close details" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div ref={ref} tabIndex={-1} className={`drawer-in relative flex h-full w-full flex-col border-l border-line bg-surface shadow-2xl outline-none ${wide ? "max-w-[640px]" : "max-w-[460px]"}`}>
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">
           <div className="min-w-0">{kicker && <div className="mono mb-0.5 text-[10.5px] uppercase tracking-[0.08em] text-muted">{kicker}</div>}<h2 className="text-[17px] leading-tight">{title}</h2></div>

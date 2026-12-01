@@ -166,7 +166,7 @@ export default function MissionPage() {
           </div>
           {!who.name && <p className="text-[12px] text-muted">Not identified. Add a name only with a source you have checked.</p>}
           <div><p className="mono mb-1.5 text-[10.5px] uppercase tracking-wide text-muted">Discovery questions</p>
-            <ul className="space-y-2">{m.questions.filter((q) => q.persona === lens).map((q) => <li key={q.id}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" className="mt-1 accent-[#0c3b26]" checked={q.asked} onChange={(e) => sub("questions", q.id, { asked: e.target.checked })} /><span className={q.asked ? "text-muted" : ""}>{q.text}</span></label></li>)}</ul></div>
+            <ul className="space-y-2">{m.questions.filter((q) => q.persona === lens).map((q) => <li key={q.id}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" className="mt-1 accent-[#5e6ad2]" checked={q.asked} onChange={(e) => sub("questions", q.id, { asked: e.target.checked })} /><span className={q.asked ? "text-muted" : ""}>{q.text}</span></label></li>)}</ul></div>
         </>)}
       </Drawer>
       <Drawer open={next} onClose={() => setNext(false)} title="Next action" kicker={m.company}>

@@ -1,90 +1,124 @@
 "use client";
-import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useDb } from "@/components/db";
-import { Pill } from "@/components/ui";
-import { Card, Frame, Ring, Stat, Tip } from "@/components/kit";
-import { adoptionFlags, measures, readiness, roomSummary } from "@/lib/rules";
-import { CASES } from "@/lib/clinic";
-import { MISSION_STATUS } from "@/lib/types";
+import { useCommand, MOD } from "@/components/palette";
+import { I, type IconName } from "@/components/icons";
+import { activityText } from "@/components/shell";
+import { PROSPECTS } from "@/lib/prospects";
+import { fit } from "@/lib/scan";
+import { signals, stack } from "@/lib/intel";
+import { roomSummary } from "@/lib/rules";
 
-const cta = "inline-flex items-center gap-1.5 rounded-[6px] border border-ink bg-ink px-3 py-1.5 text-[13.5px] font-medium text-white transition-colors duration-150 hover:border-accent hover:bg-accent";
-export default function MissionControl() {
-  const { ws, env } = useDb();
-  if (!ws) return null;
-  const m = measures(ws);
-  const noTelemetry = env === "live" && ws.orgs.length === 0;
-  const name = (id: string) => ws.missions.find((x) => x.id === id)?.company ?? id;
+const TONE = { go: "bg-ok", plain: "bg-fg3", risk: "bg-risk" } as const;
+type Row = { id: string; group: string; icon: IconName; title: string; meta: string; tag?: { label: string; tone: keyof typeof TONE }; trail?: string; href?: string; act?: { label: string; run: () => void }; preview: React.ReactNode };
+
+export default function Overview() {
+  const { ws, db, env } = useDb();
+  const cmd = useCommand();
+  const router = useRouter();
+  const [sel, setSel] = useState(0);
+
+  const rows: Row[] = useMemo(() => {
+    if (!ws) return [];
+    const name = (id: string) => ws.missions.find((m) => m.id === id)?.company ?? id;
+    const out: Row[] = [];
+    const missions = [...ws.missions].sort((a, b) => (b.scan?.scannedAt ?? "").localeCompare(a.scan?.scannedAt ?? "")).slice(0, 5);
+    for (const m of missions) { const v = m.scan ? fit(m.scan) : null; out.push({ id: m.id, group: "Recently researched", icon: "repo", title: m.company, meta: m.repo || "no repository", tag: v ? { label: v.label, tone: v.tone } : undefined, trail: m.status, href: `/discover?c=${m.id}`,
+      preview: (<>
+        <p className="text-[11.5px] text-fg3">{m.basis === "simulated" ? "Simulated account" : m.scan?.source === "live" ? "Read live from GitHub" : "From the repository scan"}{m.scan ? ` · ${m.scan.scannedAt.slice(0, 10)}` : ""}</p>
+        <h2 className="mt-0.5 text-[15px]">{m.company}</h2>
+        {v && <p className="mt-2 text-[12.5px] text-fg2"><span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${TONE[v.tone]}`} /><span className="text-fg">{v.label}.</span> {v.why}</p>}
+        <div className="mt-3 flex flex-wrap gap-1">{stack(m).slice(0, 8).map((s) => <span key={s} className="rounded-[5px] border border-line px-1.5 py-0.5 text-[11.5px] text-fg2">{s}</span>)}</div>
+        <ul className="mt-4 space-y-1.5">{signals(m).slice(0, 4).map((s) => <li key={s.label} className="flex items-center gap-2 text-[12.5px]"><span className={s.state === "yes" ? "text-ok" : s.state === "no" ? "text-fg3" : "text-warn"}>{s.state === "yes" ? <I.check size={13} /> : s.state === "no" ? <I.x size={13} /> : <span className="block w-[13px] text-center">?</span>}</span><span className={s.state === "no" ? "text-fg3" : ""}>{s.label}</span></li>)}</ul>
+        <p className="mt-4 border-t border-line pt-3 text-[12.5px]"><span className="text-fg3">Next · </span>{m.nextAction}</p>
+      </>) }); }
+    const prospects = PROSPECTS.filter((p) => !db?.live.missions.some((m) => m.repo.toLowerCase() === p.repo.toLowerCase())).map((p) => ({ p, ecs: p.awsFamilies.find(([k]) => k === "ecs")?.[1] ?? 0 })).filter((x) => x.ecs > 0).sort((a, b) => (b.p.workflowsTerraform ? 1 : 0) - (a.p.workflowsTerraform ? 1 : 0) || b.p.tfCommits90d - a.p.tfCommits90d).slice(0, 4);
+    for (const { p, ecs } of prospects) out.push({ id: `p-${p.id}`, group: "Worth investigating", icon: "bolt", title: p.company, meta: p.repo, trail: `${ecs} ECS · ${p.tfCommits90d} infra commits`, act: { label: "Analyse", run: () => cmd.open(p.repo) },
+      preview: (<>
+        <p className="text-[11.5px] text-fg3">Not analysed yet · dataset of 29 Nov 2026</p><h2 className="mt-0.5 text-[15px]">{p.company}</h2>
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">{([["ECS resources", ecs], ["Terraform files", p.tfFiles], ["Workflows running Terraform", p.workflowsTerraform], ["Infra commits, 90 days", p.tfCommits90d]] as const).map(([k, v]) => <div key={k}><dt className="text-fg3">{k}</dt><dd className="num text-fg">{v}</dd></div>)}</dl>
+        <p className="mt-4 text-[12.5px] text-fg2">ECS in the repository is why it is listed. It is not a sign they want to buy. Analysing reads the repository again, live.</p>
+      </>) });
+    for (const r of ws.rooms) { const s = roomSummary(r.criteria); const open = r.blockers.filter((b) => !b.resolved).length + s.blocked; out.push({ id: r.id, group: "Evaluations and blockers", icon: "target", title: name(r.missionId), meta: `${s.passed}/${r.criteria.length} criteria passed`, tag: open ? { label: `${open} blocked`, tone: "risk" } : undefined, trail: r.status, href: `/rooms/${r.id}`,
+      preview: (<>
+        <p className="text-[11.5px] text-fg3">Evaluation · {r.status}{r.status === "draft" ? " · not counted as active" : ""}</p><h2 className="mt-0.5 text-[15px]">{name(r.missionId)}</h2>
+        <div className="mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full">{r.criteria.map((c) => <i key={c.id} className={`flex-1 ${c.state === "passed" ? "bg-ok" : c.state === "unverified" ? "bg-active" : "bg-risk"}`} />)}</div>
+        <p className="num mt-2 text-[12.5px] text-fg2">{s.passed} passed · {s.failed} not met · {s.blocked} blocked · {s.unverified} unverified</p>
+        <ul className="mt-3 space-y-1.5 text-[12.5px]">{r.criteria.filter((c) => c.state === "blocked" || c.state === "failed").slice(0, 3).map((c) => <li key={c.id} className="flex gap-2"><I.alert size={13} className="mt-0.5 text-risk" /><span>{c.text}</span></li>)}</ul>
+        <p className="mt-3 text-[12.5px] text-fg2">Decision owner: {r.decisionOwner || "not named"}</p>
+      </>) }); }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ws, db]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector('[role="dialog"]')) return;
+      if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(rows.length - 1, s + 1)); }
+      else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
+      else if (e.key === "Enter" && t.tagName !== "BUTTON" && t.tagName !== "A") { const r = rows[sel]; if (r?.href) router.push(r.href); else r?.act?.run(); }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [rows, sel, router]);
+  if (!ws || !db) return null;
+
   const today = new Date().toISOString().slice(0, 10);
-  const attention: { who: string; text: string; why: string; href: string }[] = [];
-  for (const x of ws.missions) if (x.status !== "parked" && x.nextAction) attention.push({ who: x.company, text: x.nextAction, href: `/missions/${x.id}`, why: x.nextDue ? (x.nextDue < today ? `Overdue since ${x.nextDue}` : `Due ${x.nextDue}`) : "No date set" });
-  for (const d of ws.deals) if (d.approval === "requested") attention.unshift({ who: name(d.missionId), text: "Packaging request is waiting for the founder", href: `/desk?d=${d.id}`, why: d.stallReason || "The proposal cannot go out until it is decided" });
-  const now = attention[0];
-  const rooms = ws.rooms.map((r) => ({ r, s: roomSummary(r.criteria), ready: readiness(r) }));
-  const openCases = ws.cases.filter((c) => c.status !== "resolved");
-  const flagged = ws.orgs.map((o) => ({ o, f: adoptionFlags(o) })).filter((x) => x.f.length);
-  const unlock = ws.clusters.filter((c) => c.impact.startsWith("blocks") && c.status !== "shipped" && c.status !== "declined").map((c) => ({ c, n: ws.feedback.filter((f) => f.cluster === c.id).length })).sort((a, b) => b.n - a.n).slice(0, 5);
-  const max = Math.max(1, ...unlock.map((u) => u.n));
-  const openDecisions = ws.decisions.filter((d) => d.status === "open");
-  const four: [string, number, string, string][] = [
-    ["Registered", m.registrations, "Organisations with the GitHub App installed", "/adoption"], ["Evaluating", m.evaluating, "Decision rooms marked active. A draft room is preparation and does not count", "/rooms"],
-    ["Retained", m.retained, "Still reviewing after a first useful review", "/adoption"], ["Paying", m.paying, "Has paid. The pricing page says subscriptions are not active yet", "/desk"]];
-  const lanes = MISSION_STATUS.filter((s) => s !== "parked");
+  const next = (() => {
+    const d = ws.deals.find((x) => x.approval === "requested");
+    if (d) return { who: ws.missions.find((m) => m.id === d.missionId)?.company ?? "", text: "A packaging request is waiting for the founder", why: "The proposal cannot go out until it is decided", href: `/desk?d=${d.id}` };
+    const m = [...ws.missions].filter((x) => x.status !== "parked" && x.nextAction).sort((a, b) => (a.nextDue || "9").localeCompare(b.nextDue || "9"))[0];
+    return m ? { who: m.company, text: m.nextAction, why: m.nextDue ? (m.nextDue < today ? `Overdue since ${m.nextDue}` : `Due ${m.nextDue}`) : "No date set", href: `/discover?c=${m.id}` } : null;
+  })();
+  const activity = db.audit.filter((a) => a.env === env).slice(0, 5);
+  const cur = rows[Math.min(sel, rows.length - 1)];
+  const quick: [string, string, IconName][] = [["Analyse a repository", "analyse", "repo"], ["Run a simulation", "simulation", "play"], ["Create an evaluation", "evaluation", "target"], ["Prepare outreach", "outreach", "mail"]];
+  let group = "";
 
   return (
-    <Frame stage="Operate" title="Mission control" purpose="What needs a decision today." action={now && <Link href={now.href} className={cta}>Open next action</Link>}>
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <section className="rounded-[10px] bg-accent p-5 text-white">
-          <p className="mono text-[10.5px] uppercase tracking-[0.1em] text-lime">Now</p>
-          {now ? (<>
-            <p className="mt-1.5 font-display text-[20px] font-semibold leading-snug">{now.who}</p>
-            <p className="mt-0.5 text-[14px] text-white/85">{now.text}</p>
-            <p className="mono mt-3 text-[11px] text-white/60">{now.why} · {attention.length - 1} more queued</p>
-          </>) : <p className="mt-1.5 text-[15px]">Nothing is queued.</p>}
-        </section>
-        <Card title="Four measures, never summed" action={env === "demo" ? <span>simulated</span> : null}>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-            {four.map(([k, v, hint, href], i) => <Link key={k} href={href} className="rounded-[6px] p-1 hover:bg-page"><Stat label={k} hint={hint} value={noTelemetry && i !== 1 ? <Tip text="Needs Proofline console analytics. Not invented here."><span tabIndex={0} className="text-[13px] font-normal text-muted">unavailable</span></Tip> : v} /></Link>)}
+    <div className="flex h-full">
+      <div className="min-w-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[780px] px-4 pb-20 pt-8 sm:px-8">
+          <h1 className="text-[15px] text-fg2"><span className="text-fg">Find teams Proofline can help, prove it on their stack, carry it to a decision.</span></h1>
+          <button onClick={() => cmd.open()} className="group mt-4 flex h-[52px] w-full items-center gap-3 rounded-[12px] border border-line2 bg-raised px-4 text-left transition-colors duration-150 hover:border-accentfg/50" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.03) inset" }}>
+            <I.search size={17} className="text-fg3" /><span className="flex-1 text-[15px] text-fg3">Paste a GitHub repository, search an account, or run a command…</span><span className="flex gap-1"><span className="kbd">{MOD}</span><span className="kbd">K</span></span>
+          </button>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">{quick.map(([label, q, icon]) => { const Ico = I[icon]; return <button key={label} onClick={() => cmd.open(q)} className="flex h-7 items-center gap-1.5 rounded-[7px] border border-line px-2 text-[12.5px] text-fg2 transition-colors duration-100 hover:border-line2 hover:bg-hover hover:text-fg"><Ico size={13} />{label}</button>; })}</div>
+
+          {next && (
+            <button onClick={() => router.push(next.href)} className="group mt-7 flex w-full items-center gap-3 rounded-[10px] border border-line bg-raised px-3.5 py-3 text-left transition-colors duration-100 hover:border-line2">
+              <span className="h-8 w-[3px] shrink-0 rounded-full bg-accent" />
+              <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-[11.5px] text-fg3"><span className="text-accentfg">Next</span>{next.who}<span>·</span>{next.why}</span><span className="mt-0.5 block truncate text-[13.5px] text-fg">{next.text}</span></span>
+              <span className="flex items-center gap-1.5 text-[12px] text-fg3 group-hover:text-fg">Open<I.right size={12} /></span>
+            </button>)}
+
+          <div className="mt-6" role="listbox" aria-label="Workspace">
+            {rows.map((r, i) => { const head = r.group !== group; group = r.group; const Ico = I[r.icon]; const on = i === Math.min(sel, rows.length - 1); return (
+              <div key={r.id}>
+                {head && <p className="mt-5 flex items-center justify-between border-b border-line px-2 pb-1.5 text-[12px] text-fg3"><span>{r.group}</span><span className="num">{rows.filter((x) => x.group === r.group).length}</span></p>}
+                <div role="option" aria-selected={on} tabIndex={0} onMouseEnter={() => setSel(i)} onFocus={() => setSel(i)} onClick={() => (r.href ? router.push(r.href) : r.act?.run())} className={`group flex h-9 cursor-pointer items-center gap-2.5 rounded-[6px] px-2 ${on ? "bg-hover" : ""}`}>
+                  <Ico size={14} className={on ? "text-accentfg" : "text-fg3"} />
+                  <span className="shrink-0 font-[450]">{r.title}</span>
+                  <span className="mono hidden min-w-0 truncate text-[11.5px] text-fg3 sm:block">{r.meta}</span>
+                  <span className="ml-auto flex shrink-0 items-center gap-3 text-[12px] text-fg2">
+                    {r.tag && <span className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${TONE[r.tag.tone]}`} />{r.tag.label}</span>}
+                    {r.act ? <button onClick={(e) => { e.stopPropagation(); r.act!.run(); }} className={`h-6 rounded-[5px] border border-line2 px-2 text-fg ${on ? "opacity-100" : "opacity-0"} transition-opacity duration-100 focus:opacity-100`}>{r.act.label}</button> : null}
+                    {r.trail && <span className="hidden w-[150px] truncate text-right text-fg3 md:block">{r.trail}</span>}
+                  </span>
+                </div>
+              </div>); })}
+
+            <p className="mt-5 flex items-center justify-between border-b border-line px-2 pb-1.5 text-[12px] text-fg3"><span>Recent activity</span><span className="num">{activity.length}</span></p>
+            {activity.length === 0 ? <p className="px-2 py-3 text-[12.5px] text-fg3">Nothing yet in this workspace. Changes you make are recorded here.</p> : activity.map((a, i) => <p key={i} className="flex h-8 items-center gap-2.5 px-2 text-[12.5px] text-fg2"><I.clock size={13} className="text-fg3" /><span className="truncate">{activityText(a)}</span><span className="num ml-auto text-fg3">{a.at.slice(11, 16)} UTC</span></p>)}
           </div>
-        </Card>
-      </div>
-
-      <Card className="mt-4" title="Customer journey" action={<Link href="/missions" className="underline underline-offset-2">all missions</Link>} pad={false}>
-        <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-5 sm:divide-y-0">
-          {lanes.map((s) => { const here = ws.missions.filter((x) => x.status === s); return (
-            <div key={s} className="min-h-[92px] p-3">
-              <p className="mono flex justify-between text-[10px] uppercase tracking-[0.08em] text-muted"><span>{s}</span><span className="num">{here.length}</span></p>
-              <div className="mt-2 flex flex-col gap-1.5">{here.map((x) => <Link key={x.id} href={`/missions/${x.id}`} title={x.nextAction} className="flex items-center gap-1.5 rounded-[6px] border border-line bg-page px-2 py-1 text-[12.5px] font-medium hover:border-ink/50"><span className={`h-1.5 w-1.5 rounded-full ${x.basis === "simulated" ? "bg-lime ring-1 ring-ink/40" : "bg-go"}`} />{x.company}</Link>)}</div>
-            </div>); })}
+          <p className="mt-6 flex items-center gap-3 px-2 text-[11.5px] text-fg3"><span className="flex items-center gap-1"><span className="kbd">J</span><span className="kbd">K</span>move</span><span className="flex items-center gap-1"><span className="kbd">↵</span>open</span><span className="flex items-center gap-1"><span className="kbd">G</span><span className="kbd">D</span>go to Discover</span><span className="flex items-center gap-1"><span className="kbd">/</span>command</span></p>
         </div>
-      </Card>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Evaluation blockers" action={<span className="num">{rooms.length} room{rooms.length === 1 ? "" : "s"}</span>}>
-          <ul className="space-y-2.5">
-            {rooms.map(({ r, s, ready }) => (
-              <li key={r.id}><Link href={`/rooms/${r.id}`} className="flex items-center gap-3 rounded-[6px] p-1 hover:bg-page">
-                <Ring value={ready.score} size={42} label="Buying readiness" tone={ready.capped ? "risk" : r.status === "draft" ? "muted" : "go"} />
-                <span className="min-w-0"><span className="block truncate text-[13.5px] font-medium">{name(r.missionId)}</span><span className="flex flex-wrap gap-1"><Pill tone={r.status === "active" ? "go" : "plain"}>{r.status}</Pill>{s.blocked > 0 && <Pill tone="risk">{s.blocked} blocked</Pill>}{r.blockers.some((b) => !b.resolved) && <Pill tone="risk">setup</Pill>}</span></span>
-              </Link></li>))}
-            {openCases.map((c) => <li key={c.id}><Link href={`/clinic?c=${c.id}`} className="flex items-center justify-between gap-2 rounded-[6px] p-1 text-[13px] hover:bg-page"><span className="truncate">{CASES.find((x) => x.id === c.id)?.title ?? c.id}</span><Pill tone={c.status === "escalated" ? "risk" : "plain"}>{c.status}</Pill></Link></li>)}
-            {flagged.slice(0, 2).map(({ o, f }) => <li key={o.id}><Link href="/adoption" title={f[0].text} className="flex items-center justify-between gap-2 rounded-[6px] p-1 text-[13px] hover:bg-page"><span className="truncate">{o.name}</span><Pill tone="risk">friction</Pill></Link></li>)}
-            {rooms.length + openCases.length + flagged.length === 0 && <li className="text-[13px] text-muted">Nothing is blocked.</li>}
-          </ul>
-        </Card>
-        <Card title="Founder decisions" action={<span className="num">{openDecisions.length} open</span>}>
-          <ul className="space-y-1.5">
-            {openDecisions.map((d) => <li key={d.id}><Link href={`/founder#${d.id}`} title={d.recommendation} className="flex items-start gap-2 rounded-[6px] p-1 text-[13px] hover:bg-page"><span className="mono mt-0.5 rounded-[3px] bg-quiet px-1 text-[10px] uppercase">{d.kind}</span><span>{d.title}</span></Link></li>)}
-            {openDecisions.length === 0 && <li className="text-[13px] text-muted">None open.</li>}
-          </ul>
-        </Card>
-        <Card title="Product changes that unlock revenue" action={<span>evidence</span>}>
-          <ul className="space-y-2">
-            {unlock.map(({ c, n }) => <li key={c.id}><Link href={`/loop?c=${c.id}`} title={c.nextStep} className="block rounded-[6px] p-1 hover:bg-page"><span className="flex justify-between gap-2 text-[13px]"><span className="truncate">{c.title}</span><span className="num font-medium">{n}</span></span><span className="mt-1 block h-1.5 rounded-full bg-quiet"><span className={`block h-1.5 rounded-full ${c.impact === "blocks purchase" ? "bg-risk" : "bg-go"}`} style={{ width: `${(n / max) * 100}%` }} /></span></Link></li>)}
-            {unlock.length === 0 && <li className="text-[13px] text-muted">Nothing is recorded as blocking.</li>}
-          </ul>
-        </Card>
       </div>
-      <p className="mt-4 text-[12.5px] text-muted">{ws.weekly[0] ? <>Learned this week: {ws.weekly[0].learned}</> : <>No customer conversation yet. The largest finding so far is in the <Link href="/thesis" className="text-go underline underline-offset-2">market thesis</Link>.</>}</p>
-    </Frame>
+      <aside className="hidden w-[340px] shrink-0 overflow-y-auto border-l border-line p-5 xl:block" aria-label="Preview">
+        <p className="mb-3 flex items-center gap-1.5 text-[11.5px] text-fg3"><I.panel size={12} />Preview</p>
+        {cur ? <div key={cur.id} className="fade">{cur.preview}</div> : <p className="text-fg3">Select a row.</p>}
+      </aside>
+    </div>
   );
 }

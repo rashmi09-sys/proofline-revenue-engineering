@@ -39,7 +39,7 @@ export default function Thesis() {
                   <text x={X(s.complexity)} y={Y(s.fit) + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={on ? "#fff" : "#27272c"}>{s.rank}</text>
                 </g>); })}
             </svg>
-            <div className="flex flex-wrap gap-1.5 border-t border-line p-2.5">{SEGMENTS.map((s) => <button key={s.id} onClick={() => setOpen(s.id)} aria-pressed={s.id === open} className={`rounded-full border px-2.5 py-0.5 text-[12px] ${s.id === open ? "border-ink bg-ink text-white" : "border-line hover:border-ink/50"}`}><span className="mono mr-1">{s.rank}</span>{s.name}</button>)}</div>
+            <div className="flex flex-wrap gap-1.5 border-t border-line p-2.5">{SEGMENTS.map((s) => <button key={s.id} onClick={() => setOpen(s.id)} aria-pressed={s.id === open} className={`rounded-full border px-2.5 py-0.5 text-[12px] ${s.id === open ? "border-ink bg-solid text-white" : "border-line hover:border-ink/50"}`}><span className="mono mr-1">{s.rank}</span>{s.name}</button>)}</div>
           </Card>
           <Card title={`Segment ${seg.rank}`} action={<Pill tone={seg.recommendation === "Hold" ? "risk" : seg.recommendation === "Invest first" ? "go" : "plain"}>{seg.recommendation}</Pill>}>
             <h2 className="text-[18px] leading-snug">{seg.name}</h2>
@@ -68,7 +68,7 @@ export default function Thesis() {
 
       <Drawer open={drawer === "evidence"} onClose={() => setDrawer(null)} title={seg.name} kicker={seg.recommendation} wide>
         <p>{seg.why}</p>
-        <div className="flex flex-wrap gap-1">{seg.fields.map((x) => <button key={x.key} onClick={() => setFieldKey(x.key)} aria-pressed={x.key === f.key} className={`rounded-full border px-2 py-0.5 text-[12px] ${x.key === f.key ? "border-ink bg-ink text-white" : "border-line hover:border-ink/50"}`}>{x.label}</button>)}</div>
+        <div className="flex flex-wrap gap-1">{seg.fields.map((x) => <button key={x.key} onClick={() => setFieldKey(x.key)} aria-pressed={x.key === f.key} className={`rounded-full border px-2 py-0.5 text-[12px] ${x.key === f.key ? "border-ink bg-solid text-white" : "border-line hover:border-ink/50"}`}>{x.label}</button>)}</div>
         <div><EvList items={f.items} /></div>
         <Legend kinds={["documented", "observed", "inferred", "proposed"]} />
       </Drawer>
