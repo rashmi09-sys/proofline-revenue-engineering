@@ -62,7 +62,18 @@ export const SOURCES: { url: string; title: string; used: string }[] = [
   { url: U.terraform, title: "Terraform integration", used: "What is read, and that Proofline does not run Terraform" },
   { url: U.blog, title: "Blog", used: "26 posts: two founder essays, weekly product notes" },
   { url: U.oss, title: "Open source", used: "The seven public repositories" },
-  { url: U.pr75, title: "prooflinedev/cli pull request #75", used: "Open, one commit, no reviews, last activity 21 November 2026" },
+  { url: "https://proofline.sh/compare/greptile/", title: "Proofline and Greptile", used: "Sandbox execution against recorded environment evidence" },
+  { url: "https://proofline.sh/compare/github-copilot/", title: "Proofline and GitHub Copilot code review", used: "Instructions, skills and MCP; advisory checks and separate gates" },
+  { url: "https://proofline.sh/compare/claude-code/", title: "Proofline and Claude Code Review", used: "Multi-agent verification; merge authority" },
+  { url: "https://proofline.sh/compare/codeant/", title: "Proofline and CodeAnt AI", used: "Concedes that infrastructure context is not exclusive to Proofline" },
+  { url: "https://proofline.sh/blog/managing-your-own-ai-code-review/", title: "Founder essay: managing your own AI code review", used: "The founder's own sales argument and suggested trial; confirms environment checks are disabled" },
+  { url: "https://proofline.sh/integrations/github-actions/", title: "GitHub Actions integration", used: "Deployment gates, apply confirmation from run logs" },
+  { url: "https://x.com/prooflinedev", title: "Proofline on X", used: "10 posts and 13 followers on 1 December 2026; posts did not render without sign-in" },
+  { url: "https://github.com/prooflinedev/sdk-python", title: "Python SDK repository", used: "Sync and async clients, iterators, wait_for_review, refusal reasons such as NO_LINKED_ENVIRONMENT" },
+  { url: "https://github.com/prooflinedev/mcp", title: "MCP server repository", used: "Hosted MCP over stdio; results wrapped as untrusted text; pending or incomplete never establishes safety" },
+  { url: "https://github.com/prooflinedev/session-recorder-chrome-extension", title: "Session Recorder repository", used: "Local-first recordings, redaction limits, optional services" },
+  { url: "https://github.com/prooflinedev/skills", title: "Agent skills repository", used: "Plugins for Claude Code, Codex and Gemini CLI" },
+  { url: U.pr75, title: "prooflinedev/cli pull request #75", used: "Author harshadbhere. Open, one commit, no reviews, last activity 21 November 2026. The GitHub account connected while building this is a different login, so ownership is not confirmed here" },
 ];
 
 /** List prices in USD from the pricing page. The page also says workspace subscriptions are not active yet. */

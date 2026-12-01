@@ -1,23 +1,24 @@
 "use client";
 import Link from "next/link";
 import { useDb } from "@/components/db";
-import { Empty, Page, Pill, Sec } from "@/components/ui";
-import { roomSummary } from "@/lib/rules";
+import { Empty, Pill } from "@/components/ui";
+import { Frame, Ring } from "@/components/kit";
+import { readiness, roomSummary } from "@/lib/rules";
 
+const SEGC = { passed: "bg-go", failed: "bg-risk", blocked: "hatch-risk bg-risk-soft", unverified: "bg-quiet" } as const;
 export default function Rooms() {
-  const { ws, env } = useDb();
+  const { ws } = useDb();
   if (!ws) return null;
+  const active = ws.rooms.filter((r) => r.status === "active").length;
   return (
-    <Page kicker="Prove" title="Evaluation decision rooms" lede="No evaluation without written criteria, a decision owner and a path to yes or no. A room is opened from a mission.">
-      <Sec title="Rooms" aside={<span>{ws.rooms.length} in the {env} environment</span>}>
-        {ws.rooms.length === 0 ? <Empty title="No evaluations are open">Open one from a <Link className="text-go underline" href="/missions">mission</Link>.</Empty> : (
-          <ul className="divide-y divide-line border-b border-line">{ws.rooms.map((r) => { const s = roomSummary(r.criteria); const m = ws.missions.find((x) => x.id === r.missionId); return (
-            <li key={r.id}><Link href={`/rooms/${r.id}`} className="grid gap-x-8 gap-y-1 py-4 hover:bg-surface md:grid-cols-[220px_1fr_240px] md:px-2">
-              <div><p className="font-display text-[17px] font-semibold leading-tight">{m?.company ?? r.missionId}</p><p className="mono mt-0.5 text-[11.5px] text-muted">{r.repo}</p></div>
-              <p className="text-[13.5px]">{r.problem || "No problem statement yet."}</p>
-              <div className="text-[12.5px]"><Pill tone={s.verdict === "Criteria met" ? "go" : s.verdict === "Not met" || s.verdict === "Blocked" ? "risk" : "plain"}>{s.verdict}</Pill><p className="mono mt-1 text-[11.5px] text-muted">{s.passed} passed · {s.failed} not met · {s.blocked} blocked · {s.unverified} unverified</p><p className="mt-0.5 text-muted">Decision owner: {r.decisionOwner || "not named"}</p></div>
-            </Link></li>); })}</ul>)}
-      </Sec>
-    </Page>
+    <Frame stage="Prove" title="Evaluation decision rooms" purpose={`${active} active evaluation${active === 1 ? "" : "s"} · ${ws.rooms.filter((r) => r.status === "draft").length} draft. Drafts are preparation and are not counted.`} action={<Link href="/missions" className="rounded-[6px] border border-ink bg-ink px-3 py-1.5 text-[13.5px] font-medium text-white hover:bg-accent">Open a room from a mission</Link>}>
+      {ws.rooms.length === 0 ? <Empty title="No rooms">A room is opened from a mission, once there is a problem worth testing.</Empty> : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{ws.rooms.map((r) => { const s = roomSummary(r.criteria), rd = readiness(r); const m = ws.missions.find((x) => x.id === r.missionId); return (
+          <Link key={r.id} href={`/rooms/${r.id}`} className="rounded-[10px] border border-line bg-surface p-4 transition-colors duration-150 hover:border-ink/50">
+            <div className="flex items-center gap-3"><Ring value={rd.score} size={56} label="Buying readiness" tone={rd.capped ? "risk" : r.status === "draft" ? "muted" : "go"} /><div className="min-w-0"><h2 className="truncate text-[17px] leading-tight">{m?.company ?? r.missionId}</h2><p className="mt-1 flex flex-wrap gap-1"><Pill tone={r.status === "active" ? "go" : r.status === "decided" ? "lime" : "plain"}>{r.status}</Pill><Pill tone={s.failed || s.blocked ? "risk" : s.verdict === "Criteria met" ? "go" : "plain"}>{s.verdict}</Pill></p></div></div>
+            <div className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-label={`${s.passed} passed, ${s.failed} not met, ${s.blocked} blocked, ${s.unverified} unverified`}>{r.criteria.length === 0 ? <i className="flex-1 bg-quiet" /> : r.criteria.map((c) => <i key={c.id} className={`flex-1 ${SEGC[c.state]}`} />)}</div>
+            <p className="mono mt-2 text-[11px] text-muted">{s.passed}/{r.criteria.length} criteria passed · owner: {r.decisionOwner || "not named"}</p>
+          </Link>); })}</div>)}
+    </Frame>
   );
 }

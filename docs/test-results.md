@@ -4,185 +4,385 @@ Run on 1 December 2026 against a production build (`next build`, `next start`).
 
 ## Automated
 
-- `npx vitest run`: **56 of 56** passed, in 2 files.
-  - `tests/lab.test.ts` (20): each of the five scenarios raises a finding on the change, clears on the fix and is clean on the base; findings cite code and recorded infrastructure; the connection arithmetic; the evaluators react to file and snapshot content, not to the variant name; the line diff.
-  - `tests/workspace.test.ts` (36): the live workspace holds no simulated or invented record; no real company appears in the demo journey; mission figures match the scanned dataset; reducer validation; room, experiment, adoption and ROI rules; all eleven clinic cases; generated documents; content integrity; access key, rate limit, file storage with concurrent writes, Supabase against a mock.
+- `npx vitest run`: **62 of 62** passed, in 2 files.
+  - `tests/lab.test.ts` (22): each of the five scenarios raises a finding on the change, clears on the fix and is clean on the base; findings cite code and recorded infrastructure; every result is stamped with the simulator engine label; before and after metrics for the capacity and network scenarios.
+  - `tests/workspace.test.ts` (40): the live workspace holds no simulated or invented record; a draft room is not an active evaluation, and the count follows the room status; buying readiness; reducer validation; published prices; dataset counts (26 repositories, 11 clinic cases, 21 milestones, 5 scenarios); pull request #75 is never described as the candidate's or as accepted; storage backends.
 - `node --test contrib/ci-summary/test/*.test.mjs`: **7 of 7** passed.
-- `npx tsc --noEmit`: clean. `next build`: clean, 23 routes including the API.
+- `npx tsc --noEmit`: clean. `next build`: clean.
 
-## Browser
+## Browser QA
 
-`docs/qa/browser-qa.mjs` and `docs/qa/locked-mode-qa.mjs`, headless Chrome through Puppeteer, at 1440 by 900 and 390 by 844: **{sum(r['pass'] for r in allr)} of {len(allr)}** checks passed.
+`docs/qa/scripts/browser-qa.mjs`, headless Chrome through Puppeteer. Every page was opened at **1440×900 (desktop), 820×1180 (tablet) and 390×844 (mobile)**: **338 of 338** checks passed. `docs/qa/scripts/locked-mode-qa.mjs`: **5 of 5**.
+
+Screenshots: `docs/qa/v3-after/` (48 page captures and 6 interaction states), `docs/qa/v2-before/`, and side-by-side pairs in `docs/qa/compare/`.
+
+### Visible text, before and after (desktop, words inside the page body)
+
+Measured by `docs/qa/scripts/measure-words.mjs`. The target was a reduction of at least 60% on every page with no information deleted: the detail moved into drawers, tabs and tooltips.
+
+| Page | Words before | Words after | Reduction | Height before | Height after |
+|---|---|---|---|---|---|
+| / | 530 | 164 | 69% | 1481px | 900px |
+| /thesis | 701 | 145 | 79% | 2178px | 900px |
+| /experiments | 375 | 150 | 60% | 1227px | 935px |
+| /missions | 318 | 101 | 68% | 1243px | 900px |
+| /missions/fleetdm-fleet | 857 | 145 | 83% | 2473px | 900px |
+| /lab | 687 | 138 | 80% | 1953px | 900px |
+| /clinic | 580 | 217 | 63% | 1638px | 900px |
+| /rooms/room-fleetdm-fleet | 771 | 283 | 63% | 2066px | 1055px |
+| /trust | 547 | 179 | 67% | 1693px | 900px |
+| /desk | 623 | 216 | 65% | 1803px | 1183px |
+| /adoption | 251 | 72 | 71% | 1515px | 900px |
+| /loop | 516 | 145 | 72% | 1629px | 900px |
+| /founder | 564 | 183 | 68% | 1736px | 1072px |
+| /playbook | 1357 | 237 | 83% | 4163px | 900px |
+| /sources | 1665 | 246 | 85% | 5158px | 900px |
+
+### What was looked at by eye
+
+I viewed the desktop captures of mission control, lab (idle, finding, fixed), mission, decision room, commercial desk, feedback loop, founder room, playbook, clinic (failing and resolved) and thesis; the mobile captures of lab, desk, mission, mission control and clinic; and the tablet captures of lab, founder room and feedback loop. The remaining captures were checked by script only (title in the first fold, no horizontal overflow, one primary action, a one-line purpose).
+
+"Understandable within five seconds" was not tested with people. The script checks proxies for it: one line of purpose of at most 26 words, exactly one primary action in the header, and the title in the first fold at all three sizes.
+
+### Every check
 
 | Check | Result | Detail |
 |---|---|---|
-| desktop / renders without page overflow | pass | overflow 0 |
-| desktop /founder renders without page overflow | pass | overflow 0 |
-| desktop /playbook renders without page overflow | pass | overflow 0 |
-| desktop /thesis renders without page overflow | pass | overflow 0 |
-| desktop /experiments renders without page overflow | pass | overflow 0 |
-| desktop /missions renders without page overflow | pass | overflow 0 |
-| desktop /missions/fleetdm-fleet renders without page overflow | pass | overflow 0 |
-| desktop /lab renders without page overflow | pass | overflow 0 |
-| desktop /clinic renders without page overflow | pass | overflow 0 |
-| desktop /rooms renders without page overflow | pass | overflow 0 |
-| desktop /rooms/room-fleetdm-fleet renders without page overflow | pass | overflow 0 |
-| desktop /trust renders without page overflow | pass | overflow 0 |
-| desktop /desk renders without page overflow | pass | overflow 0 |
-| desktop /adoption renders without page overflow | pass | overflow 0 |
-| desktop /loop renders without page overflow | pass | overflow 0 |
-| desktop /sources renders without page overflow | pass | overflow 0 |
-| navigation lists 14 workspaces | pass | / /founder /playbook /thesis /experiments /missions /lab /clinic /rooms /trust / |
-| nav → / | pass |  |
-| nav → /founder | pass |  |
-| nav → /playbook | pass |  |
-| nav → /thesis | pass |  |
-| nav → /experiments | pass |  |
-| nav → /missions | pass |  |
-| nav → /lab | pass |  |
-| nav → /clinic | pass |  |
-| nav → /rooms | pass |  |
-| nav → /trust | pass |  |
-| nav → /desk | pass |  |
-| nav → /adoption | pass |  |
-| nav → /loop | pass |  |
-| nav → /sources | pass |  |
-| live: three funnel measures read unavailable, never an invented number | pass |  |
-| demo: banner states everything is simulated | pass |  |
-| environment choice survives reload | pass |  |
-| every mission-control link resolves | pass | 19 links |
-| three real missions listed | pass |  |
-| mission creation: company required | pass |  |
-| mission creation: repository format checked | pass |  |
-| mission creation: reason required | pass |  |
-| mission created and opened | pass |  |
-| decision room opened from a new mission, with no criteria and no verdict | pass |  |
-| Fleet mission: observed evidence links to the repository at a commit | pass | 16 external links |
-| Fleet mission: incidents not invented; risks marked as hypotheses | pass |  |
-| lens switch changes what the person judges and the questions | pass |  |
-| unknown answered: persisted and tagged customer-stated | pass |  |
-| assumption updated after a conversation | pass |  |
-| mission edits survive reload | pass |  |
-| unknown mission: empty state | pass |  |
-| lab is labelled a local simulator, not Proofline | pass |  |
-| eight connected stages shown | pass |  |
-| finding empty state before a run | pass |  |
-| lab connections: run shows loading then a finding with cited evidence | pass |  |
-| lab connections: 197 available against 340 needed | pass |  |
-| diff viewer switches to side by side | pass |  |
-| lab connections: fix applied, result cleared until rerun | pass |  |
-| lab connections: rerun after fix clears the finding; both runs kept | pass |  |
-| lab iam: run shows loading then a finding with cited evidence | pass |  |
-| lab iam: fix applied, result cleared until rerun | pass |  |
-| lab iam: rerun after fix clears the finding; both runs kept | pass |  |
-| lab network: run shows loading then a finding with cited evidence | pass |  |
-| lab network: fix applied, result cleared until rerun | pass |  |
-| lab network: rerun after fix clears the finding; both runs kept | pass |  |
-| lab migration: run shows loading then a finding with cited evidence | pass |  |
-| lab migration: fix applied, result cleared until rerun | pass |  |
-| lab migration: rerun after fix clears the finding; both runs kept | pass |  |
-| lab secret: run shows loading then a finding with cited evidence | pass |  |
-| lab secret: fix applied, result cleared until rerun | pass |  |
-| lab secret: rerun after fix clears the finding; both runs kept | pass |  |
-| lab run attached to room as simulated evidence; no criterion changed | pass |  |
-| sandbox reset returns to the pull request | pass |  |
-| lab API rejects unknown scenario and variant | pass |  |
-| lab failure state shown with retry | pass |  |
-| retry after failure succeeds | pass |  |
-| clinic lists eleven cases | pass | 11 |
-| clinic: failure reproduced, fix retested, both runs recorded, case resolved | pass |  |
-| clinic: request and response inspection shows the problem document | pass |  |
-| clinic: documented limit is not presented as a fault | pass |  |
-| clinic: escalation recorded | pass |  |
-| clinic: all eleven cases fail as documented and pass after the setup change | pass |  |
-| clinic filter by classification | pass |  |
-| clinic output is labelled simulated | pass |  |
-| room: draft warning and all criteria unverified | pass |  |
-| room: passed, blocked, new criterion and blocker persist | pass |  |
-| room: report separates demonstrated from unresolved; standing is Blocked | pass |  |
-| mission control reflects the blocked customer | pass |  |
-| trust: selecting a node shows its documented access | pass |  |
-| trust: AWS node lists what is not requested | pass |  |
-| trust: claims carry source links | pass | 16 links |
-| trust: no invented certification | pass |  |
-| trust: question added and answer recorded | pass |  |
-| desk live: no case, forecast not invented | pass |  |
-| desk: ROI model empty until the customer supplies figures | pass |  |
-| desk: ROI arithmetic shown with every assumption | pass |  |
-| desk: published price, proposal is a draft | pass |  |
-| desk: plan and billing use published prices | pass |  |
-| desk: packaging request waits for the founder | pass |  |
-| desk: proposal changes only after approval is recorded | pass |  |
-| desk state survives reload | pass |  |
-| adoption live: nothing tracked, nothing invented | pass |  |
-| adoption demo: four separate counts and explained flags | pass |  |
-| adoption: each flag states its rule | pass |  |
-| adoption: intervention planned and persisted | pass |  |
-| loop demo: simulated customer evidence sits beside documented evidence | pass |  |
-| demo room: Not met, with one criterion blocked and one failed | pass |  |
-| founder room demo: four columns and a pending packaging decision | pass |  |
-| loop live: says there is no customer feedback yet | pass |  |
-| feedback validation | pass |  |
-| feedback needs a source | pass |  |
-| feedback captured into its cluster as customer-stated | pass |  |
-| PR #75 shown as open, not merged | pass |  |
-| experiments live: no results, no recommendation | pass |  |
-| experiment: recommendation appears only after a result and sample are entered | pass |  |
-| founder room: decision added, decided and outcome tracked | pass |  |
-| weekly review logged | pass |  |
-| playbook: 21 milestones over 30/60/90 days; status and dependencies update | pass |  |
-| sources: requirements matrix, source register and audit history | pass |  |
-| walkthrough offered by default | pass |  |
-| walkthrough switches to the demo environment for simulated outcomes | pass |  |
-| walkthrough covers the ten-step journey in eleven stops | pass | /missions/fleetdm-fleet → /missions/fleetdm-fleet#risks → /missions/fleetdm-flee |
-| walkthrough finish returns to live mission control | pass |  |
-| workspace load failure shows an error with retry | pass |  |
-| retry recovers | pass |  |
-| server rejects invalid values with 400 | pass |  |
-| write rate limit returns 429 after 90 a minute | pass | 5 limited |
-| no send or outbound endpoint exists | pass |  |
-| mobile / no horizontal page overflow | pass | overflow 0 |
-| mobile /founder no horizontal page overflow | pass | overflow 0 |
-| mobile /playbook no horizontal page overflow | pass | overflow 0 |
-| mobile /thesis no horizontal page overflow | pass | overflow 0 |
-| mobile /experiments no horizontal page overflow | pass | overflow 0 |
-| mobile /missions no horizontal page overflow | pass | overflow 0 |
-| mobile /missions/fleetdm-fleet no horizontal page overflow | pass | overflow 0 |
-| mobile /lab no horizontal page overflow | pass | overflow 0 |
-| mobile /clinic no horizontal page overflow | pass | overflow 0 |
-| mobile /rooms no horizontal page overflow | pass | overflow 0 |
-| mobile /rooms/room-fleetdm-fleet no horizontal page overflow | pass | overflow 0 |
-| mobile /trust no horizontal page overflow | pass | overflow 0 |
-| mobile /desk no horizontal page overflow | pass | overflow 0 |
-| mobile /adoption no horizontal page overflow | pass | overflow 0 |
-| mobile /loop no horizontal page overflow | pass | overflow 0 |
-| mobile /sources no horizontal page overflow | pass | overflow 0 |
-| mobile: navigation collapsed | pass |  |
-| mobile: menu navigates and closes | pass |  |
-| mobile: lab runs | pass |  |
-| no unexpected console or page errors (deliberate error probes excluded) | pass |  |
-| locked: API refuses without the key | pass |  |
-| locked: API accepts the key header | pass |  |
-| locked: lock screen shown instead of data | pass |  |
-| locked: wrong key refused | pass |  |
-| locked: correct key unlocks the workspace | pass |  |
-
-## Defects found by this testing and fixed
-
-1. **Typing race in numeric fields.** Each keystroke saved to the server; a slow response could overwrite newer input, so a typed 110 could become 10. Numeric fields now commit on blur, and the state provider ignores a server response when a later change is in flight.
-2. **Navigation wrapped to four lines** at 1440 px. Labels shortened and kept on one line.
-3. **Edge labels overlapped boxes** in the trust center diagram. Flows are now listed under the diagram for the selected box.
-4. **Rerun button said Run** after the fix was applied, contradicting the empty state beside it.
-5. **Status bar covered a tenth of a phone screen.** Reduced to two items on small screens.
-6. **Toasts covered command output.** Moved to the bottom right.
-7. Wording: singular and plural counts, a lower-cased 'AWS'.
-
-## What this testing does not establish
-
-- **It ran in headless Chrome in the build workspace, not in your browser.** Your browser cannot reach the machine the app was built on.
-- **Screenshots reviewed by eye:** mission control, lab (finding state), Fleet mission, trust center, thesis, clinic, decision room, founder room (demo), and the lab on a phone. The other pages passed the scripted checks, including a page-overflow check at both widths, but were not each inspected visually.
-- **Firefox and Safari** were not run.
-- **Supabase** was exercised against a mock only; no project was available. Hosted persistence is therefore untested end to end.
-- **The lab and the clinic are simulators.** Their tests show the simulators behave as designed. They say nothing about Proofline's real output.
-- **The contribution's SARIF reader** was tested on fixtures written from the CLI reference, never on a real file.
-- **Nothing was deployed.**
+| desktop / renders with title in the first fold | pass | Mission control |
+| desktop / has no horizontal overflow | pass | overflow 0px |
+| desktop / states its purpose in one line | pass | What needs a decision today. |
+| desktop / has exactly one primary action in the header | pass | primary=1 |
+| desktop /founder renders with title in the first fold | pass | Founder room |
+| desktop /founder has no horizontal overflow | pass | overflow 0px |
+| desktop /founder states its purpose in one line | pass | Thirty minutes a week: facts, what they mean, and what only the founder can decide. |
+| desktop /founder has exactly one primary action in the header | pass | primary=1 |
+| desktop /playbook renders with title in the first fold | pass | First 90 days |
+| desktop /playbook has no horizontal overflow | pass | overflow 0px |
+| desktop /playbook states its purpose in one line | pass | My proposal, not Proofline's targets. No revenue figures until a baseline exists. |
+| desktop /playbook has exactly one primary action in the header | pass | primary=1 |
+| desktop /thesis renders with title in the first fold | pass | Market thesis |
+| desktop /thesis has no horizontal overflow | pass | overflow 0px |
+| desktop /thesis states its purpose in one line | pass | Where to spend the first weeks, ranked by what can be evaluated today. |
+| desktop /thesis has exactly one primary action in the header | pass | primary=1 |
+| desktop /experiments renders with title in the first fold | pass | Revenue experiments |
+| desktop /experiments has no horizontal overflow | pass | overflow 0px |
+| desktop /experiments states its purpose in one line | pass | Thresholds are set before the result. No result, no recommendation. |
+| desktop /experiments has exactly one primary action in the header | pass | primary=1 |
+| desktop /missions renders with title in the first fold | pass | Customer missions |
+| desktop /missions has no horizontal overflow | pass | overflow 0px |
+| desktop /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
+| desktop /missions has exactly one primary action in the header | pass | primary=1 |
+| desktop /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
+| desktop /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
+| desktop /missions/fleetdm-fleet states its purpose in one line | pass | fleetdm/fleet @ 722ead9 |
+| desktop /missions/fleetdm-fleet has exactly one primary action in the header | pass | primary=1 |
+| desktop /lab renders with title in the first fold | pass | Proof-of-value lab |
+| desktop /lab has no horizontal overflow | pass | overflow 0px |
+| desktop /lab states its purpose in one line | pass | Follow one change into production. Run it, fix it, run it again. |
+| desktop /lab has exactly one primary action in the header | pass | primary=1 |
+| desktop /clinic renders with title in the first fold | pass | Integration clinic |
+| desktop /clinic has no horizontal overflow | pass | overflow 0px |
+| desktop /clinic states its purpose in one line | pass | Sort it, reproduce it, then fix it or hand engineering a case. |
+| desktop /clinic has exactly one primary action in the header | pass | primary=1 |
+| desktop /rooms renders with title in the first fold | pass | Evaluation decision rooms |
+| desktop /rooms has no horizontal overflow | pass | overflow 0px |
+| desktop /rooms states its purpose in one line | pass | 1 active evaluation · 0 draft. Drafts are preparation and are not counted. |
+| desktop /rooms has exactly one primary action in the header | pass | primary=1 |
+| desktop /rooms/room-sim-orders renders with title in the first fold | pass | Sample account (simulated) |
+| desktop /rooms/room-sim-orders has no horizontal overflow | pass | overflow 0px |
+| desktop /rooms/room-sim-orders states its purpose in one line | pass | An evaluation in progress, with criteria the customer agreed. |
+| desktop /rooms/room-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| desktop /trust renders with title in the first fold | pass | Trust center |
+| desktop /trust has no horizontal overflow | pass | overflow 0px |
+| desktop /trust states its purpose in one line | pass | What is read, where it goes, and what the public pages leave unanswered. |
+| desktop /trust has exactly one primary action in the header | pass | primary=1 |
+| desktop /desk?d=deal-sim-orders renders with title in the first fold | pass | Commercial desk |
+| desktop /desk?d=deal-sim-orders has no horizontal overflow | pass | overflow 0px |
+| desktop /desk?d=deal-sim-orders states its purpose in one line | pass | List prices only. Anything else waits for the founder. |
+| desktop /desk?d=deal-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| desktop /adoption renders with title in the first fold | pass | Adoption and expansion |
+| desktop /adoption has no horizontal overflow | pass | overflow 0px |
+| desktop /adoption states its purpose in one line | pass | Install to renewal, with the rule behind every flag. |
+| desktop /adoption has exactly one primary action in the header | pass | primary=1 |
+| desktop /loop renders with title in the first fold | pass | Feedback loop |
+| desktop /loop has no horizontal overflow | pass | overflow 0px |
+| desktop /loop states its purpose in one line | pass | What blocks a sale, traced to the product change that would unblock it. |
+| desktop /loop has exactly one primary action in the header | pass | primary=1 |
+| desktop /sources renders with title in the first fold | pass | Sources and coverage |
+| desktop /sources has no horizontal overflow | pass | overflow 0px |
+| desktop /sources states its purpose in one line | pass | What is real, what is simulated, what is blocked, and where every fact came from. |
+| tablet / renders with title in the first fold | pass | Mission control |
+| tablet / has no horizontal overflow | pass | overflow 0px |
+| tablet / states its purpose in one line | pass | What needs a decision today. |
+| tablet / has exactly one primary action in the header | pass | primary=1 |
+| tablet / sidebar is collapsed behind a menu button | pass |  |
+| tablet /founder renders with title in the first fold | pass | Founder room |
+| tablet /founder has no horizontal overflow | pass | overflow 0px |
+| tablet /founder states its purpose in one line | pass | Thirty minutes a week: facts, what they mean, and what only the founder can decide. |
+| tablet /founder has exactly one primary action in the header | pass | primary=1 |
+| tablet /founder sidebar is collapsed behind a menu button | pass |  |
+| tablet /playbook renders with title in the first fold | pass | First 90 days |
+| tablet /playbook has no horizontal overflow | pass | overflow 0px |
+| tablet /playbook states its purpose in one line | pass | My proposal, not Proofline's targets. No revenue figures until a baseline exists. |
+| tablet /playbook has exactly one primary action in the header | pass | primary=1 |
+| tablet /playbook sidebar is collapsed behind a menu button | pass |  |
+| tablet /thesis renders with title in the first fold | pass | Market thesis |
+| tablet /thesis has no horizontal overflow | pass | overflow 0px |
+| tablet /thesis states its purpose in one line | pass | Where to spend the first weeks, ranked by what can be evaluated today. |
+| tablet /thesis has exactly one primary action in the header | pass | primary=1 |
+| tablet /thesis sidebar is collapsed behind a menu button | pass |  |
+| tablet /experiments renders with title in the first fold | pass | Revenue experiments |
+| tablet /experiments has no horizontal overflow | pass | overflow 0px |
+| tablet /experiments states its purpose in one line | pass | Thresholds are set before the result. No result, no recommendation. |
+| tablet /experiments has exactly one primary action in the header | pass | primary=1 |
+| tablet /experiments sidebar is collapsed behind a menu button | pass |  |
+| tablet /missions renders with title in the first fold | pass | Customer missions |
+| tablet /missions has no horizontal overflow | pass | overflow 0px |
+| tablet /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
+| tablet /missions has exactly one primary action in the header | pass | primary=1 |
+| tablet /missions sidebar is collapsed behind a menu button | pass |  |
+| tablet /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
+| tablet /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
+| tablet /missions/fleetdm-fleet states its purpose in one line | pass | fleetdm/fleet @ 722ead9 |
+| tablet /missions/fleetdm-fleet has exactly one primary action in the header | pass | primary=1 |
+| tablet /missions/fleetdm-fleet sidebar is collapsed behind a menu button | pass |  |
+| tablet /lab renders with title in the first fold | pass | Proof-of-value lab |
+| tablet /lab has no horizontal overflow | pass | overflow 0px |
+| tablet /lab states its purpose in one line | pass | Follow one change into production. Run it, fix it, run it again. |
+| tablet /lab has exactly one primary action in the header | pass | primary=1 |
+| tablet /lab sidebar is collapsed behind a menu button | pass |  |
+| tablet /clinic renders with title in the first fold | pass | Integration clinic |
+| tablet /clinic has no horizontal overflow | pass | overflow 0px |
+| tablet /clinic states its purpose in one line | pass | Sort it, reproduce it, then fix it or hand engineering a case. |
+| tablet /clinic has exactly one primary action in the header | pass | primary=1 |
+| tablet /clinic sidebar is collapsed behind a menu button | pass |  |
+| tablet /rooms renders with title in the first fold | pass | Evaluation decision rooms |
+| tablet /rooms has no horizontal overflow | pass | overflow 0px |
+| tablet /rooms states its purpose in one line | pass | 1 active evaluation · 0 draft. Drafts are preparation and are not counted. |
+| tablet /rooms has exactly one primary action in the header | pass | primary=1 |
+| tablet /rooms sidebar is collapsed behind a menu button | pass |  |
+| tablet /rooms/room-sim-orders renders with title in the first fold | pass | Sample account (simulated) |
+| tablet /rooms/room-sim-orders has no horizontal overflow | pass | overflow 0px |
+| tablet /rooms/room-sim-orders states its purpose in one line | pass | An evaluation in progress, with criteria the customer agreed. |
+| tablet /rooms/room-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| tablet /rooms/room-sim-orders sidebar is collapsed behind a menu button | pass |  |
+| tablet /trust renders with title in the first fold | pass | Trust center |
+| tablet /trust has no horizontal overflow | pass | overflow 0px |
+| tablet /trust states its purpose in one line | pass | What is read, where it goes, and what the public pages leave unanswered. |
+| tablet /trust has exactly one primary action in the header | pass | primary=1 |
+| tablet /trust sidebar is collapsed behind a menu button | pass |  |
+| tablet /desk?d=deal-sim-orders renders with title in the first fold | pass | Commercial desk |
+| tablet /desk?d=deal-sim-orders has no horizontal overflow | pass | overflow 0px |
+| tablet /desk?d=deal-sim-orders states its purpose in one line | pass | List prices only. Anything else waits for the founder. |
+| tablet /desk?d=deal-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| tablet /desk?d=deal-sim-orders sidebar is collapsed behind a menu button | pass |  |
+| tablet /adoption renders with title in the first fold | pass | Adoption and expansion |
+| tablet /adoption has no horizontal overflow | pass | overflow 0px |
+| tablet /adoption states its purpose in one line | pass | Install to renewal, with the rule behind every flag. |
+| tablet /adoption has exactly one primary action in the header | pass | primary=1 |
+| tablet /adoption sidebar is collapsed behind a menu button | pass |  |
+| tablet /loop renders with title in the first fold | pass | Feedback loop |
+| tablet /loop has no horizontal overflow | pass | overflow 0px |
+| tablet /loop states its purpose in one line | pass | What blocks a sale, traced to the product change that would unblock it. |
+| tablet /loop has exactly one primary action in the header | pass | primary=1 |
+| tablet /loop sidebar is collapsed behind a menu button | pass |  |
+| tablet /sources renders with title in the first fold | pass | Sources and coverage |
+| tablet /sources has no horizontal overflow | pass | overflow 0px |
+| tablet /sources states its purpose in one line | pass | What is real, what is simulated, what is blocked, and where every fact came from. |
+| tablet /sources sidebar is collapsed behind a menu button | pass |  |
+| mobile / renders with title in the first fold | pass | Mission control |
+| mobile / has no horizontal overflow | pass | overflow 0px |
+| mobile / states its purpose in one line | pass | What needs a decision today. |
+| mobile / has exactly one primary action in the header | pass | primary=1 |
+| mobile / sidebar is collapsed behind a menu button | pass |  |
+| mobile /founder renders with title in the first fold | pass | Founder room |
+| mobile /founder has no horizontal overflow | pass | overflow 0px |
+| mobile /founder states its purpose in one line | pass | Thirty minutes a week: facts, what they mean, and what only the founder can decide. |
+| mobile /founder has exactly one primary action in the header | pass | primary=1 |
+| mobile /founder sidebar is collapsed behind a menu button | pass |  |
+| mobile /playbook renders with title in the first fold | pass | First 90 days |
+| mobile /playbook has no horizontal overflow | pass | overflow 0px |
+| mobile /playbook states its purpose in one line | pass | My proposal, not Proofline's targets. No revenue figures until a baseline exists. |
+| mobile /playbook has exactly one primary action in the header | pass | primary=1 |
+| mobile /playbook sidebar is collapsed behind a menu button | pass |  |
+| mobile /thesis renders with title in the first fold | pass | Market thesis |
+| mobile /thesis has no horizontal overflow | pass | overflow 0px |
+| mobile /thesis states its purpose in one line | pass | Where to spend the first weeks, ranked by what can be evaluated today. |
+| mobile /thesis has exactly one primary action in the header | pass | primary=1 |
+| mobile /thesis sidebar is collapsed behind a menu button | pass |  |
+| mobile /experiments renders with title in the first fold | pass | Revenue experiments |
+| mobile /experiments has no horizontal overflow | pass | overflow 0px |
+| mobile /experiments states its purpose in one line | pass | Thresholds are set before the result. No result, no recommendation. |
+| mobile /experiments has exactly one primary action in the header | pass | primary=1 |
+| mobile /experiments sidebar is collapsed behind a menu button | pass |  |
+| mobile /missions renders with title in the first fold | pass | Customer missions |
+| mobile /missions has no horizontal overflow | pass | overflow 0px |
+| mobile /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
+| mobile /missions has exactly one primary action in the header | pass | primary=1 |
+| mobile /missions sidebar is collapsed behind a menu button | pass |  |
+| mobile /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
+| mobile /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
+| mobile /missions/fleetdm-fleet states its purpose in one line | pass | fleetdm/fleet @ 722ead9 |
+| mobile /missions/fleetdm-fleet has exactly one primary action in the header | pass | primary=1 |
+| mobile /missions/fleetdm-fleet sidebar is collapsed behind a menu button | pass |  |
+| mobile /lab renders with title in the first fold | pass | Proof-of-value lab |
+| mobile /lab has no horizontal overflow | pass | overflow 0px |
+| mobile /lab states its purpose in one line | pass | Follow one change into production. Run it, fix it, run it again. |
+| mobile /lab has exactly one primary action in the header | pass | primary=1 |
+| mobile /lab sidebar is collapsed behind a menu button | pass |  |
+| mobile /clinic renders with title in the first fold | pass | Integration clinic |
+| mobile /clinic has no horizontal overflow | pass | overflow 0px |
+| mobile /clinic states its purpose in one line | pass | Sort it, reproduce it, then fix it or hand engineering a case. |
+| mobile /clinic has exactly one primary action in the header | pass | primary=1 |
+| mobile /clinic sidebar is collapsed behind a menu button | pass |  |
+| mobile /rooms renders with title in the first fold | pass | Evaluation decision rooms |
+| mobile /rooms has no horizontal overflow | pass | overflow 0px |
+| mobile /rooms states its purpose in one line | pass | 1 active evaluation · 0 draft. Drafts are preparation and are not counted. |
+| mobile /rooms has exactly one primary action in the header | pass | primary=1 |
+| mobile /rooms sidebar is collapsed behind a menu button | pass |  |
+| mobile /rooms/room-sim-orders renders with title in the first fold | pass | Sample account (simulated) |
+| mobile /rooms/room-sim-orders has no horizontal overflow | pass | overflow 0px |
+| mobile /rooms/room-sim-orders states its purpose in one line | pass | An evaluation in progress, with criteria the customer agreed. |
+| mobile /rooms/room-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| mobile /rooms/room-sim-orders sidebar is collapsed behind a menu button | pass |  |
+| mobile /trust renders with title in the first fold | pass | Trust center |
+| mobile /trust has no horizontal overflow | pass | overflow 0px |
+| mobile /trust states its purpose in one line | pass | What is read, where it goes, and what the public pages leave unanswered. |
+| mobile /trust has exactly one primary action in the header | pass | primary=1 |
+| mobile /trust sidebar is collapsed behind a menu button | pass |  |
+| mobile /desk?d=deal-sim-orders renders with title in the first fold | pass | Commercial desk |
+| mobile /desk?d=deal-sim-orders has no horizontal overflow | pass | overflow 0px |
+| mobile /desk?d=deal-sim-orders states its purpose in one line | pass | List prices only. Anything else waits for the founder. |
+| mobile /desk?d=deal-sim-orders has exactly one primary action in the header | pass | primary=1 |
+| mobile /desk?d=deal-sim-orders sidebar is collapsed behind a menu button | pass |  |
+| mobile /adoption renders with title in the first fold | pass | Adoption and expansion |
+| mobile /adoption has no horizontal overflow | pass | overflow 0px |
+| mobile /adoption states its purpose in one line | pass | Install to renewal, with the rule behind every flag. |
+| mobile /adoption has exactly one primary action in the header | pass | primary=1 |
+| mobile /adoption sidebar is collapsed behind a menu button | pass |  |
+| mobile /loop renders with title in the first fold | pass | Feedback loop |
+| mobile /loop has no horizontal overflow | pass | overflow 0px |
+| mobile /loop states its purpose in one line | pass | What blocks a sale, traced to the product change that would unblock it. |
+| mobile /loop has exactly one primary action in the header | pass | primary=1 |
+| mobile /loop sidebar is collapsed behind a menu button | pass |  |
+| mobile /sources renders with title in the first fold | pass | Sources and coverage |
+| mobile /sources has no horizontal overflow | pass | overflow 0px |
+| mobile /sources states its purpose in one line | pass | What is real, what is simulated, what is blocked, and where every fact came from. |
+| mobile /sources sidebar is collapsed behind a menu button | pass |  |
+| sidebar groups workspaces by journey | pass |  |
+| sidebar lists 14 destinations | pass |  |
+| sidebar navigates | pass |  |
+| sidebar marks the current page | pass |  |
+| command palette finds an account | pass |  |
+| command palette navigates with Enter | pass |  |
+| unofficial candidate work is stated in the sidebar | pass |  |
+| outbound is shown as disabled | pass |  |
+| mobile menu opens the workspace list | pass |  |
+| mobile menu navigates and closes | pass |  |
+| live: a draft room does not count as an active evaluation | pass | 0 |
+| live: registered, retained and paying read unavailable, not zero | pass |  |
+| live room says it is a draft and not an evaluation | pass |  |
+| marking the room active moves the count to 1 | pass | 1 |
+| returning it to draft moves the count back to 0 | pass |  |
+| demo: one active evaluation, simulated | pass |  |
+| lab is labelled a local simulator before anything runs | pass |  |
+| lab graph has four connected nodes | pass |  |
+| run produces a finding with cited evidence | pass |  |
+| finding carries a simulator badge | pass |  |
+| graph marks nodes at risk and a failing path | pass |  |
+| pipeline shows finding and decision | pass |  |
+| primary action advances to the fix | pass |  |
+| applying the fix shows the code diff | pass |  |
+| rerun with the fix clears the finding and keeps unknowns | pass |  |
+| before and after remediation are shown side by side with figures | pass |  |
+| clicking a graph node filters runtime evidence to it | pass |  |
+| run history is append-only (2 runs) | pass | s.  RUN HISTORY 2 · NEVER OVERWRITTEN  1 Dec 09:42:39 · c7e41d8 no supported finding 1 Dec 09:42:38 · a3f9c12 finding  engine: local simulator (not proofline, n |
+| explanations for three audiences | pass |  |
+| lab scenario iam raises a finding | pass |  |
+| lab scenario network raises a finding | pass |  |
+| lab scenario migration raises a finding | pass |  |
+| lab scenario secret raises a finding | pass |  |
+| lab runs persist after reload | pass |  |
+| stored runs carry the simulator engine label | pass |  |
+| clinic terminal is labelled simulated and starts failing | pass |  |
+| clinic lists 11 cases | pass |  |
+| toggling the setup changes the output | pass |  |
+| run is recorded and the case resolves | pass |  |
+| engineering case drawer is reproducible text | pass |  |
+| customer reply is a draft and nothing is sent | pass |  |
+| clinic state persists after reload | pass |  |
+| filter narrows the case list | pass |  |
+| three real missions as cards | pass |  |
+| new mission validates | pass |  |
+| mission shows a topology from observed data and marks running state unread | pass |  |
+| clicking a tile opens evidence with risks labelled as hypotheses | pass |  |
+| delivery node links to workflow files at the recorded commit | pass |  |
+| committee map has five people, none identified | pass |  |
+| persona drawer has discovery questions | pass |  |
+| timeline lists real infrastructure changes with links | pass |  |
+| log entry is added to the timeline | pass |  |
+| discovery lists unknowns and assumptions | pass |  |
+| mission log persists | pass |  |
+| EKS limit is flagged on the topology | pass |  |
+| room shows readiness, progress, alignment and a criteria board | pass |  |
+| criteria counts are exact (5 passed, 1 not met, 1 blocked, 1 unverified) | pass |  |
+| verdict is Not met | pass |  |
+| changing a criterion updates the board | pass |  |
+| readiness ring recalculates | pass |  |
+| report drawer separates demonstrated from unresolved | pass |  |
+| evidence entries keep their basis labels | pass |  |
+| #report link opens the report | pass |  |
+| desk shows milestones, pricing comparison, calculator and timeline | pass |  |
+| published list prices are exact (annual) | pass |  |
+| first year at list is 12 × Team annual | pass |  |
+| billing toggle switches to monthly prices | pass |  |
+| return figures match the arithmetic (21,120 and 6,336) | pass |  |
+| moving a slider recalculates (7 incidents → $22,440) | pass | $22,440 |
+| packaging request waits for the founder | pass |  |
+| proposal is a draft that cannot be sent | pass |  |
+| alignment changes on click | pass |  |
+| live desk shows zero cases and invents no forecast | pass |  |
+| adoption shows four separate measures and a lifecycle matrix | pass |  |
+| demo measures: 5 registered, 1 evaluating, 3 retained, 2 paying | pass |  |
+| organisation drawer shows the rule behind each flag | pass |  |
+| live adoption invents nothing | pass |  |
+| loop draws signals → priorities → impact | pass |  |
+| live loop says there is no customer feedback yet | pass |  |
+| priority drawer has evidence with sources and an engineering issue | pass |  |
+| PR #75 is not claimed: author named, ownership not verified | pass |  |
+| second contribution is the CLI job summary, local and not submitted | pass |  |
+| capture validates | pass |  |
+| founder room is a decision board with four columns | pass |  |
+| approving a decision moves the card | pass |  |
+| a decided card asks for its outcome | pass |  |
+| bring-a-decision requires a recommendation | pass |  |
+| demo founder room surfaces the pending packaging approval | pass |  |
+| roadmap has three phases and 21 milestones | pass |  |
+| milestone inspector shows measure, evidence and gate | pass |  |
+| starting a milestone updates its status | pass |  |
+| dependencies are shown and navigable | pass |  |
+| thesis leads with the constraint and an opportunity map | pass |  |
+| clicking a bubble selects that segment | pass |  |
+| segment evidence keeps basis labels and sources | pass |  |
+| positioning matrix has 7 rows attributed to Proofline's own pages | pass |  |
+| founder essay is summarised and linked | pass |  |
+| verdict is recorded | pass |  |
+| live experiments have no results and no recommendation | pass |  |
+| demo experiments show a call only for concluded results | pass |  |
+| experiment drawer has threshold, method and result inputs | pass |  |
+| trust diagram is interactive with sources | pass |  |
+| security questions are listed as open, not answered by guesswork | pass |  |
+| no certification is claimed | pass |  |
+| sources separates real, simulated and blocked | pass |  |
+| unread research is disclosed | pass |  |
+| 20 requirement lines | pass |  |
+| T2 names the CLI job-summary patch | pass |  |
+| source register links out | pass | 40 |
+| audit log recorded this session's changes | pass |  |
+| walkthrough starts on a real account | pass |  |
+| walkthrough reaches the demo report and switches environment | pass |  |
+| API rejects simulated records in the live workspace | pass | 400 |
+| API rejects an invalid room status | pass | 400 |
+| live workspace holds no simulated mission, org or deal | pass |  |
+| no send endpoint exists | pass |  |
+| no console or page errors across the run | pass |  |

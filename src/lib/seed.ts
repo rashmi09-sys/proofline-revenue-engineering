@@ -23,7 +23,7 @@ const LIVE_FEEDBACK: Feedback[] = [
   fb("f8", "Unclear positioning", "The six customer pages give a one-line description each: no stack, use, outcome or quote. A buyer cannot tell whether a company like theirs uses it.", "c-proof", U.customers),
   fb("f9", "Security concern", "The security page does not state a hosting region or any certification. Both are first questions in a vendor review.", "c-sec", U.security),
   fb("f10", "Security concern", "Zero-retention routing can be required, but no model account is attested, so those reviews end incomplete.", "c-sec", U.security),
-  fb("f11", "Workflow problem", "Finding one review among many from the terminal needed filters the reviews command did not have. Addressed in my pull request #75, which is open and unreviewed.", "c-cli", U.pr75, "observed", "Own use of the CLI"),
+  fb("f11", "Workflow problem", "Finding one review among many from the terminal needed filters the reviews command did not have. Pull request #75 by GitHub user harshadbhere proposes them; it is open and unreviewed.", "c-cli", U.pr75, "observed", "Public pull request"),
   fb("f12", "Workflow problem", "A CI job that exits 2 or 4 gives a number, not a reason, in the place engineers look first: the job summary.", "c-ci", U.ci, "inferred", "Reading the CI documentation"),
 ];
 const CLUSTERS: Cluster[] = [
@@ -33,7 +33,7 @@ const CLUSTERS: Cluster[] = [
   { id: "c-first", title: "First-run experience reads as failure", impact: "slows adoption", scope: "Small: CLI messaging and documentation", status: "new", nextStep: "Propose wording for the INCOMPLETE message that names --pr.", prUrl: "" },
   { id: "c-proof", title: "Customer stories carry no proof", impact: "weakens positioning", scope: "Content, with customers' permission", status: "new", nextStep: "Interview two named customers with the founder's introduction.", prUrl: "" },
   { id: "c-sec", title: "Vendor review cannot be completed from public pages", impact: "blocks evaluation", scope: "Documentation", status: "new", nextStep: "Close the open questions in the trust center register.", prUrl: "" },
-  { id: "c-cli", title: "Reviews are hard to find from the terminal", impact: "slows adoption", scope: "Small: CLI filters", status: "raised with founder", nextStep: "Await review of pull request #75.", prUrl: U.pr75 },
+  { id: "c-cli", title: "Reviews are hard to find from the terminal", impact: "slows adoption", scope: "Small: CLI filters", status: "new", nextStep: "Await review of pull request #75.", prUrl: U.pr75 },
   { id: "c-ci", title: "CI exit codes are not self-explanatory", impact: "slows adoption", scope: "Small: a job summary step", status: "new", nextStep: "Review the local diff in contrib/ and decide whether to offer it upstream.", prUrl: "" },
 ];
 const DECISIONS: Decision[] = [
@@ -46,7 +46,7 @@ const DECISIONS: Decision[] = [
 function draftRoom(m: Mission): Room {
   const c = (id: string, group: Room["criteria"][number]["group"], text: string) => ({ id, group, text, state: "unverified" as const, note: "" });
   return {
-    id: `room-${m.id}`, missionId: m.id,
+    id: `room-${m.id}`, missionId: m.id, status: "draft",
     problem: "Not yet stated by the customer. Hypothesis: infrastructure changes are approved without sight of what is running in the environment they deploy into.",
     repo: m.repo, path: "infrastructure/dogfood/terraform, applied by .github/workflows/dogfood-deploy.yml to the dogfood AWS account",
     scope: "One repository, one environment, one deployment path, two weeks. Shadow mode: reviews are inspected, nothing is posted or gated.",
@@ -97,7 +97,7 @@ function demo(now: number): Workspace {
     log: [{ id: "l2", at: at(3), text: "Second call: reviewed findings on eight pull requests with two of their reviewers." }, { id: "l1", at: at(16), text: "Discovery call with staff engineer and platform engineer." }],
   };
   const room: Room = {
-    ...draftRoom(sim), id: "room-sim-orders", missionId: "sim-orders", repo: LAB_REPO,
+    ...draftRoom(sim), id: "room-sim-orders", missionId: "sim-orders", status: "active", repo: LAB_REPO,
     problem: "A rollout stalled in October because new tasks could not get database connections. Nobody reviewing the scaling change knew the limit.",
     path: "infra/ecs and infra/iam, applied by .github/workflows/deploy.yml to orders-prod", participants: "Staff engineer (champion), platform engineer, security reviewer, VP Engineering (decision owner)", timeline: "Started 16 days ago; decision meeting in 2 days", decisionOwner: "VP Engineering", nextSteps: "Proposal after founder approval of the packaging request.",
     criteria: draftRoom(sim).criteria.map((c) => ({ ...c, ...({ t1: { state: "passed", note: "First review on day one." }, t2: { state: "blocked", note: "Environment shows Not checked: AWS environment reviews are off. Raised with the founder." }, t3: { state: "passed", note: "8 of 10 rated useful, 1 correct but known, 1 noise." }, t4: { state: "unverified", note: "Depends on t2." }, s1: { state: "passed", note: "Approved unchanged after six days." }, s2: { state: "passed", note: "Accepted with their own model key." }, b1: { state: "passed", note: "" }, b2: { state: "failed", note: "They would not put a number on it. The business case rests on engineering time only." } } as Record<string, { state: Room["criteria"][number]["state"]; note: string }>)[c.id] })),
@@ -129,6 +129,6 @@ function demo(now: number): Workspace {
 }
 
 export function buildSeed(now: number = Date.now()): Db {
-  return { version: 2, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
+  return { version: 3, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
 }
 export const blankRoi = ROI_BLANK;

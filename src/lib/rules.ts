@@ -26,7 +26,8 @@ export const isRetained = (o: Org) => o.reviews30 > 0 && Boolean(o.events[JOURNE
 export function measures(ws: Workspace) {
   return {
     registrations: ws.orgs.filter((o) => o.events[JOURNEY[0]]).length,
-    evaluating: ws.orgs.filter((o) => o.evaluating).length + ws.rooms.filter((r) => !ws.orgs.some((o) => o.id === r.missionId)).length,
+    // A draft room is preparation, not a customer evaluation. Only rooms marked active count.
+    evaluating: ws.rooms.filter((r) => r.status === "active").length,
     retained: ws.orgs.filter(isRetained).length,
     paying: ws.orgs.filter((o) => o.paying).length,
   };
@@ -50,9 +51,21 @@ export function experimentCall(e: Experiment): { call: "Double down" | "Modify" 
   return { call: "Stop", why: `${e.resultValue} is well below the threshold of ${e.threshold}. Do not rescue it with a new metric.` };
 }
 
-export function roomSummary(criteria: { state: string; group: string }[]) {
+export function roomSummary(criteria: { state: string }[]) {
   const count = (s: string) => criteria.filter((c) => c.state === s).length;
   const passed = count("passed"), failed = count("failed"), blocked = count("blocked"), unverified = count("unverified");
   const verdict = failed ? "Not met" : blocked ? "Blocked" : unverified ? "Undecided" : criteria.length ? "Criteria met" : "No criteria";
   return { passed, failed, blocked, unverified, verdict };
+}
+
+/** Buying readiness: four visible parts, 25 points each. Not a prediction. */
+export function readiness(room: { criteria: { state: string }[]; decisionOwner: string; blockers: { resolved: boolean }[]; objections: { answer: string }[] }) {
+  const s = roomSummary(room.criteria);
+  const parts = [
+    { label: "Criteria passed", value: room.criteria.length ? s.passed / room.criteria.length : 0, detail: `${s.passed} of ${room.criteria.length}` },
+    { label: "Decision owner named", value: room.decisionOwner.trim() ? 1 : 0, detail: room.decisionOwner.trim() || "not named" },
+    { label: "Setup blockers cleared", value: room.blockers.length ? room.blockers.filter((b) => b.resolved).length / room.blockers.length : 1, detail: `${room.blockers.filter((b) => !b.resolved).length} open` },
+    { label: "Objections answered", value: room.objections.length ? room.objections.filter((o) => o.answer.trim()).length / room.objections.length : 1, detail: `${room.objections.filter((o) => !o.answer.trim()).length} open` },
+  ];
+  return { score: Math.round(parts.reduce((a, p) => a + p.value * 25, 0)), parts, capped: s.failed > 0 || s.blocked > 0 };
 }

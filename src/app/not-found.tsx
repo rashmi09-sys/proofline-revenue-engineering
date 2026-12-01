@@ -1,4 +1,2 @@
 import Link from "next/link";
-export default function NotFound() {
-  return <div className="py-16 text-center"><h1 className="text-[24px]">Nothing at this address</h1><p className="mt-1 text-muted">Back to <Link href="/" className="text-go underline underline-offset-2">mission control</Link>.</p></div>;
-}
+export default function NotFound() { return <div className="mx-auto mt-20 max-w-sm text-center"><h1 className="text-[22px]">Nothing at this address</h1><p className="mt-1 text-muted">The workspace list is in the sidebar.</p><Link href="/" className="mt-4 inline-block rounded-[6px] bg-ink px-3 py-1.5 text-[13.5px] font-medium text-white">Mission control</Link></div>; }

@@ -119,3 +119,31 @@ export const EXPERIMENTS: Experiment[] = [
   exp("x9", "Integration partnerships", "A joint guide with a Terraform-adjacent tool", "A co-written guide reaches platform engineers at the moment they are changing their pipeline.", "Users of the partner tool", "One guide. Track installs from its link.", "Installs from the guide", 10, "count", "Days 61 to 90", "Only worth doing once the ECS path can be evaluated end to end."),
   exp("x10", "Adoption intervention", "Help connecting the second repository", "Customers that connect a second repository within 30 days retain better; a 20-minute call makes that happen.", "Organisations with one active repository", "Offer the call to alternate organisations.", "Second repository connected within 30 days", 40, "%", "Days 31 to 90", "Expansion inside an account is the cheapest growth there is."),
 ];
+
+/**
+ * Competitive positioning, from Proofline's own comparison pages (read 2026-12-01).
+ * Columns are kinds of evidence a review can draw on. A mark means the comparison page
+ * attributes that capability to the product; it is not my assessment of quality.
+ */
+export const EVIDENCE_KINDS = ["Reads the change", "Team rules and tools", "Runs code in a sandbox", "Cloud and runtime posture", "Recorded state of the deploy target"] as const;
+export interface Positioned { name: string; note: string; marks: number[]; url: string; self?: "today" | "partner" }
+export const POSITIONING: Positioned[] = [
+  { name: "CodeRabbit", note: "Repository analysis, team instructions, linked repositories, external tools. Proofline's page concedes IDE and CLI reviews and cross-repository context.", marks: [1, 1, 0, 0, 0], url: U.coderabbit },
+  { name: "GitHub Copilot code review", note: "Custom instructions, agent skills and MCP servers, with a hand-off to its coding agent.", marks: [1, 1, 0, 0, 0], url: "https://proofline.sh/compare/github-copilot/" },
+  { name: "Claude Code Review", note: "Several agents investigate and a verification step checks findings before publishing.", marks: [1, 1, 0, 0, 0], url: "https://proofline.sh/compare/claude-code/" },
+  { name: "Greptile", note: "Runs relevant code in a sandbox and attaches logs and scripts. A pass there says nothing about production configuration.", marks: [1, 1, 1, 0, 0], url: "https://proofline.sh/compare/greptile/" },
+  { name: "CodeAnt AI", note: "Adds cloud misconfiguration, attack-path and runtime security. The page says infrastructure context is not exclusive to Proofline.", marks: [1, 1, 0, 1, 0], url: "https://proofline.sh/compare/codeant/" },
+  { name: "Proofline, new workspace today", note: "Exact-commit review, review rules, accepted-risk memory, optional sandbox checks. Environment checks are currently disabled.", marks: [1, 1, 1, 0, 0], url: U.coderabbit, self: "today" },
+  { name: "Proofline, with environment checks", note: "The same, plus findings that cite a recorded snapshot of the environment the change deploys into. Design partners only, for now.", marks: [1, 1, 1, 0, 1], url: U.checks, self: "partner" },
+];
+/** The founder's own argument for the product available today, from his November essay. */
+export const FOUNDER_ARGUMENT = {
+  url: "https://proofline.sh/blog/managing-your-own-ai-code-review/",
+  points: [
+    "The objection he hears: engineers already run a review command in their coding agent, so why add a tool?",
+    "His answer is the last 20%: remembering an accepted risk so the same warning is not repeated, and telling a one-off worker from a service that runs dozens of copies.",
+    "Control stays with the team: which model reads the code, where the money goes, rules owned by the engineers who own the service.",
+    "He says plainly that environment checks are disabled while Kian rolls out, and that the production connection budget stays an open question until then.",
+    "His suggested trial: run it beside the usual review on a repository the team knows, through a second push and into the next pull request.",
+  ],
+};

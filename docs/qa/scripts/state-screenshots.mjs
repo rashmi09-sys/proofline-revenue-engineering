@@ -1,0 +1,11 @@
+import puppeteer from "puppeteer-core";
+const B = "http://localhost:3111", sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
+const open = async (path, env = "live") => { const p = await b.newPage(); await p.setViewport({ width: 1440, height: 900 }); await p.evaluateOnNewDocument((env) => { localStorage.setItem("reveng.tour", "off"); localStorage.setItem("reveng.env", env); }, env); await p.goto(B + path, { waitUntil: "networkidle0" }); await p.waitForSelector("main h1"); return p; };
+const hb = (p, t) => p.evaluate((t) => [...document.querySelectorAll("main header button")].find((e) => e.innerText.startsWith(t)).click(), t);
+let p = await open("/lab?s=connections"); await hb(p, "Run evaluation"); await sleep(1500); await p.screenshot({ path: "shots/state-lab-finding.png" });
+await hb(p, "Apply the proposed fix"); await sleep(500); await p.screenshot({ path: "shots/state-lab-diff.png" }); await hb(p, "Rerun evaluation"); await sleep(1500); await p.screenshot({ path: "shots/state-lab-fixed.png" }); await p.close();
+p = await open("/missions/fleetdm-fleet"); await p.evaluate(() => [...document.querySelectorAll("main button")].find((e) => e.innerText.startsWith("Identity and secrets")).click()); await sleep(500); await p.screenshot({ path: "shots/state-mission-drawer.png" }); await p.close();
+p = await open("/clinic?c=ci-oidc"); await p.click("main label input[type=checkbox]"); await hb(p, "Run and record"); await sleep(900); await p.screenshot({ path: "shots/state-clinic-resolved.png" }); await p.close();
+p = await open("/"); await p.keyboard.down("Control"); await p.keyboard.press("k"); await p.keyboard.up("Control"); await sleep(300); await p.type("[role=dialog] input", "eks"); await sleep(200); await p.screenshot({ path: "shots/state-command-palette.png" }); await p.close();
+await b.close(); await fetch(B + "/api/reset", { method: "POST" });

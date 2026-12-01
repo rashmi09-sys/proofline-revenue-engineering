@@ -18,6 +18,8 @@
   --color-risk-soft: #f7e4df;
   --color-add: #e3f1e6;
   --color-del: #f9e3de;
+  --color-term: #1c1d20;
+  --color-cite: #fbf3d6;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Schibsted Grotesk Variable", "Geist Variable", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -34,7 +36,13 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing:
 .skeleton { background: var(--color-quiet); border-radius: 5px; animation: pulse-soft 1.4s ease-in-out infinite; }
 @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 0.18s ease-out; }
+@keyframes drawer { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-in { animation: drawer 0.2s ease-out; }
+@keyframes type { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.type-in > * { animation: type 0.18s ease-out both; }
 @keyframes dash { to { stroke-dashoffset: -16; } }
 .flow { stroke-dasharray: 4 4; animation: dash 1.2s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .skeleton, .rise, .flow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .rise, .flow, .drawer-in, .type-in > * { animation: none; } }
+input[type="range"] { accent-color: #0c3b26; }
+summary::-webkit-details-marker { display: none; }
 @media print { .no-print { display: none !important; } body, html { background: #fff; } }

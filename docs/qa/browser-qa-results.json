@@ -1,0 +1,1697 @@
+{
+ "at": "2026-12-01T09:43:50.678Z",
+ "total": 338,
+ "failed": 0,
+ "results": [
+  {
+   "name": "desktop / renders with title in the first fold",
+   "pass": true,
+   "detail": "Mission control"
+  },
+  {
+   "name": "desktop / has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop / states its purpose in one line",
+   "pass": true,
+   "detail": "What needs a decision today."
+  },
+  {
+   "name": "desktop / has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /founder renders with title in the first fold",
+   "pass": true,
+   "detail": "Founder room"
+  },
+  {
+   "name": "desktop /founder has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /founder states its purpose in one line",
+   "pass": true,
+   "detail": "Thirty minutes a week: facts, what they mean, and what only the founder can decide."
+  },
+  {
+   "name": "desktop /founder has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /playbook renders with title in the first fold",
+   "pass": true,
+   "detail": "First 90 days"
+  },
+  {
+   "name": "desktop /playbook has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /playbook states its purpose in one line",
+   "pass": true,
+   "detail": "My proposal, not Proofline's targets. No revenue figures until a baseline exists."
+  },
+  {
+   "name": "desktop /playbook has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /thesis renders with title in the first fold",
+   "pass": true,
+   "detail": "Market thesis"
+  },
+  {
+   "name": "desktop /thesis has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /thesis states its purpose in one line",
+   "pass": true,
+   "detail": "Where to spend the first weeks, ranked by what can be evaluated today."
+  },
+  {
+   "name": "desktop /thesis has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /experiments renders with title in the first fold",
+   "pass": true,
+   "detail": "Revenue experiments"
+  },
+  {
+   "name": "desktop /experiments has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /experiments states its purpose in one line",
+   "pass": true,
+   "detail": "Thresholds are set before the result. No result, no recommendation."
+  },
+  {
+   "name": "desktop /experiments has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /missions renders with title in the first fold",
+   "pass": true,
+   "detail": "Customer missions"
+  },
+  {
+   "name": "desktop /missions has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /missions states its purpose in one line",
+   "pass": true,
+   "detail": "An account with a reason: observed, suspected, unasked, next."
+  },
+  {
+   "name": "desktop /missions has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /missions/fleetdm-fleet renders with title in the first fold",
+   "pass": true,
+   "detail": "Fleet"
+  },
+  {
+   "name": "desktop /missions/fleetdm-fleet has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /missions/fleetdm-fleet states its purpose in one line",
+   "pass": true,
+   "detail": "fleetdm/fleet @ 722ead9"
+  },
+  {
+   "name": "desktop /missions/fleetdm-fleet has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /lab renders with title in the first fold",
+   "pass": true,
+   "detail": "Proof-of-value lab"
+  },
+  {
+   "name": "desktop /lab has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /lab states its purpose in one line",
+   "pass": true,
+   "detail": "Follow one change into production. Run it, fix it, run it again."
+  },
+  {
+   "name": "desktop /lab has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /clinic renders with title in the first fold",
+   "pass": true,
+   "detail": "Integration clinic"
+  },
+  {
+   "name": "desktop /clinic has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /clinic states its purpose in one line",
+   "pass": true,
+   "detail": "Sort it, reproduce it, then fix it or hand engineering a case."
+  },
+  {
+   "name": "desktop /clinic has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /rooms renders with title in the first fold",
+   "pass": true,
+   "detail": "Evaluation decision rooms"
+  },
+  {
+   "name": "desktop /rooms has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /rooms states its purpose in one line",
+   "pass": true,
+   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+  },
+  {
+   "name": "desktop /rooms has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /rooms/room-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Sample account (simulated)"
+  },
+  {
+   "name": "desktop /rooms/room-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /rooms/room-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "An evaluation in progress, with criteria the customer agreed."
+  },
+  {
+   "name": "desktop /rooms/room-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /trust renders with title in the first fold",
+   "pass": true,
+   "detail": "Trust center"
+  },
+  {
+   "name": "desktop /trust has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /trust states its purpose in one line",
+   "pass": true,
+   "detail": "What is read, where it goes, and what the public pages leave unanswered."
+  },
+  {
+   "name": "desktop /trust has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /desk?d=deal-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Commercial desk"
+  },
+  {
+   "name": "desktop /desk?d=deal-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /desk?d=deal-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "List prices only. Anything else waits for the founder."
+  },
+  {
+   "name": "desktop /desk?d=deal-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /adoption renders with title in the first fold",
+   "pass": true,
+   "detail": "Adoption and expansion"
+  },
+  {
+   "name": "desktop /adoption has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /adoption states its purpose in one line",
+   "pass": true,
+   "detail": "Install to renewal, with the rule behind every flag."
+  },
+  {
+   "name": "desktop /adoption has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /loop renders with title in the first fold",
+   "pass": true,
+   "detail": "Feedback loop"
+  },
+  {
+   "name": "desktop /loop has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /loop states its purpose in one line",
+   "pass": true,
+   "detail": "What blocks a sale, traced to the product change that would unblock it."
+  },
+  {
+   "name": "desktop /loop has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "desktop /sources renders with title in the first fold",
+   "pass": true,
+   "detail": "Sources and coverage"
+  },
+  {
+   "name": "desktop /sources has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "desktop /sources states its purpose in one line",
+   "pass": true,
+   "detail": "What is real, what is simulated, what is blocked, and where every fact came from."
+  },
+  {
+   "name": "tablet / renders with title in the first fold",
+   "pass": true,
+   "detail": "Mission control"
+  },
+  {
+   "name": "tablet / has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet / states its purpose in one line",
+   "pass": true,
+   "detail": "What needs a decision today."
+  },
+  {
+   "name": "tablet / has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet / sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /founder renders with title in the first fold",
+   "pass": true,
+   "detail": "Founder room"
+  },
+  {
+   "name": "tablet /founder has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /founder states its purpose in one line",
+   "pass": true,
+   "detail": "Thirty minutes a week: facts, what they mean, and what only the founder can decide."
+  },
+  {
+   "name": "tablet /founder has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /founder sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /playbook renders with title in the first fold",
+   "pass": true,
+   "detail": "First 90 days"
+  },
+  {
+   "name": "tablet /playbook has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /playbook states its purpose in one line",
+   "pass": true,
+   "detail": "My proposal, not Proofline's targets. No revenue figures until a baseline exists."
+  },
+  {
+   "name": "tablet /playbook has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /playbook sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /thesis renders with title in the first fold",
+   "pass": true,
+   "detail": "Market thesis"
+  },
+  {
+   "name": "tablet /thesis has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /thesis states its purpose in one line",
+   "pass": true,
+   "detail": "Where to spend the first weeks, ranked by what can be evaluated today."
+  },
+  {
+   "name": "tablet /thesis has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /thesis sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /experiments renders with title in the first fold",
+   "pass": true,
+   "detail": "Revenue experiments"
+  },
+  {
+   "name": "tablet /experiments has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /experiments states its purpose in one line",
+   "pass": true,
+   "detail": "Thresholds are set before the result. No result, no recommendation."
+  },
+  {
+   "name": "tablet /experiments has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /experiments sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /missions renders with title in the first fold",
+   "pass": true,
+   "detail": "Customer missions"
+  },
+  {
+   "name": "tablet /missions has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /missions states its purpose in one line",
+   "pass": true,
+   "detail": "An account with a reason: observed, suspected, unasked, next."
+  },
+  {
+   "name": "tablet /missions has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /missions sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet renders with title in the first fold",
+   "pass": true,
+   "detail": "Fleet"
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet states its purpose in one line",
+   "pass": true,
+   "detail": "fleetdm/fleet @ 722ead9"
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /lab renders with title in the first fold",
+   "pass": true,
+   "detail": "Proof-of-value lab"
+  },
+  {
+   "name": "tablet /lab has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /lab states its purpose in one line",
+   "pass": true,
+   "detail": "Follow one change into production. Run it, fix it, run it again."
+  },
+  {
+   "name": "tablet /lab has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /lab sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /clinic renders with title in the first fold",
+   "pass": true,
+   "detail": "Integration clinic"
+  },
+  {
+   "name": "tablet /clinic has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /clinic states its purpose in one line",
+   "pass": true,
+   "detail": "Sort it, reproduce it, then fix it or hand engineering a case."
+  },
+  {
+   "name": "tablet /clinic has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /clinic sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /rooms renders with title in the first fold",
+   "pass": true,
+   "detail": "Evaluation decision rooms"
+  },
+  {
+   "name": "tablet /rooms has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /rooms states its purpose in one line",
+   "pass": true,
+   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+  },
+  {
+   "name": "tablet /rooms has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /rooms sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Sample account (simulated)"
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "An evaluation in progress, with criteria the customer agreed."
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /trust renders with title in the first fold",
+   "pass": true,
+   "detail": "Trust center"
+  },
+  {
+   "name": "tablet /trust has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /trust states its purpose in one line",
+   "pass": true,
+   "detail": "What is read, where it goes, and what the public pages leave unanswered."
+  },
+  {
+   "name": "tablet /trust has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /trust sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Commercial desk"
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "List prices only. Anything else waits for the founder."
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /adoption renders with title in the first fold",
+   "pass": true,
+   "detail": "Adoption and expansion"
+  },
+  {
+   "name": "tablet /adoption has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /adoption states its purpose in one line",
+   "pass": true,
+   "detail": "Install to renewal, with the rule behind every flag."
+  },
+  {
+   "name": "tablet /adoption has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /adoption sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /loop renders with title in the first fold",
+   "pass": true,
+   "detail": "Feedback loop"
+  },
+  {
+   "name": "tablet /loop has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /loop states its purpose in one line",
+   "pass": true,
+   "detail": "What blocks a sale, traced to the product change that would unblock it."
+  },
+  {
+   "name": "tablet /loop has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "tablet /loop sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet /sources renders with title in the first fold",
+   "pass": true,
+   "detail": "Sources and coverage"
+  },
+  {
+   "name": "tablet /sources has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "tablet /sources states its purpose in one line",
+   "pass": true,
+   "detail": "What is real, what is simulated, what is blocked, and where every fact came from."
+  },
+  {
+   "name": "tablet /sources sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile / renders with title in the first fold",
+   "pass": true,
+   "detail": "Mission control"
+  },
+  {
+   "name": "mobile / has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile / states its purpose in one line",
+   "pass": true,
+   "detail": "What needs a decision today."
+  },
+  {
+   "name": "mobile / has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile / sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /founder renders with title in the first fold",
+   "pass": true,
+   "detail": "Founder room"
+  },
+  {
+   "name": "mobile /founder has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /founder states its purpose in one line",
+   "pass": true,
+   "detail": "Thirty minutes a week: facts, what they mean, and what only the founder can decide."
+  },
+  {
+   "name": "mobile /founder has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /founder sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /playbook renders with title in the first fold",
+   "pass": true,
+   "detail": "First 90 days"
+  },
+  {
+   "name": "mobile /playbook has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /playbook states its purpose in one line",
+   "pass": true,
+   "detail": "My proposal, not Proofline's targets. No revenue figures until a baseline exists."
+  },
+  {
+   "name": "mobile /playbook has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /playbook sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /thesis renders with title in the first fold",
+   "pass": true,
+   "detail": "Market thesis"
+  },
+  {
+   "name": "mobile /thesis has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /thesis states its purpose in one line",
+   "pass": true,
+   "detail": "Where to spend the first weeks, ranked by what can be evaluated today."
+  },
+  {
+   "name": "mobile /thesis has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /thesis sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /experiments renders with title in the first fold",
+   "pass": true,
+   "detail": "Revenue experiments"
+  },
+  {
+   "name": "mobile /experiments has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /experiments states its purpose in one line",
+   "pass": true,
+   "detail": "Thresholds are set before the result. No result, no recommendation."
+  },
+  {
+   "name": "mobile /experiments has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /experiments sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /missions renders with title in the first fold",
+   "pass": true,
+   "detail": "Customer missions"
+  },
+  {
+   "name": "mobile /missions has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /missions states its purpose in one line",
+   "pass": true,
+   "detail": "An account with a reason: observed, suspected, unasked, next."
+  },
+  {
+   "name": "mobile /missions has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /missions sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet renders with title in the first fold",
+   "pass": true,
+   "detail": "Fleet"
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet states its purpose in one line",
+   "pass": true,
+   "detail": "fleetdm/fleet @ 722ead9"
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /lab renders with title in the first fold",
+   "pass": true,
+   "detail": "Proof-of-value lab"
+  },
+  {
+   "name": "mobile /lab has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /lab states its purpose in one line",
+   "pass": true,
+   "detail": "Follow one change into production. Run it, fix it, run it again."
+  },
+  {
+   "name": "mobile /lab has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /lab sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /clinic renders with title in the first fold",
+   "pass": true,
+   "detail": "Integration clinic"
+  },
+  {
+   "name": "mobile /clinic has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /clinic states its purpose in one line",
+   "pass": true,
+   "detail": "Sort it, reproduce it, then fix it or hand engineering a case."
+  },
+  {
+   "name": "mobile /clinic has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /clinic sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /rooms renders with title in the first fold",
+   "pass": true,
+   "detail": "Evaluation decision rooms"
+  },
+  {
+   "name": "mobile /rooms has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /rooms states its purpose in one line",
+   "pass": true,
+   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+  },
+  {
+   "name": "mobile /rooms has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /rooms sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Sample account (simulated)"
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "An evaluation in progress, with criteria the customer agreed."
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /trust renders with title in the first fold",
+   "pass": true,
+   "detail": "Trust center"
+  },
+  {
+   "name": "mobile /trust has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /trust states its purpose in one line",
+   "pass": true,
+   "detail": "What is read, where it goes, and what the public pages leave unanswered."
+  },
+  {
+   "name": "mobile /trust has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /trust sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders renders with title in the first fold",
+   "pass": true,
+   "detail": "Commercial desk"
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders states its purpose in one line",
+   "pass": true,
+   "detail": "List prices only. Anything else waits for the founder."
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /adoption renders with title in the first fold",
+   "pass": true,
+   "detail": "Adoption and expansion"
+  },
+  {
+   "name": "mobile /adoption has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /adoption states its purpose in one line",
+   "pass": true,
+   "detail": "Install to renewal, with the rule behind every flag."
+  },
+  {
+   "name": "mobile /adoption has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /adoption sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /loop renders with title in the first fold",
+   "pass": true,
+   "detail": "Feedback loop"
+  },
+  {
+   "name": "mobile /loop has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /loop states its purpose in one line",
+   "pass": true,
+   "detail": "What blocks a sale, traced to the product change that would unblock it."
+  },
+  {
+   "name": "mobile /loop has exactly one primary action in the header",
+   "pass": true,
+   "detail": "primary=1"
+  },
+  {
+   "name": "mobile /loop sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile /sources renders with title in the first fold",
+   "pass": true,
+   "detail": "Sources and coverage"
+  },
+  {
+   "name": "mobile /sources has no horizontal overflow",
+   "pass": true,
+   "detail": "overflow 0px"
+  },
+  {
+   "name": "mobile /sources states its purpose in one line",
+   "pass": true,
+   "detail": "What is real, what is simulated, what is blocked, and where every fact came from."
+  },
+  {
+   "name": "mobile /sources sidebar is collapsed behind a menu button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "sidebar groups workspaces by journey",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "sidebar lists 14 destinations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "sidebar navigates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "sidebar marks the current page",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "command palette finds an account",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "command palette navigates with Enter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "unofficial candidate work is stated in the sidebar",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "outbound is shown as disabled",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile menu opens the workspace list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile menu navigates and closes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live: a draft room does not count as an active evaluation",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "live: registered, retained and paying read unavailable, not zero",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live room says it is a draft and not an evaluation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "marking the room active moves the count to 1",
+   "pass": true,
+   "detail": "1"
+  },
+  {
+   "name": "returning it to draft moves the count back to 0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "demo: one active evaluation, simulated",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab is labelled a local simulator before anything runs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab graph has four connected nodes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "run produces a finding with cited evidence",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "finding carries a simulator badge",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "graph marks nodes at risk and a failing path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "pipeline shows finding and decision",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "primary action advances to the fix",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "applying the fix shows the code diff",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "rerun with the fix clears the finding and keeps unknowns",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "before and after remediation are shown side by side with figures",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clicking a graph node filters runtime evidence to it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "run history is append-only (2 runs)",
+   "pass": true,
+   "detail": "s.\n\nRUN HISTORY\n2 · NEVER OVERWRITTEN\n\n1 Dec 09:42:39 · c7e41d8\nno supported finding\n1 Dec 09:42:38 · a3f9c12\nfinding\n\nengine: local simulator (not proofline, n"
+  },
+  {
+   "name": "explanations for three audiences",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab scenario iam raises a finding",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab scenario network raises a finding",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab scenario migration raises a finding",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab scenario secret raises a finding",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab runs persist after reload",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "stored runs carry the simulator engine label",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clinic terminal is labelled simulated and starts failing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clinic lists 11 cases",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "toggling the setup changes the output",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "run is recorded and the case resolves",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "engineering case drawer is reproducible text",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "customer reply is a draft and nothing is sent",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clinic state persists after reload",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "filter narrows the case list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "three real missions as cards",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "new mission validates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mission shows a topology from observed data and marks running state unread",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clicking a tile opens evidence with risks labelled as hypotheses",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "delivery node links to workflow files at the recorded commit",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "committee map has five people, none identified",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "persona drawer has discovery questions",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "timeline lists real infrastructure changes with links",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "log entry is added to the timeline",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "discovery lists unknowns and assumptions",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mission log persists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "EKS limit is flagged on the topology",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "room shows readiness, progress, alignment and a criteria board",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "criteria counts are exact (5 passed, 1 not met, 1 blocked, 1 unverified)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "verdict is Not met",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "changing a criterion updates the board",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "readiness ring recalculates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "report drawer separates demonstrated from unresolved",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "evidence entries keep their basis labels",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "#report link opens the report",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desk shows milestones, pricing comparison, calculator and timeline",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "published list prices are exact (annual)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "first year at list is 12 × Team annual",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "billing toggle switches to monthly prices",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "return figures match the arithmetic (21,120 and 6,336)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "moving a slider recalculates (7 incidents → $22,440)",
+   "pass": true,
+   "detail": "$22,440"
+  },
+  {
+   "name": "packaging request waits for the founder",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "proposal is a draft that cannot be sent",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "alignment changes on click",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live desk shows zero cases and invents no forecast",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "adoption shows four separate measures and a lifecycle matrix",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "demo measures: 5 registered, 1 evaluating, 3 retained, 2 paying",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "organisation drawer shows the rule behind each flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live adoption invents nothing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "loop draws signals → priorities → impact",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live loop says there is no customer feedback yet",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "priority drawer has evidence with sources and an engineering issue",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "PR #75 is not claimed: author named, ownership not verified",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "second contribution is the CLI job summary, local and not submitted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "capture validates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "founder room is a decision board with four columns",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "approving a decision moves the card",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a decided card asks for its outcome",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bring-a-decision requires a recommendation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "demo founder room surfaces the pending packaging approval",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "roadmap has three phases and 21 milestones",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "milestone inspector shows measure, evidence and gate",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "starting a milestone updates its status",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "dependencies are shown and navigable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "thesis leads with the constraint and an opportunity map",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clicking a bubble selects that segment",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "segment evidence keeps basis labels and sources",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "positioning matrix has 7 rows attributed to Proofline's own pages",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "founder essay is summarised and linked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "verdict is recorded",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live experiments have no results and no recommendation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "demo experiments show a call only for concluded results",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "experiment drawer has threshold, method and result inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "trust diagram is interactive with sources",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "security questions are listed as open, not answered by guesswork",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no certification is claimed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "sources separates real, simulated and blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "unread research is disclosed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "20 requirement lines",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "T2 names the CLI job-summary patch",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "source register links out",
+   "pass": true,
+   "detail": "40"
+  },
+  {
+   "name": "audit log recorded this session's changes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "walkthrough starts on a real account",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "walkthrough reaches the demo report and switches environment",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "API rejects simulated records in the live workspace",
+   "pass": true,
+   "detail": "400"
+  },
+  {
+   "name": "API rejects an invalid room status",
+   "pass": true,
+   "detail": "400"
+  },
+  {
+   "name": "live workspace holds no simulated mission, org or deal",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no send endpoint exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no console or page errors across the run",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

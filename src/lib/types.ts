@@ -34,15 +34,16 @@ export interface Mission {
 
 export const CRITERION_STATES = ["unverified", "passed", "failed", "blocked"] as const;
 export type CriterionState = (typeof CRITERION_STATES)[number];
+export const ROOM_STATUS = ["draft", "active", "decided"] as const;
 export interface Room {
-  id: string; missionId: string; problem: string; repo: string; path: string; scope: string; participants: string; timeline: string; decisionOwner: string; nextSteps: string;
+  id: string; missionId: string; status: (typeof ROOM_STATUS)[number]; problem: string; repo: string; path: string; scope: string; participants: string; timeline: string; decisionOwner: string; nextSteps: string;
   criteria: { id: string; group: "technical" | "security" | "business"; text: string; state: CriterionState; note: string }[];
   evidence: { id: string; at: string; text: string; basis: Basis }[];
   objections: { id: string; text: string; answer: string }[];
   blockers: { id: string; text: string; caseId: string; resolved: boolean }[];
 }
 
-export interface LabRun { id: string; scenarioId: string; variant: "head" | "fix"; at: string; outcome: string; findings: string[] }
+export interface LabRun { id: string; scenarioId: string; variant: "head" | "fix"; at: string; outcome: string; findings: string[]; engine?: string }
 export interface CaseState { id: string; setup: Record<string, boolean>; runs: { id: string; at: string; exit: number; ok: boolean }[]; status: "open" | "resolved" | "escalated" }
 
 export interface Roi { incidentsPerYear: number; hoursPerIncident: number; engineersPerIncident: number; costPerHour: number; delayedDeploysPerMonth: number; hoursPerDelay: number; shareAddressablePct: number }

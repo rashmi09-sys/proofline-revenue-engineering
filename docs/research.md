@@ -53,8 +53,26 @@ GitHub App reads and writes; AWS role with explicit read actions and a connectio
 | Diff | Line numbers, tinted red and green rows, monospace | Diff viewer |
 | Finding | Red dot, sentence-case title, available against needed | Finding panel |
 
-The layout is not Proofline's: ruled, numbered sections in place of cards; a statement-plus-basis row as the basic unit; a status line; live and demo environments. No Proofline logo or artwork is used, and every screen says the work is unofficial.
+The components are original: a statement-plus-basis row as the unit of evidence, basis dots, live and demo environments. Version 3's console architecture is described under "Added in version 3". No Proofline logo or artwork is used, and the sidebar states that this is unofficial candidate work.
+
+## Added in version 3
+
+**Competitive positioning, as Proofline's own comparison pages put it.** These are Proofline's descriptions of other products, not my assessment.
+
+- CodeAnt AI adds cloud misconfiguration, attack-path and runtime security analysis. The page concedes that infrastructure context is not exclusive to Proofline. (compare/codeant)
+- Greptile runs relevant code in a sandbox and attaches logs; Proofline's argument is that a sandbox pass says nothing about production configuration. (compare/greptile)
+- GitHub Copilot code review takes custom instructions, agent skills and MCP servers. (compare/github-copilot)
+- Claude Code Review uses several agents and a verification step before publishing. (compare/claude-code)
+- The distinguishing claim, a finding that cites a recorded snapshot of the deploy target, is the one capability a new workspace cannot use today. The positioning matrix on the thesis page shows this as two Proofline rows.
+
+**The founder's own argument** (essay, November 2026): the objection he hears is "we already run a review command in our coding agent"; his answer is the last 20% (accepted-risk memory, telling a one-off worker from a fleet), and control over models and spend. He states that environment checks are disabled while Kian rolls out, and suggests trialling beside the usual review through a second push.
+
+**Integration surface.** GitHub Actions page: deployment gates, apply confirmation from run logs. Python SDK: sync and async clients, iterators, `wait_for_review`, typed refusal reasons such as `NO_LINKED_ENVIRONMENT`. MCP server: results wrapped as untrusted text; a pending or unavailable check never establishes safety. Session Recorder: local-first, with stated redaction limits. Skills repository: plugins for coding agents.
+
+**Proofline's console**, seen on the product pages: a left sidebar with a workspace switcher and search, a breadcrumb, a title with tabs, a right rail with a near-black primary button, severity labels, cited code lines on a warm highlight. Version 3 takes its architecture from that: sidebar, command palette, tabs, drawers, one dark primary action, warm citation rows. Components and layout are original; no Proofline logo or artwork is used.
+
+**Social.** X profile @prooflinedev: 10 posts and 13 followers on 1 December 2026. The posts did not render without signing in.
 
 ## Not read
 
-Founder posts on X and LinkedIn, the YouTube channel, eighteen of the nineteen comparison pages, individual blog posts beyond the index, the Python SDK, Chrome extension and MCP repositories.
+LinkedIn, the YouTube channel, the text of posts on X, fourteen of the nineteen comparison pages (index only), and blog posts other than the founder essays and the index.

@@ -15,7 +15,8 @@ export interface GraphNode { id: string; label: string; sub: string; x: number; 
 export interface GraphEdge { from: string; to: string; label?: string }
 export interface Citation { kind: "code" | "infrastructure" | "customer-stated"; ref: string; value: string; observedAt?: string }
 export interface LabFinding { title: string; trigger: string; mechanism: string; citations: Citation[]; suggestedFix: string; math?: { label: string; available: number; needed: number }; affects: string[]; brokenEdges: [string, string][] }
-export interface LabResult { outcome: "FINDING" | "NO_SUPPORTED_FINDING"; findings: LabFinding[]; unknowns: string[]; checked: string[] }
+export const ENGINE = "LOCAL SIMULATOR (not Proofline, not Kian)";
+export interface LabResult { outcome: "FINDING" | "NO_SUPPORTED_FINDING"; findings: LabFinding[]; unknowns: string[]; checked: string[]; metric?: { label: string; available: number; needed: number }; engine?: string }
 
 export interface Scenario {
   id: string;
@@ -107,9 +108,10 @@ const connections: Scenario = {
     const needed = ceiling * perTask + other;
     const checked = [`Rollout ceiling: ${desired} tasks × ${maxPct}% = ${ceiling} tasks`, `Demand: ${ceiling} × ${perTask} + ${other} = ${needed}`, `Available: ${val(snapshot, "db.max")} − ${val(snapshot, "db.reserved")} = ${available}`];
     const unknowns = ["Whether the pool opens all connections at start or grows lazily.", "Actual connection use during a deploy window; telemetry would show it.", ALWAYS];
-    if (needed <= available) return { outcome: "NO_SUPPORTED_FINDING", findings: [], unknowns: [...unknowns, perTask < 20 ? "A smaller pool can lengthen query wait under load. Load test before relying on it." : ""].filter(Boolean), checked };
+    const metric = { label: "connections", available, needed };
+    if (needed <= available) return { outcome: "NO_SUPPORTED_FINDING", findings: [], unknowns: [...unknowns, perTask < 20 ? "A smaller pool can lengthen query wait under load. Load test before relying on it." : ""].filter(Boolean), checked, metric };
     return {
-      outcome: "FINDING", unknowns, checked,
+      outcome: "FINDING", unknowns, checked, metric,
       findings: [{
         title: "Connections run out before new tasks are healthy",
         trigger: `desired_count rises to ${desired} with deployment_maximum_percent = ${maxPct}`,
@@ -264,9 +266,10 @@ const network: Scenario = {
     const blocked = viaSg ? [] : enis.filter((e) => !cidrs.some((c) => inCidr(e.value, c)));
     const checked = [viaSg ? "Ingress source: security group sg-api (matches the recorded task interfaces)" : `Ingress source CIDRs: ${cidrs.join(", ")}`, `Recorded api task interfaces: ${enis.map((e) => e.value).join(", ")}`];
     const unknowns = ["Other clients of the database (workers, jobs, bastions) that are not in this snapshot.", ALWAYS];
-    if (!blocked.length) return { outcome: "NO_SUPPORTED_FINDING", findings: [], unknowns, checked };
+    const metric = { label: "task interfaces with a path", available: enis.length - blocked.length, needed: enis.length };
+    if (!blocked.length) return { outcome: "NO_SUPPORTED_FINDING", findings: [], unknowns, checked, metric };
     return {
-      outcome: "FINDING", unknowns, checked,
+      outcome: "FINDING", unknowns, checked, metric,
       findings: [{
         title: `${blocked.length} of ${enis.length} API tasks lose their path to the database`,
         trigger: `Ingress on sg-db port 5432 narrows to ${cidrs.join(", ")}`,
@@ -448,7 +451,7 @@ export function filesAt(s: Scenario, v: Variant): Record<string, string> {
 export function runScenario(id: string, v: Variant): LabResult {
   const s = scenarioById(id);
   if (!s) throw new Error(`Unknown scenario ${id}`);
-  return s.evaluate(filesAt(s, v), s.snapshot);
+  return { ...s.evaluate(filesAt(s, v), s.snapshot), engine: ENGINE };
 }
 
 /* ───────────── line diff (LCS) ───────────── */

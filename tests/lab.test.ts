@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIOS, diffLines, filesAt, runScenario } from "@/lib/lab";
+import { ENGINE, SCENARIOS, diffLines, filesAt, runScenario } from "@/lib/lab";
 
 describe("proof-of-value lab simulator", () => {
   it("has the five required scenarios", () => {
@@ -69,5 +69,22 @@ describe("line diff", () => {
         expect(d.filter((l) => l.type !== "del").map((l) => l.text).join("\n")).toBe(after[f.path]);
       }
     }
+  });
+});
+
+describe("simulator labelling", () => {
+  it("stamps every result with the simulator engine so it cannot pass for a Proofline response", () => {
+    for (const sc of SCENARIOS) for (const v of ["head", "fix"] as const) {
+      const r = runScenario(sc.id, v);
+      expect(r.engine).toBe(ENGINE);
+      expect(r.engine).toMatch(/not Proofline, not Kian/);
+    }
+  });
+  it("returns a before and after metric for the capacity and network scenarios", () => {
+    const head = runScenario("connections", "head").metric!, fix = runScenario("connections", "fix").metric!;
+    expect(head.needed).toBeGreaterThan(head.available);
+    expect(fix.needed).toBeLessThanOrEqual(fix.available);
+    const nh = runScenario("network", "head").metric!, nf = runScenario("network", "fix").metric!;
+    expect(nh.available).toBeLessThan(nh.needed); expect(nf.available).toBe(nf.needed);
   });
 });

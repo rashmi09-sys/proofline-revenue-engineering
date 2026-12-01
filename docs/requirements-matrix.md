@@ -2,6 +2,8 @@
 
 Source: https://proofline.sh/careers/founding-gtm-lead/ (posted 25 October 2026, read line by line on 1 December 2026). The posting sets no numeric targets and no dates.
 
+Generated from `src/lib/jd.ts`, the same data the Sources page renders, so the two cannot drift apart.
+
 | ID | Section | The role asks for | Operational workflow | Deliverable | Acceptance test | Where | State |
 |---|---|---|---|---|---|---|---|
 | J1 | Customer journey | Identify teams with a concrete deployment problem by learning their services, release process, failures, current tools and buyer | Customer mission: observed environment and workflow, unknowns to ask, buying committee | Three missions built from public repository evidence | Mission shows observed facts with links, and every unknown as an open question, not a guess | `/missions` | partial |
@@ -11,7 +13,7 @@ Source: https://proofline.sh/careers/founding-gtm-lead/ (posted 25 October 2026,
 | J5 | Customer journey | Stay accountable after signing: onboarding blockers, why usage grows or stalls, expansion | Adoption journey with explainable friction rules and interventions | Adoption workspace | Each friction flag states the rule that raised it | `/adoption` | built |
 | J6 | Customer journey | Channel objections, failed evaluations, recurring needs and win/loss reasons into positioning and product priorities | Feedback loop: capture, cluster, prioritise, draft issue, link pull request | Clustered feedback with evidence and a generated engineering issue | A cluster shows its evidence count and sources; issue draft includes reproduction steps | `/loop` | built |
 | T1 | Technical work | Follow a change from a pull request through the build and Terraform deployment to the affected cloud service | Proof-of-value lab: eight connected stages from pull request to engineering decision | Five runnable scenarios | Applying the proposed fix and rerunning changes the outcome; each run is a new record | `/lab` | built |
-| T2 | Technical work | Use Git, the terminal, coding agents, APIs and SDKs daily; build and test features and explain them in pull requests | Pull request #75 on the CLI, plus a tested local feature for the TypeScript SDK with a review-ready diff | contrib/ in this repository | The SDK's own test suite passes with the feature added | `/loop` | built |
+| T2 | Technical work | Use Git, the terminal, coding agents, APIs and SDKs daily; build and test features and explain them in pull requests | Pull request #75 on the CLI (author harshadbhere; ownership to be confirmed), plus a local job-summary script for proofline ci review, kept as a patch against the CLI | contrib/ci-summary: script, 7 tests, patch | node --test passes; the patch applies cleanly to the upstream CLI; nothing is submitted | `/loop` | built |
 | T3 | Technical work | Discuss IAM, networking, containers, databases and deployment configuration; read Terraform, IaC changes and GitHub Actions workflows | Lab scenarios across capacity, IAM, networking, migrations and secrets; missions that read real workflows | Scenario explanations and the observed workflow section of each mission | Each scenario cites the code line and the recorded fact behind its finding | `/lab` | built |
 | T4 | Technical work | Build demonstrations around the customer's workflow with the CLI and SDKs; explain how evidence supports findings | Lab scenario matched to a mission; customer-facing explanation per scenario | Scenario attached to a decision room as evidence | Attached evidence is labelled simulated and never as a Proofline response | `/lab` | partial |
 | T5 | Technical work | Reproduce failed setups or API calls, inspect logs, separate configuration issues from unsupported workflows and product defects, give engineering reproducible cases | Integration clinic | Eleven reproducible cases, each classified | Changing the setup and retesting changes the output; escalation draft includes steps and output | `/clinic` | built |
@@ -25,13 +27,6 @@ Source: https://proofline.sh/careers/founding-gtm-lead/ (posted 25 October 2026,
 | S3 | Success | Evaluations that answer engineering, security and commercial questions and lead to sustained adoption | Room criteria in three groups, carried into the adoption journey | Evaluation report separating demonstrated value from open questions | Report lists unverified and blocked criteria under open questions | `/rooms` | built |
 | S4 | Success | Revenue that compounds with real usage; onboarding problems and lost-deal reasons feed the roadmap | Adoption and feedback loop feeding the founder review | Weekly operating review | The review separates facts, hypotheses, recommendations and decisions | `/founder` | built |
 
-## Partly covered, and why
+20 lines; 2 partly covered.
 
-- **J1** Learning a team's services, failures, tools and buyer needs conversations. The missions show what a public repository can establish and list the rest as open questions.
-- **T4** Demonstrations use a fixture repository in a local simulator, not the customer's repository through the real CLI or SDK. No Proofline token was available, and requesting reviews would spend an organisation's credits.
-
-## Three kinds of statement
-
-- **Documented functionality**: stated on a Proofline page; linked wherever it appears. Register in `docs/research.md`.
-- **Proposed commercial strategy**: segment ranking, experiments, playbook, pricing recommendations. Mine, labelled Proposed.
-- **Assumptions needing founder validation**: the four open items in the founder decision register (how customers pay, what makes a design partner, segment focus, how roadmap features may be described).
+**Second contribution, stated once.** The engineering contribution prepared for this application is the CLI job-summary script and patch in `contrib/ci-summary` (row T2). Earlier drafts of this matrix called it a TypeScript SDK feature; that was wrong and has been corrected here, in the application and in the status report. It is local and has not been submitted.

@@ -16,9 +16,9 @@ export async function POST(req: Request) {
   const env = body.env === "demo" ? "demo" : "live";
   try {
     const result = runScenario(body.scenarioId, body.variant);
-    const run = { id: uid("run"), scenarioId: body.scenarioId, variant: body.variant, at: new Date().toISOString(), outcome: result.outcome, findings: result.findings.map((f) => f.title) };
+    const run = { id: uid("run"), scenarioId: body.scenarioId, variant: body.variant, at: new Date().toISOString(), outcome: result.outcome, findings: result.findings.map((f) => f.title), engine: result.engine };
     const db = await mutateDb({ type: "add", env, collection: "labRuns", item: run });
-    return NextResponse.json({ result, run, db, engine: "local evaluation simulator" });
+    return NextResponse.json({ result, run, db, engine: result.engine });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

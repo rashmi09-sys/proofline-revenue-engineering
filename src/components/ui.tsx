@@ -57,7 +57,7 @@ export function Sec({ n, title, aside, children, id }: { n?: string; title: Reac
   );
 }
 export function Btn({ children, onClick, kind = "plain", disabled, type = "button", title, small }: { children: React.ReactNode; onClick?: () => void; kind?: "primary" | "plain" | "quiet" | "danger"; disabled?: boolean; type?: "button" | "submit"; title?: string; small?: boolean }) {
-  const k = { primary: "bg-accent text-white border-accent hover:bg-go", plain: "bg-surface border-line hover:border-ink/50", quiet: "border-transparent text-go hover:bg-quiet", danger: "bg-surface text-risk border-risk/40 hover:bg-risk-soft" }[kind];
+  const k = { primary: "bg-ink text-white border-ink hover:bg-accent hover:border-accent", plain: "bg-surface border-line hover:border-ink/50", quiet: "border-transparent text-go hover:bg-quiet", danger: "bg-surface text-risk border-risk/40 hover:bg-risk-soft" }[kind];
   return <button type={type} title={title} onClick={onClick} disabled={disabled} className={`inline-flex items-center justify-center gap-1.5 rounded-[5px] border font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${small ? "px-2 py-[3px] text-[12.5px]" : "px-3 py-1.5 text-[13.5px]"} ${k}`}>{children}</button>;
 }
 export function Seg<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {

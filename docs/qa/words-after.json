@@ -1,0 +1,77 @@
+{
+ "/": {
+  "chars": 1053,
+  "words": 164,
+  "height": 900
+ },
+ "/thesis": {
+  "chars": 913,
+  "words": 145,
+  "height": 900
+ },
+ "/experiments": {
+  "chars": 1039,
+  "words": 150,
+  "height": 935
+ },
+ "/missions": {
+  "chars": 734,
+  "words": 101,
+  "height": 900
+ },
+ "/missions/fleetdm-fleet": {
+  "chars": 972,
+  "words": 145,
+  "height": 900
+ },
+ "/lab": {
+  "chars": 915,
+  "words": 138,
+  "height": 900
+ },
+ "/clinic": {
+  "chars": 1396,
+  "words": 217,
+  "height": 900
+ },
+ "/rooms/room-fleetdm-fleet": {
+  "chars": 1808,
+  "words": 283,
+  "height": 1055
+ },
+ "/trust": {
+  "chars": 1202,
+  "words": 179,
+  "height": 900
+ },
+ "/desk": {
+  "chars": 1380,
+  "words": 216,
+  "height": 1183
+ },
+ "/adoption": {
+  "chars": 546,
+  "words": 72,
+  "height": 900
+ },
+ "/loop": {
+  "chars": 918,
+  "words": 145,
+  "height": 900
+ },
+ "/founder": {
+  "chars": 1145,
+  "words": 183,
+  "height": 1072
+ },
+ "/playbook": {
+  "chars": 1608,
+  "words": 237,
+  "height": 900
+ },
+ "/sources": {
+  "chars": 1674,
+  "words": 246,
+  "height": 900
+ }
+}

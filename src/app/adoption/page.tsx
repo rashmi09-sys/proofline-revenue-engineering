@@ -1,71 +1,69 @@
 "use client";
 import { useState } from "react";
 import { useDb } from "@/components/db";
-import { BasisTag, Btn, Empty, Note, Num, Page, Pill, Sec, day, field, lab } from "@/components/ui";
+import { BasisTag, Btn, Empty, Num, Pill, field, lab } from "@/components/ui";
+import { Card, Drawer, Frame, Stat, Tip } from "@/components/kit";
 import { JOURNEY, type Org } from "@/lib/types";
-import { adoptionFlags, isRetained, measures, stageIndex } from "@/lib/rules";
+import { adoptionFlags, isRetained, measures } from "@/lib/rules";
 import { uid } from "@/lib/reducer";
 
+const PHASE = ["Activate", "Activate", "Activate", "Deepen", "Deepen", "Retain", "Expand", "Expand", "Renew"];
 export default function Adoption() {
   const { ws, mutate, env } = useDb();
   const [sel, setSel] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   if (!ws) return null;
   const m = measures(ws);
-  const o = ws.orgs.find((x) => x.id === sel) ?? ws.orgs[0];
+  const o = ws.orgs.find((x) => x.id === sel);
   const flags = o ? adoptionFlags(o) : [];
   const patch = (p: Partial<Org>, ok = "Saved") => o && void mutate({ type: "patch", collection: "orgs", id: o.id, patch: p as Record<string, unknown> }, ok);
-  const four: [string, number, string][] = [["Registered", m.registrations, "GitHub App installed"], ["Evaluating", m.evaluating, "A decision room is open"], ["Retained", m.retained, "Reviews in the last 30 days after a first useful review"], ["Paying", m.paying, "Has paid"]];
+  const na = env === "live" && ws.orgs.length === 0;
+  const four: [string, number, string][] = [["Registered", m.registrations, "GitHub App installed"], ["Evaluating", m.evaluating, "Decision rooms marked active. Drafts do not count"], ["Retained", m.retained, "Reviews in the last 30 days after a first useful review"], ["Paying", m.paying, "Has paid"]];
+  const maxR = Math.max(1, ...ws.orgs.flatMap((x) => [x.reviews30, x.reviewsPrev30]));
   return (
-    <Page kicker="Convert" title="Adoption and expansion" lede="Ownership continues after the signature. Nine stages from install to a renewal decision, with rules that say plainly why an organisation is flagged. Only what telemetry or the customer supplies is tracked.">
-      <div className="mb-2 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-4">{four.map(([k, v, d]) => <div key={k} className="bg-surface px-4 py-3"><p className="mono text-[10.5px] uppercase tracking-wide text-muted">{k}</p><p className="num font-display text-[24px] font-semibold leading-tight">{env === "live" && ws.orgs.length === 0 && k !== "Evaluating" ? <span className="text-[15px] font-normal text-muted">unavailable</span> : v}</p><p className="text-[11.5px] text-muted">{d}</p></div>)}</div>
-      <p className="mb-7 text-[12px] text-muted">Four separate counts. An organisation can be in more than one, and they are never added together. {env === "live" ? "In the live workspace three are unavailable: they need Proofline's console analytics, which I do not have." : "Simulated."}</p>
+    <Frame stage="Convert" title="Adoption and expansion" purpose="Install to renewal, with the rule behind every flag." action={<Btn kind="primary" onClick={() => setAdding(true)}>Track an organisation</Btn>}>
+      <div className="mb-4 grid grid-cols-2 gap-4 rounded-[10px] border border-line bg-surface p-4 sm:grid-cols-4">{four.map(([k, v, hint], i) => <Stat key={k} label={k} hint={hint} value={na && i !== 1 ? <span className="text-[13px] font-normal text-muted">unavailable</span> : v} />)}</div>
+      {ws.orgs.length === 0 ? <Empty title="No organisations are tracked">No customer telemetry exists here, so nothing is shown and nothing is invented. The demo environment has simulated organisations.</Empty> : (
+        <Card title="Lifecycle" action={<span>counts overlap · never summed</span>} pad={false}>
+          <div className="overflow-x-auto"><table className="w-full min-w-[720px] border-separate border-spacing-0 text-[13px]">
+            <thead><tr>
+              <th className="border-b border-line px-4 py-2" />
+              {JOURNEY.map((s, i) => <th key={s} className={`border-b border-line px-1 py-2 text-center font-normal ${i > 0 && PHASE[i] !== PHASE[i - 1] ? "border-l border-l-line" : ""}`}><Tip text={s} side="bottom"><span tabIndex={0} className="mono block cursor-help text-[10px] uppercase tracking-wide text-muted">{i === 0 || PHASE[i] !== PHASE[i - 1] ? PHASE[i] : <span aria-hidden>·</span>}</span></Tip></th>)}
+              <th className="border-b border-line px-3 py-2 text-left font-normal"><span className="mono text-[10px] uppercase tracking-wide text-muted">Reviews</span></th><th className="border-b border-line px-3 py-2" />
+            </tr></thead>
+            <tbody>{ws.orgs.map((x) => { const fl = adoptionFlags(x); return (
+              <tr key={x.id} onClick={() => setSel(x.id)} className="cursor-pointer hover:bg-page">
+                <td className="border-b border-line px-4 py-2.5"><button className="text-left font-medium hover:underline" onClick={() => setSel(x.id)}>{x.name}</button><span className="mt-0.5 flex gap-1">{x.paying && <Pill tone="go">paying</Pill>}{x.evaluating && <Pill tone="lime">evaluating</Pill>}{isRetained(x) && <Pill>retained</Pill>}</span></td>
+                {JOURNEY.map((s, i) => <td key={s} className={`relative border-b border-line px-1 py-2.5 text-center ${i > 0 && PHASE[i] !== PHASE[i - 1] ? "border-l border-l-line" : ""}`} title={`${s}${x.events[s] ? `: ${x.events[s].slice(0, 10)}` : ": not reached"}`}>{i > 0 && x.events[s] && x.events[JOURNEY[i - 1]] && <i className="absolute left-0 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-accent" />}{i < 8 && x.events[s] && x.events[JOURNEY[i + 1]] && <i className="absolute right-0 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-accent" />}<i className={`relative inline-block h-3 w-3 rounded-full ${x.events[s] ? "bg-accent" : "border border-line bg-surface"}`} /></td>)}
+                <td className="border-b border-line px-3 py-2.5"><span className="flex items-end gap-1" title={`${x.reviews30} in the last 30 days, ${x.reviewsPrev30} in the 30 before`}><i className="w-2 rounded-sm bg-quiet" style={{ height: 4 + (x.reviewsPrev30 / maxR) * 20 }} /><i className={`w-2 rounded-sm ${x.reviews30 < x.reviewsPrev30 * 0.5 ? "bg-risk" : "bg-go"}`} style={{ height: 4 + (x.reviews30 / maxR) * 20 }} /><span className="num ml-1 text-[12px]">{x.reviews30}</span></span></td>
+                <td className="border-b border-line px-3 py-2.5 text-right">{fl.length > 0 && <Pill tone="risk">{fl.length} flag{fl.length > 1 ? "s" : ""}</Pill>}</td>
+              </tr>); })}</tbody>
+          </table></div>
+        </Card>)}
 
-      {ws.orgs.length === 0 ? (
-        <Empty title="No organisations are being tracked">There is no customer telemetry in the live workspace, so there is nothing to show and nothing has been invented. Switch to the demo environment to see the journey with simulated organisations, or add one you are told about below.</Empty>
-      ) : (
-        <div className="grid gap-x-10 lg:grid-cols-[1.1fr_1fr]">
-          <div className="min-w-0">
-            <Sec n="01" title="Organisations by stage reached">
-              <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[13px]">
-                <thead className="text-left text-[11.5px] text-muted"><tr className="border-b border-line"><th className="py-2 pr-2 font-normal">Organisation</th><th className="px-2 py-2 font-normal">Journey</th><th className="px-2 py-2 font-normal">Reviews 30d</th><th className="py-2 pl-2 font-normal">Flags</th></tr></thead>
-                <tbody className="divide-y divide-line">{ws.orgs.map((x) => { const idx = stageIndex(x), fl = adoptionFlags(x); return (
-                  <tr key={x.id} onClick={() => setSel(x.id)} className={`cursor-pointer align-top hover:bg-surface ${o?.id === x.id ? "bg-surface shadow-[inset_2px_0_0_var(--color-accent)]" : ""}`}>
-                    <td className="py-2 pr-2 pl-2"><button className="text-left font-medium hover:underline" onClick={() => setSel(x.id)}>{x.name}</button><div className="mt-0.5 flex flex-wrap gap-1">{x.paying && <Pill tone="go">paying</Pill>}{x.evaluating && <Pill tone="lime">evaluating</Pill>}{isRetained(x) && <Pill>retained</Pill>}</div></td>
-                    <td className="px-2 py-2"><span className="flex gap-0.5" aria-label={`Stage ${idx + 1} of ${JOURNEY.length}`}>{JOURNEY.map((s, i) => <i key={s} title={s} className={`h-3 w-3 rounded-[2px] ${x.events[s] ? "bg-accent" : "bg-quiet"}`} />)}</span><span className="mt-0.5 block text-[11.5px] text-muted">{idx >= 0 ? JOURNEY[idx] : "not started"}</span></td>
-                    <td className="num px-2 py-2">{x.reviews30}<span className="text-muted"> / {x.reviewsPrev30} before</span></td>
-                    <td className="py-2 pl-2">{fl.length ? <Pill tone="risk">{fl.length}</Pill> : <span className="text-muted">none</span>}</td>
-                  </tr>); })}</tbody>
-              </table></div>
-            </Sec>
-          </div>
-          {o && (
-            <div className="min-w-0">
-              <Sec n="02" title={o.name} aside={<BasisTag basis={o.basis} />}>
-                <ol className="space-y-1">{JOURNEY.map((s, i) => (
-                  <li key={s} className="grid grid-cols-[18px_1fr_150px] items-center gap-2 text-[13.5px]"><span className={`mono text-[11px] ${o.events[s] ? "text-go" : "text-muted"}`}>{o.events[s] ? "●" : "○"}</span><span className={o.events[s] ? "" : "text-muted"}>{s}{i === 3 && <span className="text-[11.5px] text-muted"> · where available</span>}</span>
-                    <input aria-label={`Date: ${s}`} type="date" className={`${field} !py-1 text-[12.5px]`} value={(o.events[s] ?? "").slice(0, 10)} onChange={(e) => { const ev = { ...o.events }; if (e.target.value) ev[s] = new Date(e.target.value).toISOString(); else delete ev[s]; patch({ events: ev }, "Journey updated"); }} /></li>))}</ol>
-                <div className="mt-3 grid grid-cols-4 gap-2">{([["reviews30", "Reviews, 30d"], ["reviewsPrev30", "Prior 30d"], ["repos", "Repos"], ["reposActive", "Active repos"]] as const).map(([k, l]) => <div key={k}><label htmlFor={`o-${k}`} className={lab}>{l}</label><Num id={`o-${k}`} value={o[k]} onCommit={(v) => patch({ [k]: v ?? 0 }, "Usage updated")} /></div>)}</div>
-              </Sec>
-              <Sec n="03" title="Friction and decline" aside={<span>Each flag shows its rule</span>}>
-                {flags.length === 0 ? <p className="text-[13.5px] text-muted">No rule is triggered.</p> : <ul className="space-y-2.5">{flags.map((f) => (
-                  <li key={f.rule} className="rounded-[6px] border border-risk/30 bg-surface px-3 py-2 text-[13.5px]"><p className="font-medium text-risk">{f.text}</p><p className="mono mt-0.5 text-[11px] text-muted">rule: {f.rule}</p><p className="mt-1">{f.intervention}</p>
-                    <div className="no-print mt-1.5"><Btn small disabled={o.interventions.some((i) => i.text === f.intervention)} onClick={() => void mutate({ type: "sub.add", collection: "orgs", id: o.id, list: "interventions", item: { id: uid("i"), text: f.intervention, done: false } }, "Added to the intervention plan")}>Add to intervention plan</Btn></div></li>))}</ul>}
-              </Sec>
-              <Sec n="04" title="Intervention plan">
-                {o.interventions.length === 0 ? <p className="text-[13.5px] text-muted">Nothing planned.</p> : <ul className="space-y-1.5">{o.interventions.map((i) => <li key={i.id}><label className="flex cursor-pointer items-start gap-2 text-[13.5px]"><input type="checkbox" className="mt-1 accent-[#0c3b26]" checked={i.done} onChange={(e) => void mutate({ type: "sub.patch", collection: "orgs", id: o.id, list: "interventions", itemId: i.id, patch: { done: e.target.checked } }, e.target.checked ? "Done" : "Reopened")} /><span className={i.done ? "text-muted line-through" : ""}>{i.text}</span></label></li>)}</ul>}
-              </Sec>
-              <Sec n="05" title="Expansion hypothesis"><textarea aria-label="Expansion hypothesis" rows={2} className={field} placeholder="None yet. What would make a second team want this?" defaultValue={o.expansion} key={o.id} onBlur={(e) => e.target.value !== o.expansion && patch({ expansion: e.target.value })} /></Sec>
-            </div>)}
-        </div>)}
-
-      <Sec title="Track an organisation">
-        <form className="flex max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; const id = uid("org"); void mutate({ type: "add", collection: "orgs", item: { id, name: name.trim(), basis: env === "demo" ? "simulated" : "customer", paying: false, evaluating: false, plan: "", events: {}, reviews30: 0, reviewsPrev30: 0, repos: 0, reposActive: 0, interventions: [], expansion: "" } }, "Organisation added").then((ok) => { if (ok) { setName(""); setSel(id); } }); }}>
-          <input aria-label="Organisation name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name of an organisation you have real information about" /><Btn type="submit" disabled={!name.trim()}>Add</Btn>
+      <Drawer open={Boolean(o)} onClose={() => setSel(null)} title={o?.name ?? ""} kicker="Organisation" wide>
+        {o && (<>
+          <BasisTag basis={o.basis} />
+          <div><h3 className="mb-1.5 text-[13px]">Activation milestones</h3>
+            <ol className="space-y-1">{JOURNEY.map((s, i) => (
+              <li key={s} className="grid grid-cols-[14px_1fr_140px] items-center gap-2"><i className={`h-2.5 w-2.5 rounded-full ${o.events[s] ? "bg-accent" : "border border-line"}`} /><span className={o.events[s] ? "" : "text-muted"}>{s}{i === 3 && <span className="text-[11.5px] text-muted"> · where available</span>}</span>
+                <input aria-label={`Date: ${s}`} type="date" className={`${field} !py-1 text-[12.5px]`} value={(o.events[s] ?? "").slice(0, 10)} onChange={(e) => { const ev = { ...o.events }; if (e.target.value) ev[s] = new Date(e.target.value).toISOString(); else delete ev[s]; patch({ events: ev }, "Journey updated"); }} /></li>))}</ol></div>
+          <div><h3 className="mb-1.5 text-[13px]">Retention signals</h3><div className="grid grid-cols-4 gap-2">{([["reviews30", "Reviews, 30d"], ["reviewsPrev30", "Prior 30d"], ["repos", "Repos"], ["reposActive", "Active repos"]] as const).map(([k, l]) => <div key={k}><label htmlFor={`o-${k}`} className={lab}>{l}</label><Num id={`o-${k}`} value={o[k]} onCommit={(v) => patch({ [k]: v ?? 0 }, "Usage updated")} /></div>)}</div></div>
+          <div><h3 className="mb-1.5 text-[13px]">Friction and decline</h3>
+            {flags.length === 0 ? <p className="text-muted">No rule is triggered.</p> : <ul className="space-y-2.5">{flags.map((f) => (
+              <li key={f.rule} className="rounded-[8px] border border-risk/30 px-3 py-2"><p className="font-medium text-risk">{f.text}</p><p className="mono mt-0.5 text-[11px] text-muted">rule: {f.rule}</p><p className="mt-1">{f.intervention}</p>
+                <div className="no-print mt-1.5"><Btn small disabled={o.interventions.some((i) => i.text === f.intervention)} onClick={() => void mutate({ type: "sub.add", collection: "orgs", id: o.id, list: "interventions", item: { id: uid("i"), text: f.intervention, done: false } }, "Added to the intervention plan")}>Add to intervention plan</Btn></div></li>))}</ul>}</div>
+          <div><h3 className="mb-1.5 text-[13px]">Intervention plan</h3>{o.interventions.length === 0 ? <p className="text-muted">Nothing planned.</p> : <ul className="space-y-1.5">{o.interventions.map((i) => <li key={i.id}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" className="mt-1 accent-[#0c3b26]" checked={i.done} onChange={(e) => void mutate({ type: "sub.patch", collection: "orgs", id: o.id, list: "interventions", itemId: i.id, patch: { done: e.target.checked } }, e.target.checked ? "Done" : "Reopened")} /><span className={i.done ? "text-muted line-through" : ""}>{i.text}</span></label></li>)}</ul>}</div>
+          <div><h3 className="mb-1.5 text-[13px]">Expansion hypothesis</h3><textarea aria-label="Expansion hypothesis" rows={2} className={field} placeholder="None yet. What would make a second team want this?" defaultValue={o.expansion} key={o.id} onBlur={(e) => e.target.value !== o.expansion && patch({ expansion: e.target.value })} /></div>
+        </>)}
+      </Drawer>
+      <Drawer open={adding} onClose={() => setAdding(false)} title="Track an organisation">
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; const id = uid("org"); void mutate({ type: "add", collection: "orgs", item: { id, name: name.trim(), basis: env === "demo" ? "simulated" : "customer", paying: false, evaluating: false, plan: "", events: {}, reviews30: 0, reviewsPrev30: 0, repos: 0, reposActive: 0, interventions: [], expansion: "" } }, "Organisation added").then((ok) => { if (ok) { setName(""); setAdding(false); setSel(id); } }); }}>
+          <input aria-label="Organisation name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="An organisation you have real information about" /><Btn type="submit" kind="primary" disabled={!name.trim()}>Add</Btn>
+          {env === "live" && <p className="text-[12px] text-muted">In the live workspace, enter only what the customer or the console tells you. Dates default to empty, not to today.</p>}
         </form>
-        {env === "live" && <p className="mt-1.5 text-[12px] text-muted">In the live workspace, enter only what the customer or the console tells you. Dates default to empty, not to today.</p>}
-      </Sec>
-      {env === "demo" && <Note>Sample organisations and their numbers are simulated. Friction rules are real code and would run unchanged on real data. {day(new Date().toISOString())}</Note>}
-    </Page>
+      </Drawer>
+    </Frame>
   );
 }

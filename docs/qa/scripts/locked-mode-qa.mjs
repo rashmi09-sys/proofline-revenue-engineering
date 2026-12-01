@@ -1,0 +1,15 @@
+import puppeteer from "puppeteer-core";
+const B = "http://localhost:3112"; const out = [];
+const ok = (n, c) => { out.push({ name: n, pass: !!c, extra: "" }); console.log(`${c ? "PASS" : "FAIL"}  ${n}`); };
+ok("locked: API refuses without the key", (await fetch(B + "/api/state")).status === 401 && (await fetch(B + "/api/mutate", { method: "POST", body: "{}" })).status === 401 && (await fetch(B + "/api/lab/run", { method: "POST", body: "{}" })).status === 401);
+ok("locked: API accepts the key header", (await fetch(B + "/api/state", { headers: { "x-access-key": "qa-key" } })).status === 200);
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] }); const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800 });
+await p.goto(B + "/", { waitUntil: "networkidle0" });
+ok("locked: lock screen shown instead of data", (await p.evaluate(() => document.body.innerText)).includes("This workspace is locked"));
+await p.type("#key", "wrong"); await p.click("main form button[type=submit]"); await new Promise((r) => setTimeout(r, 600));
+ok("locked: wrong key refused", (await p.evaluate(() => document.body.innerText)).includes("That key is not right."));
+await p.screenshot({ path: "./shots/desktop-locked.png" });
+await p.click("#key", { clickCount: 3 }); await p.type("#key", "qa-key"); await p.click("main form button"); await p.waitForFunction(() => document.body.innerText.includes("Mission control"), { timeout: 8000 });
+ok("locked: correct key unlocks the workspace", true);
+await b.close();
+import("node:fs").then((fs) => fs.writeFileSync("./locked-results.json", JSON.stringify(out)));

@@ -21,6 +21,7 @@ const LISTS: Partial<Record<keyof Workspace, string[]>> = {
   cases: ["runs"],
 };
 const ENUMS: Record<string, readonly string[]> = {
+  "rooms.status": ["draft", "active", "decided"],
   "rooms.criteria.state": ["unverified", "passed", "failed", "blocked"],
   "missions.assumptions.status": ["unvalidated", "confirmed", "refuted"],
   "missions.status": ["researching", "discovery", "evaluating", "deciding", "adopted", "parked"],

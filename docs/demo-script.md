@@ -1,20 +1,22 @@
 # Three-minute founder demonstration
 
-The app opens with a green bar at the bottom: **Three-minute walkthrough**. Press **Start**, then **Next** eleven times. Each stop shows its own caption; this is what to say over it.
+Open the app. A green card at the bottom offers the **three-minute walkthrough**: press **Start**, then **Next** ten times. Each stop shows its own caption. This is what to do and say.
 
-| Time | Stop | Say |
-|---|---|---|
-| 0:00 | Fleet mission | "A real account. I read Fleet's public repository at a recorded commit: six ECS services, forty-six IAM resources, Terraform applied by a GitHub Actions workflow. Every line links to the file." |
-| 0:15 | Potential risks | "These are hypotheses, marked as such. Incidents: none verified, so none listed. I do not treat Terraform volume as intent to buy." |
-| 0:30 | Buying committee | "Five lenses. A staff engineer and a security reviewer judge the same product on different questions. No names: I have not looked anyone up." |
-| 0:45 | Draft decision room | "Criteria before install. Technical, security, business. All unverified, and it says nothing here is agreed with Fleet." |
-| 1:00 | Lab: run | Press **Run evaluation**. "A scaling change. Sixteen tasks during rollout, twenty connections each, 197 available. This is my simulator on a fixture, and the page says so. The arithmetic is the one in your own connection-limits article." |
-| 1:25 | Lab: fix | Press **Apply proposed fix**, then **Rerun**. "The finding clears. The unknowns stay listed, and the page does not say safe. Both runs are kept." |
-| 1:45 | Clinic | Tick the box, press **Run and record**. "The CI check could not sign in: a job-level permissions block. Fixed and retested. The case below it is different: AWS shows Not checked because environment reviews are off. That is a documented limit, and I handle it as a conversation with you, not as a bug." |
-| 2:05 | Evaluation report (demo) | "Simulated account from here. Five criteria passed, one failed, one is blocked on environment checks and one is unverified. The report keeps them apart." |
-| 2:20 | Commercial desk (demo) | "Their numbers, your list prices, and a packaging request that waits for you. The proposal stays a draft until your approval is recorded." |
-| 2:35 | Adoption (demo) | "Registered, evaluating, retained, paying: four counts, never added. Every flag shows the rule behind it." |
-| 2:45 | Feedback loop (demo) | "The blocked criterion lands beside your own documentation in one cluster, with an issue engineering can act on." |
-| 2:55 | Close | "The thing I most want to ask you is on the thesis page: the mission is production evidence, and new AWS workspaces cannot have it yet. How do we sell honestly in between?" |
+| Time | Stop | Do | Say |
+|---|---|---|---|
+| 0:00 | Fleet mission | Point at the topology | "A real account, read from its public repository at a recorded commit. Repository, delivery, then what is declared in AWS. The dashed red line matters most: the running state is not read, because nothing is connected." |
+| 0:15 | Potential risks | Click **Identity and secrets** | "Red dots are hypotheses, labelled inferred. Incidents: none verified, so none shown. Close it." |
+| 0:30 | Buying committee | Click **Platform engineer** | "Five people who judge five different things. Question marks, because I have looked nobody up." |
+| 0:45 | Draft decision room | Point at the purpose line | "Criteria on a board before anything is installed. It is a draft, so it does not count as an evaluation: mission control reads zero." |
+| 1:00 | Lab: run | Press **Run evaluation** | "A scaling change. The graph shows which path fails: 340 connections needed, 197 available. This is my simulator on a fixture, and every panel says so. The arithmetic is the one in your connection-limits article." |
+| 1:25 | Lab: fix | Press **Apply the proposed fix**, then **Rerun evaluation** | "Same button, next step. The diff, then the rerun: 164 against 197. Before and after sit side by side, the unknowns stay listed, and it does not say safe." |
+| 1:45 | Clinic | Tick the setup toggle, press **Run and record** | "The CI check could not sign in. One toggle, the terminal goes from exit 1 to exit 0, and the timeline records it. Cases with a lime dot are documented product limits: those are a conversation with you, not a bug." |
+| 2:05 | Evaluation report (demo) | The report opens | "Simulated account from here. Five passed, one not met, one blocked on environment checks. The report keeps them apart." Close it and point at the ring. |
+| 2:20 | Commercial desk (demo) | Drag a slider | "Their numbers, your list prices. The bars move, the price does not. The packaging request waits for you, and the proposal stays a draft until you approve." |
+| 2:35 | Adoption (demo) | Click a row with a flag | "Registered, evaluating, retained, paying: four counts, never added. Every flag shows the rule that raised it." |
+| 2:45 | Feedback loop | The priority opens | "The blocked criterion joins your own documentation under one product priority, with an issue engineering can act on." |
+| 2:55 | Close | Open **Market thesis** | "The question I most want to ask you is the red line at the top: the mission is production evidence, and a new workspace cannot have it yet. How do we sell honestly in between?" |
 
-Before you present: the walkthrough switches to the demo environment at stop eight and back to live at the end. If you have changed data while exploring, press **reset** in the status line first.
+Before presenting: the walkthrough switches to the demo environment at stop eight and back to live at the end. If you have changed data while exploring, press **reset** at the bottom of the sidebar.
+
+If asked about pull request #75: it is a public pull request on the CLI by GitHub user `harshadbhere`, open and unreviewed. Say whose it is before showing it.

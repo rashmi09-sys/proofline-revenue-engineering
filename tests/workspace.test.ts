@@ -4,11 +4,12 @@ import path from "node:path";
 import { promises as fs } from "node:fs";
 import { buildSeed } from "@/lib/seed";
 import { ValidationError, applyMutation } from "@/lib/reducer";
-import { adoptionFlags, experimentCall, isRetained, measures, roi, roomSummary, ROI_BLANK } from "@/lib/rules";
+import { adoptionFlags, experimentCall, isRetained, measures, readiness, roi, roomSummary, ROI_BLANK } from "@/lib/rules";
 import { CASES, issueDraft } from "@/lib/clinic";
 import { evaluationReport, proposal, engineeringIssue } from "@/lib/reports";
 import { PROSPECTS, OBSERVED } from "@/lib/prospects";
-import { SEGMENTS, EXPERIMENTS } from "@/lib/thesis";
+import { SEGMENTS, EXPERIMENTS, POSITIONING, EVIDENCE_KINDS } from "@/lib/thesis";
+import { SCENARIOS } from "@/lib/lab";
 import { MILESTONES } from "@/lib/playbook";
 import { REQUIREMENTS } from "@/lib/jd";
 import { SOURCES, PRICES, U } from "@/lib/sources";
@@ -43,7 +44,9 @@ describe("live and demo environments", () => {
     expect(() => applyMutation(db, { type: "add", env: "live", collection: "orgs", item: { id: "x", basis: "simulated" } })).toThrow(/demo environment/);
   });
   it("reports four measures separately, with live showing nothing invented", () => {
-    expect(measures(db.live)).toEqual({ registrations: 0, evaluating: 1, retained: 0, paying: 0 });
+    // A draft room is preparation: the live workspace has one draft room and zero active evaluations.
+    expect(db.live.rooms.map((r) => r.status)).toEqual(["draft"]);
+    expect(measures(db.live)).toEqual({ registrations: 0, evaluating: 0, retained: 0, paying: 0 });
     const d = measures(db.demo);
     expect(d).toEqual({ registrations: 5, evaluating: 1, retained: 3, paying: 2 });
     expect(Object.keys(d)).not.toContain("total");
@@ -113,8 +116,8 @@ describe("rules", () => {
     expect(roomSummary(db.live.rooms[0].criteria)).toMatchObject({ passed: 0, unverified: 8, verdict: "Undecided" });
     expect(roomSummary(db.demo.rooms[0].criteria)).toMatchObject({ passed: 5, failed: 1, blocked: 1, unverified: 1, verdict: "Not met" });
     expect(roomSummary([]).verdict).toBe("No criteria");
-    expect(roomSummary([{ state: "passed", group: "technical" }]).verdict).toBe("Criteria met");
-    expect(roomSummary([{ state: "passed", group: "technical" }, { state: "blocked", group: "security" }]).verdict).toBe("Blocked");
+    expect(roomSummary([{ state: "passed" }]).verdict).toBe("Criteria met");
+    expect(roomSummary([{ state: "passed" }, { state: "blocked" }]).verdict).toBe("Blocked");
   });
   it("gives no experiment recommendation without a concluded result and a sample", () => {
     const e = EXPERIMENTS[0];
@@ -246,7 +249,7 @@ describe("access boundary, rate limit and storage", () => {
     expect(again.audit).toHaveLength(3);
     await expect(mutateDb({ type: "patch", env: "live", collection: "missions", id: "nope", patch: {} }, b)).rejects.toThrow(ValidationError);
     await fs.writeFile(file, JSON.stringify({ version: 1 }));
-    expect((await loadDb(fileBackend(file))).version).toBe(2);
+    expect((await loadDb(fileBackend(file))).version).toBe(3);
   });
   it("selects Supabase only with both variables, and talks PostgREST (mocked: no project was available)", async () => {
     expect(pickBackend({ NODE_ENV: "test" } as NodeJS.ProcessEnv).name).toBe("local file");
@@ -256,5 +259,45 @@ describe("access boundary, rate limit and storage", () => {
     const s = supabaseBackend("https://x.supabase.co", "k", f);
     expect(await s.read()).toEqual({ version: 2 }); await s.write({ version: 2 } as never);
     expect(calls).toEqual(["GET https://x.supabase.co/rest/v1/reveng_state?id=eq.main&select=doc", "POST https://x.supabase.co/rest/v1/reveng_state"]);
+  });
+});
+
+describe("review fixes: evaluation counting, readiness, contribution wording", () => {
+  const db = buildSeed();
+  it("counts an evaluation only when a room is marked active, and moves with the status", () => {
+    const id = db.live.rooms[0].id;
+    const active = applyMutation(db, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "active" } });
+    expect(measures(active.live).evaluating).toBe(1);
+    const decided = applyMutation(active, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "decided" } });
+    expect(measures(decided.live).evaluating).toBe(0);
+    expect(() => applyMutation(db, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "won" } })).toThrow();
+    expect(db.demo.rooms[0].status).toBe("active");
+  });
+  it("scores buying readiness from four visible parts and flags a failed or blocked criterion", () => {
+    const live = readiness(db.live.rooms[0]), demo = readiness(db.demo.rooms[0]);
+    expect(live.parts).toHaveLength(4);
+    expect(live.score).toBeGreaterThanOrEqual(0); expect(live.score).toBeLessThanOrEqual(100);
+    expect(live.parts[0].value).toBe(0); expect(live.capped).toBe(false);
+    expect(demo.capped).toBe(true);
+    expect(readiness({ criteria: [{ state: "passed" }], decisionOwner: "A person", blockers: [], objections: [] }).score).toBe(100);
+    expect(readiness({ criteria: [], decisionOwner: "", blockers: [], objections: [] }).score).toBe(50);
+  });
+  it("never describes pull request #75 as the candidate's own or as accepted", () => {
+    const text = JSON.stringify(db) + JSON.stringify(REQUIREMENTS) + JSON.stringify(SOURCES);
+    expect(text).not.toMatch(/my (submitted )?pull request|my PR|PR #75 \(mine\)|merged pull request #75/i);
+    expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "T2"))).toMatch(/harshadbhere/);
+    expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "T2"))).not.toMatch(/TypeScript SDK/);
+    expect(db.live.clusters.find((c) => c.id === "c-cli")!.status).toBe("new");
+  });
+  it("verifies the published prices and dataset counts the interface states", () => {
+    expect(PRICES.starter).toMatchObject({ monthly: 150, annual: 125 });
+    expect(PRICES.team).toMatchObject({ monthly: 750, annual: 650 });
+    expect(PRICES.business).toMatchObject({ monthly: 2500, annual: 2300 });
+    expect(PROSPECTS).toHaveLength(26);
+    expect(CASES).toHaveLength(11);
+    expect(MILESTONES).toHaveLength(21);
+    expect(SCENARIOS).toHaveLength(5);
+    expect(POSITIONING.every((p) => p.marks.length === EVIDENCE_KINDS.length && p.url.startsWith("https://proofline.sh/"))).toBe(true);
+    expect(POSITIONING.filter((p) => p.self).map((p) => p.marks[4])).toEqual([0, 1]);
   });
 });

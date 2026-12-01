@@ -1,60 +1,72 @@
-# Status: complete, simulated, blocked
+# Implementation status
 
-Built 1 December 2026 by a candidate for Proofline's Founding GTM Lead role. Not a Proofline product; not reviewed or endorsed by Proofline.
+Version 3, built 1 December 2026 by a candidate for Proofline's Founding GTM Lead role. Not a Proofline product; not reviewed or endorsed by Proofline.
 
-## Complete and tested
+## What changed in version 3
 
-| Workspace | What works |
+**Interface, rebuilt.** The horizontal navigation and the numbered document sections are gone. Every workspace is now a console screen with a left sidebar grouped by the customer journey, a command palette (Ctrl or ⌘ K), one line of purpose, one primary action, and detail in drawers, tabs and tooltips. Visible text fell by 60 to 85% per page with nothing deleted (`docs/test-results.md`).
+
+| Workspace | Now built around |
 |---|---|
-| Mission control | Seven questions answered from workspace records; four funnel measures kept apart; unavailable where there is no data |
-| Market thesis | Four segments, fourteen fields each, every item tagged by basis; ranked with reasons; verdict and evidence fields persist |
-| Experiments | Ten experiments, thresholds fixed in advance; a recommendation appears only for a concluded experiment with a result and a sample |
-| Customer missions | Fleet, Onyx and Mattermost from verified repository evidence; create a mission; lenses; unknowns, assumptions, next action and log persist |
-| Proof-of-value lab | Five scenarios; split and unified diff; dependency map; snapshot; run, apply fix, rerun; append-only run history; attach to a room |
-| Integration clinic | Eleven reproducible cases in three classes; change setup and retest; history; customer draft; engineering case |
-| Decision rooms | Criteria in three groups with four states; blockers, objections, evidence; report that separates demonstrated from unresolved |
-| Trust center | Selectable data-flow map; documented scopes and limits with sources; open question register |
-| Commercial desk | Published plans and prices; ROI on customer inputs only; packaging requests gated on founder approval; proposal |
-| Adoption | Nine-stage journey; five explainable rules; interventions; expansion hypothesis |
-| Feedback loop | Capture, cluster, prioritise by commercial impact; engineering issue; linked pull requests |
-| Playbook | Twenty-one milestones over 30, 60 and 90 days with measures, evidence, gates and dependencies |
-| Founder room | Facts, hypotheses, recommendations, decisions; decision register with outcomes and review dates; weekly log |
-| Platform | Validated mutations, audit history, write rate limit, optional access key, live and demo environments, guided walkthrough |
+| Mission control | A "now" card, four separate measures, a journey board of accounts, blockers with readiness rings, founder decisions, product changes ranked by evidence |
+| Market thesis | An opportunity map (fit against effort, sized by evidence), a positioning matrix, the founder's own argument |
+| Experiments | Result against a threshold marker per experiment; details and inputs in a drawer |
+| Customer missions | Deployment topology from observed data with clickable tiles, a five-person committee map, an evidence timeline, discovery, a recommended next action |
+| Proof-of-value lab | An interactive dependency graph with risk indicators, an eight-stage pipeline, code diffs, runtime evidence per node, before-and-after remediation, one advancing primary action |
+| Integration clinic | An interactive terminal with setup toggles, diagnostic steps, failure states, a resolution timeline |
+| Decision rooms | A readiness ring from four visible parts, evaluation progress, stakeholder alignment, a criteria board |
+| Commercial desk | Deal milestones, three-plan pricing comparison, a slider-driven return calculator, a decision timeline, founder approval |
+| Adoption | A lifecycle matrix per organisation, retention signals, flags with their rules |
+| Feedback loop | A flow from signal to product priority to commercial impact |
+| Founder room | A decision board with inline approve, defer and reject |
+| Playbook | A 30/60/90 roadmap with dependency highlighting and a milestone inspector |
+
+**Inconsistencies fixed.**
+
+| Issue | Fix | Proof |
+|---|---|---|
+| A draft room counted as an active evaluation | Rooms have a status (draft, active, decided). Only active rooms count. The live workspace now reads 0 | Unit test and browser check: 0 → 1 → 0 as the status changes |
+| Matrix named a TypeScript SDK feature; report described a CLI patch | One contribution, described identically everywhere: the CLI job-summary patch in `contrib/ci-summary` | Unit test on row T2 |
+| Pull request #75 described as mine | **Ownership not verified.** It is authored by GitHub user `harshadbhere`; the account signed in for this work is `rashmi09-sys`. It is now listed as an existing public pull request, with its author, and nothing claims it | Unit and browser checks |
+| Simulated results could be read as Proofline's | Every lab result and stored run carries the engine label "LOCAL SIMULATOR (not Proofline, not Kian)"; simulator badges on the header, each finding and the evidence; a watermark on the graph; the clinic terminal is titled as simulated | Unit and browser checks |
+| Unverified metrics | Prices, dataset counts, room counts, return arithmetic and demo measures are asserted in tests | `tests/workspace.test.ts` |
+| A feedback cluster was marked "raised with founder" | Nothing has been raised with anyone. Reset to "new" | Unit test |
+| Skipped research | Read: four more comparison pages, the founder's November essay, the GitHub Actions integration page, the Python SDK, MCP server, Session Recorder and skills repositories, and the X profile | `docs/research.md` |
 
 ## Real
 
-- Three missions: repository contents, workflow files, commit and author counts, pull requests, all at recorded commits.
-- Every statement about Proofline, from 29 sources read on 1 December 2026.
-- Pull request #75: open, one commit, no reviews. Described as submitted, not accepted.
+- Three missions: repository contents, workflow files, commit and author counts and pull requests, at recorded commits.
+- Every statement about Proofline, from the sources in `src/lib/sources.ts`, read on 1 December 2026.
+- Rules, reports and arithmetic: tested code.
 
 ## Simulated, and labelled wherever it appears
 
-- **The lab.** Repository, commits, environment snapshot and findings are fixtures. It is not Proofline and not Kian.
+- **The lab.** Repository, commits, environment snapshot and findings are fixtures.
 - **Clinic output.** Reconstructed from documentation.
-- **The demo environment.** One account and its evaluation, commercial case and adoption; four organisations; two experiment results.
+- **The demo environment.** One account with its evaluation, commercial case and adoption record; four organisations; two experiment results.
 
-## Blocked or not done
+## Remaining limitations
 
 | Item | Why | What it needs |
 |---|---|---|
-| Real CLI or SDK in the lab | No token; a review request spends credits | A token from a consenting organisation, and your say-so |
-| Registrations, retained, paying | Need Proofline's console analytics | Access |
-| Customer conversations, contacts, incidents, headcount | None held or researched | Week one |
-| Hosted persistence | Supabase backend tested against a mock only | A Supabase project and two variables |
-| Deployment | Publishing a URL is your call | `vercel deploy` |
-| External pull request for the new contribution | You asked that none be opened without permission | Your go-ahead |
-| Founder posts on X and LinkedIn, YouTube demos | Not read; only proofline.sh and GitHub were | A browser pass over those |
-| Python SDK, Chrome extension, MCP server repositories | Listed, not inspected | Time |
+| Pull request #75 ownership | Author and signed-in account differ | You to say which account is yours |
+| Real Proofline CLI or SDK in the lab | No token; a review request spends an organisation's credits | A token from a consenting organisation, and your say-so |
+| Registrations, retained, paying | Need Proofline's console analytics | Access. Shown as unavailable |
+| Customer conversations, contacts, incidents | None held or researched | Week one |
+| Hosted persistence | The Supabase backend is tested against a mock only | A Supabase project and two variables |
+| Deployment | Configured for Vercel, not deployed: publishing a URL is your call | `vercel deploy` |
+| Research not read | 14 of 19 comparison pages (index only); LinkedIn; YouTube; posts on X did not render without signing in | A signed-in browser pass |
+| "Understandable in five seconds" | Checked by proxy (one-line purpose, one primary action, title in the first fold), not with people | Five minutes with someone who has not seen it |
+| Browser QA ran in headless Chrome | Your browser cannot reach the build workspace | Open it locally |
+| Not every screenshot was viewed | See `docs/test-results.md` for which were | — |
+| Decision rooms are single-user | No identities or presence; the audit log records what and when, not who | Authentication |
+| Access control | One shared key, not roles | Authentication |
+| Feedback clustering | By hand: the operator picks the priority | — |
+| Readiness score | A count of four visible parts. A room with no blockers or objections recorded scores those parts as clear | Treat it as a checklist, not a forecast |
+| The lab graph on a phone | Scrolls sideways inside its card | — |
 
-## Where this falls short of the brief
+## Kept separate
 
-- **"Use browser access" for QA.** Research used your browser for the design pass. Testing ran in headless Chrome in the build workspace, because your browser cannot reach it.
-- **"Integrate the real Proofline CLI or SDK."** Not done; see above. The lab is the labelled fallback you allowed.
-- **"Authorized sandbox."** The lab uses deterministic local fixtures, not a cloud sandbox.
-- **"Collaborative" decision rooms.** One shared workspace, no per-user identity or presence. The audit log records what changed and when, not who.
-- **"Access boundaries."** One shared access key, not roles.
-- **"Persistent database."** Local file by default. The durable path exists and is unproven against a live project.
-- **Clustering of feedback** is by hand: the operator picks the cluster. Nothing groups items automatically.
-- **Competitor comparison pages.** I read the index and the CodeRabbit page, not the other eighteen.
-- **Not everything was looked at by eye.** See `test-results.md`.
-- **Whether this differs enough from your Olostep application** I cannot judge: I have not seen it. The information architecture, data model and every screen here were written new for this version; the previous one is on the `backup/revenue-os-v1` branch.
+`contrib/ci-summary/` is a standalone script, tests and patch for the Proofline CLI. The application does not import it. No external pull request has been opened.
+
+The previous versions are on `backup/revenue-os-v1` and in this branch's history.
