@@ -24,7 +24,7 @@ Built 1 December 2026 by a candidate for Proofline's Founding GTM Lead role. Not
 ## Real
 
 - Three missions: repository contents, workflow files, commit and author counts, pull requests, all at recorded commits.
-- Every statement about Proofline, from 29 pages read on 1 December 2026.
+- Every statement about Proofline, from 29 sources read on 1 December 2026.
 - Pull request #75: open, one commit, no reviews. Described as submitted, not accepted.
 
 ## Simulated, and labelled wherever it appears

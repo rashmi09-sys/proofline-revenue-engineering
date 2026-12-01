@@ -11,7 +11,7 @@ The app opens with a green bar at the bottom: **Three-minute walkthrough**. Pres
 | 1:00 | Lab: run | Press **Run evaluation**. "A scaling change. Sixteen tasks during rollout, twenty connections each, 197 available. This is my simulator on a fixture, and the page says so. The arithmetic is the one in your own connection-limits article." |
 | 1:25 | Lab: fix | Press **Apply proposed fix**, then **Rerun**. "The finding clears. The unknowns stay listed, and the page does not say safe. Both runs are kept." |
 | 1:45 | Clinic | Tick the box, press **Run and record**. "The CI check could not sign in: a job-level permissions block. Fixed and retested. The case below it is different: AWS shows Not checked because environment reviews are off. That is a documented limit, and I handle it as a conversation with you, not as a bug." |
-| 2:05 | Evaluation report (demo) | "Simulated account from here. Six criteria passed, one failed, one blocked on environment checks. The report keeps them apart." |
+| 2:05 | Evaluation report (demo) | "Simulated account from here. Five criteria passed, one failed, one is blocked on environment checks and one is unverified. The report keeps them apart." |
 | 2:20 | Commercial desk (demo) | "Their numbers, your list prices, and a packaging request that waits for you. The proposal stays a draft until your approval is recorded." |
 | 2:35 | Adoption (demo) | "Registered, evaluating, retained, paying: four counts, never added. Every flag shows the rule behind it." |
 | 2:45 | Feedback loop (demo) | "The blocked criterion lands beside your own documentation in one cluster, with an issue engineering can act on." |

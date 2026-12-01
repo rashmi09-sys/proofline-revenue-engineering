@@ -5,10 +5,10 @@ Run on 1 December 2026 against a production build (`next build`, `next start`).
 ## Automated
 
 - `npx vitest run`: **56 of 56** passed, in 2 files.
-  - `tests/lab.test.ts` (19): each of the five scenarios raises a finding on the change, clears on the fix and is clean on the base; findings cite code and recorded infrastructure; the connection arithmetic; the evaluators react to file and snapshot content, not to the variant name; the line diff.
-  - `tests/workspace.test.ts` (37): the live workspace holds no simulated or invented record; no real company appears in the demo journey; mission figures match the scanned dataset; reducer validation; room, experiment, adoption and ROI rules; all eleven clinic cases; generated documents; content integrity; access key, rate limit, file storage with concurrent writes, Supabase against a mock.
+  - `tests/lab.test.ts` (20): each of the five scenarios raises a finding on the change, clears on the fix and is clean on the base; findings cite code and recorded infrastructure; the connection arithmetic; the evaluators react to file and snapshot content, not to the variant name; the line diff.
+  - `tests/workspace.test.ts` (36): the live workspace holds no simulated or invented record; no real company appears in the demo journey; mission figures match the scanned dataset; reducer validation; room, experiment, adoption and ROI rules; all eleven clinic cases; generated documents; content integrity; access key, rate limit, file storage with concurrent writes, Supabase against a mock.
 - `node --test contrib/ci-summary/test/*.test.mjs`: **7 of 7** passed.
-- `npx tsc --noEmit`: clean. `next build`: clean, 22 routes.
+- `npx tsc --noEmit`: clean. `next build`: clean, 23 routes including the API.
 
 ## Browser
 
