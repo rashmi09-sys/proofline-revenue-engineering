@@ -72,6 +72,14 @@ const CUSTOM: Custom[] = [
   },
 ];
 
+/** The dataset keeps the largest families only; fold in the service resources recorded per account so none is lost. */
+function mergeFamilies(fams: [string, number][], counts: [string, number][]): [string, number][] {
+  const m = new Map(fams);
+  const byFam = new Map<string, number>();
+  for (const [t, c] of counts) { const f = t.split("_")[1]; byFam.set(f, (byFam.get(f) ?? 0) + c); }
+  for (const [f, c] of byFam) m.set(f, Math.max(m.get(f) ?? 0, c));
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
 export function buildMissions(): Mission[] {
   return CUSTOM.map((c) => {
     const p = PROSPECTS.find((x) => x.id === c.id)!;
@@ -120,6 +128,7 @@ export function buildMissions(): Mission[] {
       adoptionRisks: c.adoption,
       nextAction: c.next, nextDue: "", nextEvidence: c.nextEvidence,
       log: [],
+      scan: { source: "dataset" as const, scannedAt: `${p.observedAt}T00:00:00.000Z`, tfFiles: p.tfFiles, tfRead: p.tfFiles, workflows: o.workflows.length, applies: applies.map((w) => ({ file: w.file, name: w.name })), tfCommits90d: p.tfCommits90d, commits90d: String(p.commits90d), resourceCounts: o.resourceCounts, families: mergeFamilies(p.awsFamilies, o.resourceCounts), resources: o.resources, limits: ["Resource tiles list the service resources recorded for this account; family totals come from the full scan."] },
     };
   });
 }

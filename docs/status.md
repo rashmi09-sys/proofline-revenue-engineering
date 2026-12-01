@@ -2,6 +2,12 @@
 
 Version 3, built 1 December 2026 by a candidate for Proofline's Founding GTM Lead role. Not a Proofline product; not reviewed or endorsed by Proofline.
 
+## Added after version 3: automatic account research
+
+Missions are no longer limited to three hand-built accounts. Paste any public GitHub repository and the server reads it and builds the mission: topology, delivery path, recent infrastructure changes, a rule-based fit verdict, potential risks, proposed use case and next action. The Discover tab ranks 23 already-scanned repositories and builds any of them in one click. Details and limits are in the README.
+
+**Not yet proven:** a live scan of a Terraform-heavy repository from a normal network. See `docs/test-results.md`.
+
 ## What changed in version 3
 
 **Interface, rebuilt.** The horizontal navigation and the numbered document sections are gone. Every workspace is now a console screen with a left sidebar grouped by the customer journey, a command palette (Ctrl or ⌘ K), one line of purpose, one primary action, and detail in drawers, tabs and tooltips. Visible text fell by 60 to 85% per page with nothing deleted (`docs/test-results.md`).
@@ -52,6 +58,7 @@ Version 3, built 1 December 2026 by a candidate for Proofline's Founding GTM Lea
 | Pull request #75 ownership | Author and signed-in account differ | You to say which account is yours |
 | Real Proofline CLI or SDK in the lab | No token; a review request spends an organisation's credits | A token from a consenting organisation, and your say-so |
 | Registrations, retained, paying | Need Proofline's console analytics | Access. Shown as unavailable |
+| Automatic scan | Reads one repository per company; a company's infrastructure may live elsewhere. About six scans an hour without a token. Up to 400 Terraform and 120 workflow files; the mission says when it hit a cap | A `GITHUB_TOKEN`; your eye on each result |
 | Customer conversations, contacts, incidents | None held or researched | Week one |
 | Hosted persistence | The Supabase backend is tested against a mock only | A Supabase project and two variables |
 | Deployment | Configured for Vercel, not deployed: publishing a URL is your call | `vercel deploy` |

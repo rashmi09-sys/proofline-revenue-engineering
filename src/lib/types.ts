@@ -16,6 +16,8 @@ export type EnvId = "live" | "demo";
 export const PERSONAS = ["Staff engineer", "Platform engineer", "CTO", "VP Engineering", "Security reviewer"] as const;
 export type Persona = (typeof PERSONAS)[number];
 
+/** What an automatic or dataset scan read from the repository, kept on the mission so the topology can be drawn. */
+export interface MissionScan { source: "live" | "dataset"; scannedAt: string; tfFiles: number; tfRead: number; workflows: number; applies: { file: string; name: string }[]; tfCommits90d: number; commits90d: string; resourceCounts: [string, number][]; families: [string, number][]; otherClouds?: [string, number][]; resources: { type: string; name: string; file: string }[]; limits: string[] }
 export const MISSION_STATUS = ["researching", "discovery", "evaluating", "deciding", "adopted", "parked"] as const;
 export interface Mission {
   id: string; company: string; website: string; repo: string; repoUrl: string; headSha: string; basis: "observed" | "simulated";
@@ -30,6 +32,7 @@ export interface Mission {
   decisionCriteria: string[]; adoptionRisks: Ev[];
   nextAction: string; nextDue: string; nextEvidence: string;
   log: { id: string; at: string; text: string }[];
+  scan?: MissionScan;
 }
 
 export const CRITERION_STATES = ["unverified", "passed", "failed", "blocked"] as const;

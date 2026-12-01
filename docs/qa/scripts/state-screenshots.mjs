@@ -8,4 +8,7 @@ await hb(p, "Apply the proposed fix"); await sleep(500); await p.screenshot({ pa
 p = await open("/missions/fleetdm-fleet"); await p.evaluate(() => [...document.querySelectorAll("main button")].find((e) => e.innerText.startsWith("Identity and secrets")).click()); await sleep(500); await p.screenshot({ path: "shots/state-mission-drawer.png" }); await p.close();
 p = await open("/clinic?c=ci-oidc"); await p.click("main label input[type=checkbox]"); await hb(p, "Run and record"); await sleep(900); await p.screenshot({ path: "shots/state-clinic-resolved.png" }); await p.close();
 p = await open("/"); await p.keyboard.down("Control"); await p.keyboard.press("k"); await p.keyboard.up("Control"); await sleep(300); await p.type("[role=dialog] input", "eks"); await sleep(200); await p.screenshot({ path: "shots/state-command-palette.png" }); await p.close();
+p = await open("/missions"); await p.evaluate(() => [...document.querySelectorAll("[role=tab]")].find((e) => e.innerText.startsWith("Discover")).click()); await sleep(400); await p.screenshot({ path: "shots/state-missions-discover.png" }); await p.close();
+await fetch(B + "/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo: "rashmi09-sys/proofline-revenue-engineering" }) });
+p = await open("/missions/rashmi09-sys-proofline-revenue-engineering"); await p.screenshot({ path: "shots/state-mission-auto.png" }); await p.close();
 await b.close(); await fetch(B + "/api/reset", { method: "POST" });

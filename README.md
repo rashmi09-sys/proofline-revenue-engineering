@@ -9,7 +9,7 @@ Read `docs/status.md` first: it lists what is complete, simulated and blocked, a
 ```bash
 npm install
 npm run dev      # http://localhost:3000, opens on a three-minute walkthrough
-npm test         # 62 app tests and 7 contribution tests
+npm test         # 70 app tests and 7 contribution tests
 cp .env.example .env.local   # optional: every variable has a safe default
 npm run build && npm start
 ```
@@ -25,7 +25,7 @@ Node 20 or later. No environment variables are required.
 | | `/playbook` | Days 1 to 90 |
 | Understand | `/thesis` | Market segments, ranked, with evidence for and against |
 | | `/experiments` | Sales-learning register |
-| | `/missions` | Customer missions built from verified evidence |
+| | `/missions` | **Paste any public GitHub repository**: it is read and turned into a mission automatically. Plus 23 already-scanned repositories to build from |
 | Prove | `/lab` | **Proof-of-value lab**: pull request to production impact, runnable |
 | | `/clinic` | Integration troubleshooting, reproducible |
 | | `/rooms` | Evaluation decision rooms |
@@ -43,6 +43,8 @@ data/missions-observed.json   Workflows and resources read from three of them
 src/lib/
   types.ts                    Missions, evidence, rooms, criteria, lab runs, cases, deals,
                               adoption, experiments, feedback, decisions
+  scan.ts                     Automatic account research: reads a public repository through GitHub's API
+                              and builds a mission; read-only, rule-based, every line sourced
   lab.ts                      Five scenarios, rule-based evaluators, LCS line diff
   clinic.ts                   Eleven cases, each a deterministic function of its setup
   thesis.ts trust.ts playbook.ts jd.ts sources.ts missions.ts tour.ts   Content, each item tagged with its basis
@@ -52,7 +54,7 @@ src/lib/
   seed.ts                     The live workspace and the demo environment
   guard.ts                    Access key and write rate limit
   store/                      Local file and Supabase backends
-src/app/api/                  state, mutate, reset, lab/run, unlock
+src/app/api/                  state, mutate, reset, scan, lab/run, unlock
 src/app/*                     One page per workspace
 src/components/               shell (sidebar, command palette), kit (drawer, tabs, tooltip, ring),
                               graph (dependency graph), diff, ui, db (state and persistence)
@@ -72,6 +74,18 @@ tests/                        Vitest
 **Storage.** A JSON file locally. For a hosted deployment set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` and run `supabase/schema.sql`; the sidebar footer says when storage is not durable.
 
 **Safety.** No send endpoint exists. The Proofline client only reads and is unused without a token. Nothing writes to a third party. Set `REVENG_ACCESS_KEY` to lock the API.
+
+## Automatic account research
+
+On **Customer missions**, paste `owner/name` or a github.com address. The server reads the repository's file list, up to 400 Terraform files, up to 120 workflow files and 90 days of commits, then writes the mission: deployment topology, delivery path, recent infrastructure changes, a fit verdict, potential risks, a proposed use case, open questions and a next action.
+
+- **Observed** lines link to the file at the commit that was read. **Inferred** lines come from named rules and say "no failure is known". Nothing is invented: no incidents, no contacts, no tools.
+- The verdict is a rule over what was found: ECS with Terraform applied in GitHub Actions is the documented path; EKS is held because cluster workloads are not read; anything else is code review only.
+- It states its own limits (files not read, capped counts) on the mission.
+- Read-only. It looks nobody up and writes nothing to GitHub.
+- Without a token GitHub allows about six scans an hour. Set `GITHUB_TOKEN` (no scopes needed) for more.
+
+The **Discover** tab ranks the 23 dataset repositories that have no mission yet and builds any of them with one click.
 
 ## Interface
 

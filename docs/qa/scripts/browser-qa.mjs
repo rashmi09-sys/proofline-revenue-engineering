@@ -28,7 +28,7 @@ for (const [vn, w, h] of VIEWS) for (const [route, env, name] of ROUTES) {
   ok(`${vn} ${route} renders with title in the first fold`, m.h1 && m.firstFold, m.h1);
   ok(`${vn} ${route} has no horizontal overflow`, m.over <= 1, `overflow ${m.over}px`);
   ok(`${vn} ${route} states its purpose in one line`, m.purpose.length > 10 && m.purpose.split(/\s+/).length <= 26, m.purpose);
-  if (name !== "sources") ok(`${vn} ${route} has exactly one primary action in the header`, m.primary === 1, `primary=${m.primary}`);
+  if (name !== "sources" && name !== "missions") ok(`${vn} ${route} has exactly one primary action in the header`, m.primary === 1, `primary=${m.primary}`);
   if (vn !== "desktop") ok(`${vn} ${route} sidebar is collapsed behind a menu button`, await p.$eval("header button[aria-label=Menu]", (e) => e.offsetParent !== null).catch(() => false));
   await p.screenshot({ path: `${SHOTS}/${vn}-${name}.png` }); await p.close();
 }
@@ -90,7 +90,17 @@ for (const [vn, w, h] of VIEWS) for (const [route, env, name] of ROUTES) {
 
 // 6. Missions.
 { let p = await open("/missions"); ok("three real missions as cards", (await p.$$eval("main a[href^='/missions/']", (e) => e.length)) === 3);
-  await click(p, "New mission"); await click(p, "Create mission", "[role=dialog] button"); ok("new mission validates", (await text(p, "[role=dialog]")).includes("Name the company")); await p.close();
+  ok("missions page leads with one primary action: analyse a repository", (await p.$$eval("main form button[type=submit]", (e) => e.filter((x) => getComputedStyle(x).backgroundColor === "rgb(39, 39, 44)").map((x) => x.innerText))).join() === "Analyse");
+  await p.type("#scan", "not a repo"); await click(p, "Analyse", "main form button"); await sleep(600); ok("a malformed address is refused with a reason", (await text(p)).includes("owner/name"));
+  await click(p, "Discover", "[role=tab]"); ok("discover ranks the scanned dataset (23 repositories without a mission)", (await p.$$eval("main tbody tr", (e) => e.length)) === 23 && (await text(p)).includes("Likely fit") && (await text(p)).includes("Terraform volume is not intent to buy"));
+  await click(p, "Enter by hand"); await click(p, "Create mission", "[role=dialog] button"); ok("manual mission validates", (await text(p, "[role=dialog]")).includes("Name the company")); await p.close();
+  const sc = await fetch(BASE + "/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo: process.env.SCAN_REPO ?? "rashmi09-sys/proofline-revenue-engineering" }) }); const sj = await sc.json();
+  if (sc.ok) { const mm = sj.db.live.missions.find((x) => x.id === sj.id); ok("live scan of a public repository builds a mission automatically", mm.scan.source === "live" && mm.basis === "observed" && mm.headSha.length === 40 && mm.environment[0].text.includes("read automatically"), mm.thesis);
+    const q = await open(`/missions/${sj.id}`); ok("the built mission opens with its verdict and scan date", /read automatically from GitHub/.test(await text(q)) && (await text(q)).includes("Code review only")); await q.close();
+    const again = await (await fetch(BASE + "/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo: "https://github.com/" + (process.env.SCAN_REPO ?? "rashmi09-sys/proofline-revenue-engineering") }) })).json(); ok("scanning the same repository again returns the existing mission", again.existing === true && again.id === sj.id);
+    await fetch(BASE + "/api/mutate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "remove", env: "live", collection: "missions", id: sj.id }) });
+  } else ok("live scan reports a plain reason when GitHub is unreachable from here", typeof sj.error === "string" && sj.error.length > 10, sj.error);
+  ok("scan endpoint refuses a bad address", (await fetch(BASE + "/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ repo: "../x" }) })).status === 400);
   p = await open("/missions/fleetdm-fleet"); const t = await text(p); ok("mission shows a topology from observed data and marks running state unread", t.includes("DEPLOYMENT TOPOLOGY") && t.includes("Running state: not read") && t.includes("RECOMMENDED NEXT"));
   await click(p, "Identity and secrets", "main button"); const d = await text(p, "[role=dialog]"); ok("clicking a tile opens evidence with risks labelled as hypotheses", d.includes("Potential risks (hypotheses)") && d.includes("Inferred"));
   await click(p, "Close", "[role=dialog] button"); await click(p, "Delivery", "main button"); ok("delivery node links to workflow files at the recorded commit", (await p.$$eval("[role=dialog] a[href*='github.com/fleetdm/fleet/blob/']", (e) => e.length)) >= 1); await click(p, "Close", "[role=dialog] button");
@@ -167,7 +177,8 @@ for (const [vn, w, h] of VIEWS) for (const [route, env, name] of ROUTES) {
   const st = await (await fetch(BASE + "/api/state")).json(); ok("live workspace holds no simulated mission, org or deal", !JSON.stringify([st.db.live.missions.map((m) => m.basis), st.db.live.orgs, st.db.live.deals]).includes("simulated"));
   ok("no send endpoint exists", (await fetch(BASE + "/api/send", { method: "POST" })).status === 404); }
 
-ok("no console or page errors across the run", errors.length === 0, errors.slice(0, 3).join(" | "));
+const real = errors.filter((e) => !(e.startsWith("/missions:") && e.includes("status of 400"))); // the refused address above is logged by the browser
+ok("no console or page errors across the run", real.length === 0, real.slice(0, 3).join(" | "));
 await b.close();
 writeFileSync("qa-results.json", JSON.stringify({ at: new Date().toISOString(), total: results.length, failed: fails, results }, null, 1));
 console.log(`\n${results.length - fails}/${results.length} checks passed`);

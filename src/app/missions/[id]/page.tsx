@@ -7,15 +7,16 @@ import { BasisTag, Btn, Empty, EvList, Pill, day, field, lab } from "@/component
 import { Card, Dot, Drawer, Frame, Tabs, Tip } from "@/components/kit";
 import { MISSION_STATUS, PERSONAS, type Ev, type Persona } from "@/lib/types";
 import { SEGMENTS } from "@/lib/thesis";
-import { OBSERVED, prospectById } from "@/lib/prospects";
+import { fit } from "@/lib/scan";
 import { U } from "@/lib/sources";
 import { uid } from "@/lib/reducer";
 
-const GROUPS: { id: string; label: string; types: [string, string][]; fams: [string, string][]; risk: RegExp }[] = [
-  { id: "compute", label: "Compute", types: [["aws_ecs_service", "ECS services"], ["aws_ecs_cluster", "ECS clusters"], ["aws_eks_cluster", "EKS clusters"], ["aws_eks_node_group", "EKS node groups"], ["aws_appautoscaling_target", "autoscaling targets"]], fams: [], risk: /ECS|EKS|node group|autoscal|task start/i },
-  { id: "data", label: "Data", types: [["aws_rds_cluster", "Aurora clusters"], ["aws_db_instance", "RDS instances"], ["aws_elasticache_replication_group", "ElastiCache groups"], ["aws_opensearch_domain", "OpenSearch domains"]], fams: [], risk: /Postgres|OpenSearch|Redis|database|Aurora/i },
-  { id: "network", label: "Network", types: [["aws_lb", "load balancers"]], fams: [["security", "security group resources"]], risk: /security group|load balancer|ingress/i },
-  { id: "identity", label: "Identity and secrets", types: [], fams: [["iam", "IAM resources"], ["secretsmanager", "Secrets Manager resources"], ["kms", "KMS resources"]], risk: /IAM|secret|permission|execution role/i },
+const NAME: Record<string, string> = { ecs: "ECS", eks: "EKS", lambda: "Lambda", instance: "EC2 instances", autoscaling: "autoscaling", appautoscaling: "app autoscaling", launch: "launch templates", rds: "Aurora", db: "RDS", elasticache: "ElastiCache", opensearch: "OpenSearch", dynamodb: "DynamoDB", docdb: "DocumentDB", s3: "S3", efs: "EFS", lb: "load balancers", security: "security groups", vpc: "VPC", subnet: "subnets", route53: "Route 53", nat: "NAT", route: "routes", iam: "IAM", secretsmanager: "Secrets Manager", kms: "KMS", ssm: "SSM", acm: "ACM" };
+const GROUPS: { id: string; label: string; fams: string[]; risk: RegExp }[] = [
+  { id: "compute", label: "Compute", fams: ["ecs", "eks", "lambda", "instance", "autoscaling", "appautoscaling", "launch"], risk: /ECS resources|EKS|node group|autoscal|task start/i },
+  { id: "data", label: "Data", fams: ["rds", "db", "elasticache", "opensearch", "dynamodb", "docdb", "s3", "efs"], risk: /Postgres|OpenSearch|Redis|database|Aurora/i },
+  { id: "network", label: "Network", fams: ["lb", "security", "vpc", "subnet", "route53", "nat", "route"], risk: /security group|load balancer|ingress/i },
+  { id: "identity", label: "Identity and secrets", fams: ["iam", "secretsmanager", "kms", "ssm", "acm"], risk: /IAM|secret|permission|execution role/i },
 ];
 type Panel = { title: string; kicker: string; sections: { label: string; items: Ev[] }[]; list?: { name: string; href: string }[]; note?: string };
 
@@ -34,7 +35,7 @@ export default function MissionPage() {
   if (!m) return <Empty title="No such mission in this environment">It may exist in the other environment. Switch in the sidebar, or go back to <Link className="text-go underline" href="/missions">missions</Link>.</Empty>;
   const room = ws.rooms.find((r) => r.missionId === m.id);
   const seg = SEGMENTS.find((s) => s.id === m.segment);
-  const o = OBSERVED[m.id], p = prospectById(m.id);
+  const sc = m.scan;
   const patch = (pt: Record<string, unknown>, ok?: string) => void mutate({ type: "patch", collection: "missions", id: m.id, patch: pt }, ok);
   const sub = (list: string, itemId: string, pt: Record<string, unknown>, ok?: string) => void mutate({ type: "sub.patch", collection: "missions", id: m.id, list, itemId, patch: pt }, ok);
   const who = lens ? m.stakeholders.find((s) => s.persona === lens)! : null;
@@ -44,16 +45,16 @@ export default function MissionPage() {
     const ok = await mutate({ type: "add", collection: "rooms", item: { id: rid, missionId: m.id, status: "draft", problem: "", repo: m.repo, path: "", scope: "One repository, one environment, one deployment path, two weeks.", participants: "", timeline: "", decisionOwner: "", nextSteps: "", criteria: [], evidence: [], objections: [], blockers: [] } }, "Draft decision room opened");
     if (ok) router.push(`/rooms/${rid}`);
   };
-  const count = (t: string) => o?.resourceCounts.find(([k]) => k === t)?.[1] ?? 0;
-  const fam = (f: string) => p?.awsFamilies.find(([k]) => k === f)?.[1] ?? 0;
+  const fam = (f: string) => sc?.families.find(([k]) => k === f)?.[1] ?? 0;
   const blob = (f: string) => `${m.repoUrl}/blob/${m.headSha}/${f}`;
   const groups = GROUPS.map((g) => {
-    const parts = [...g.types.map(([t, l]) => [count(t), l] as const), ...g.fams.map(([f, l]) => [fam(f), l] as const)].filter(([n]) => n > 0);
+    const parts = g.fams.map((f) => [fam(f), NAME[f] ?? f] as const).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]);
     const risks = m.risks.filter((r) => g.risk.test(r.text));
-    const eks = g.id === "compute" && (count("aws_eks_cluster") > 0 || /EKS/.test(m.thesis));
-    return { ...g, parts, total: parts.reduce((a, [n]) => a + n, 0), risks, eks, resources: (o?.resources ?? []).filter((r) => g.types.some(([t]) => t === r.type)) };
+    const eks = g.id === "compute" && fam("eks") > 0;
+    return { ...g, parts, total: parts.reduce((a, [n]) => a + n, 0), risks, eks, resources: (sc?.resources ?? []).filter((r) => g.fams.includes(r.type.split("_")[1])) };
   });
-  const applies = o?.workflows.filter((w) => w.signals.includes("terraform apply")) ?? [];
+  const applies = sc?.applies ?? [];
+  const verdict = sc ? fit(sc) : null;
   const unknownOpen = m.unknowns.filter((u) => !u.answer.trim()).length;
   const events = [...m.changes.map((c) => ({ at: c.date, kind: "change" as const, c })), ...m.log.map((l) => ({ at: l.at, kind: "log" as const, l }))].sort((a, b) => b.at.localeCompare(a.at));
   const node = "group relative w-full rounded-[8px] border bg-surface p-3 text-left transition-colors duration-150 hover:border-ink/60";
@@ -62,25 +63,25 @@ export default function MissionPage() {
     <Frame stage={`Mission · ${seg ? seg.name : "no segment"}`} title={m.company} purpose={m.repo ? `${m.repo}${m.headSha ? ` @ ${m.headSha.slice(0, 7)}` : ""}` : "No repository recorded"}
       action={<><select aria-label="Mission status" className={`${field} !w-auto`} value={m.status} onChange={(e) => patch({ status: e.target.value }, "Status updated")}>{MISSION_STATUS.map((s) => <option key={s}>{s}</option>)}</select><Btn kind="primary" onClick={() => void openRoom()}>{room ? "Open decision room" : "Open a decision room"}</Btn></>}>
       <section className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border border-accent/25 bg-add/50 px-4 py-3">
-        <span className="mono text-[10.5px] uppercase tracking-[0.1em] text-go">Recommended next</span>
+        {verdict && <Tip text={`Rule: ${verdict.why}`} side="bottom"><span tabIndex={0}><Pill tone={verdict.tone}>{verdict.label}</Pill></span></Tip>}<span className="mono text-[10.5px] uppercase tracking-[0.1em] text-go">Recommended next</span>
         <p className="min-w-0 flex-1 basis-[280px] text-[14px] font-medium">{m.nextAction || "Not set"}</p>
         <span className="flex items-center gap-2 text-[12px] text-muted">{m.nextDue ? `due ${m.nextDue}` : "no date"}{!m.nextEvidence.trim() && <Pill tone="risk">no evidence</Pill>}<Btn small onClick={() => setNext(true)}>Edit</Btn></span>
       </section>
       <Tabs label="Mission views" value={tab} onChange={setTab} tabs={[{ id: "arch", label: "Architecture" }, { id: "committee", label: "Buying committee", count: m.stakeholders.filter((s) => s.name).length }, { id: "timeline", label: "Evidence timeline", count: events.length }, { id: "discovery", label: "Discovery", count: unknownOpen }]} />
 
       {tab === "arch" && (<>
-        <Card className="mt-4" title="Deployment topology" action={<><Dot basis={m.basis} /><span>{m.basis === "simulated" ? "simulated account" : "read from the public repository"}</span></>}>
+        <Card className="mt-4" title="Deployment topology" action={<><Dot basis={m.basis} /><span>{m.basis === "simulated" ? "simulated account" : sc?.source === "live" ? `read automatically from GitHub · ${sc.scannedAt.slice(0, 10)}` : sc ? `from the repository scan · ${sc.scannedAt.slice(0, 10)}` : "entered by hand · not scanned"}</span>{sc && sc.limits.length > 0 && <Tip text={sc.limits.join(" ")}><span tabIndex={0} className="underline decoration-dotted">limits</span></Tip>}</>}>
           <div className="grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr_auto_2.2fr]">
             <button className={`${node} border-line`} onClick={() => setPanel({ kicker: "Repository", title: m.repo || m.company, sections: [{ label: "Technical environment", items: m.environment }] })}>
               <span className="mono text-[10px] uppercase tracking-[0.08em] text-muted">Repository</span>
-              <span className="mt-1 block font-display text-[22px] font-semibold leading-none">{p ? p.tfFiles : "—"}</span><span className="text-[12px] text-muted">Terraform files</span>
-              {p && <span className="mono mt-2 block text-[11px] text-muted">{p.tfCommits90d} infra commits · 90 days</span>}
+              <span className="mt-1 block font-display text-[22px] font-semibold leading-none">{sc ? sc.tfFiles : "—"}</span><span className="text-[12px] text-muted">Terraform files</span>
+              {sc && <span className="mono mt-2 block text-[11px] text-muted">{sc.tfCommits90d} infra commits · 90 days</span>}
             </button>
             <span className="hidden items-center text-muted lg:flex" aria-hidden>→</span>
             <button className={`${node} border-line`} onClick={() => setPanel({ kicker: "Delivery", title: "Release and deployment workflow", sections: [{ label: "Workflow", items: m.workflow }], list: applies.map((w) => ({ name: w.file, href: blob(w.file) })) })}>
               <span className="mono text-[10px] uppercase tracking-[0.08em] text-muted">Delivery</span>
-              <span className="mt-1 block font-display text-[22px] font-semibold leading-none">{o ? applies.length : "—"}</span><span className="text-[12px] text-muted">workflows apply Terraform</span>
-              {o && <span className="mono mt-2 block text-[11px] text-muted">{o.workflows.length} workflows read</span>}
+              <span className="mt-1 block font-display text-[22px] font-semibold leading-none">{sc ? applies.length : "—"}</span><span className="text-[12px] text-muted">workflows apply Terraform</span>
+              {sc && <span className="mono mt-2 block text-[11px] text-muted">{sc.workflows} workflows found</span>}
             </button>
             <span className="hidden items-center text-muted lg:flex" aria-hidden>→</span>
             <div className="rounded-[8px] border border-dashed border-line bg-page p-2.5">
@@ -90,7 +91,7 @@ export default function MissionPage() {
                   <button key={g.id} className={`${node} ${g.risks.length ? "border-risk/50" : "border-line"} ${g.total === 0 ? "opacity-60" : ""}`} onClick={() => setPanel({ kicker: "Declared resources", title: g.label, sections: [...(g.risks.length ? [{ label: "Potential risks (hypotheses)", items: g.risks }] : []), ...(g.eks ? [{ label: "Product limit", items: [{ text: "EKS cluster workloads are not read, so a deploy check on this runtime ends incomplete.", basis: "documented" as const, url: U.loop }] }] : [])], list: g.resources.map((r) => ({ name: `${r.type}.${r.name}`, href: blob(r.file) })), note: g.parts.map(([n, l]) => `${n} ${l}`).join(" · ") || "Nothing declared directly in this repository." })}>
                     <span className="flex items-center justify-between"><span className="text-[12.5px] font-medium">{g.label}</span><span className="flex gap-1">{g.risks.length > 0 && <Tip text={`${g.risks.length} potential risk${g.risks.length > 1 ? "s" : ""}, inferred. No failure is known.`}><span tabIndex={-1} className="h-2 w-2 rounded-full bg-risk" /></Tip>}{g.eks && <Tip text="EKS workloads are not read by Proofline today."><span tabIndex={-1} className="mono rounded-[3px] bg-risk-soft px-1 text-[9px] text-risk">EKS</span></Tip>}</span></span>
                     <span className="font-display text-[20px] font-semibold leading-tight">{g.total || "—"}</span>
-                    <span className="block truncate text-[11px] text-muted">{g.parts[0] ? g.parts.map(([, l]) => l.replace(/ resources| services| clusters| groups| instances| domains/, "")).slice(0, 3).join(", ") : "not declared here"}</span>
+                    <span className="block truncate text-[11px] text-muted">{g.parts[0] ? g.parts.map(([, l]) => l).slice(0, 3).join(", ") : "not declared here"}</span>
                   </button>))}
               </div>
               <a href={U.checks} target="_blank" rel="noreferrer noopener" className="mono mt-2 block rounded-[6px] border border-dashed border-risk/40 px-2.5 py-1.5 text-[11px] text-risk hover:bg-risk-soft">Running state: not read. No cloud connection, and environment checks are off for new workspaces.</a>

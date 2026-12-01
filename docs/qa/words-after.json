@@ -15,13 +15,13 @@
   "height": 935
  },
  "/missions": {
-  "chars": 734,
-  "words": 101,
+  "chars": 859,
+  "words": 121,
   "height": 900
  },
  "/missions/fleetdm-fleet": {
-  "chars": 972,
-  "words": 145,
+  "chars": 1010,
+  "words": 151,
   "height": 900
  },
  "/lab": {

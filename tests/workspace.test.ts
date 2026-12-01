@@ -249,7 +249,7 @@ describe("access boundary, rate limit and storage", () => {
     expect(again.audit).toHaveLength(3);
     await expect(mutateDb({ type: "patch", env: "live", collection: "missions", id: "nope", patch: {} }, b)).rejects.toThrow(ValidationError);
     await fs.writeFile(file, JSON.stringify({ version: 1 }));
-    expect((await loadDb(fileBackend(file))).version).toBe(3);
+    expect((await loadDb(fileBackend(file))).version).toBe(4);
   });
   it("selects Supabase only with both variables, and talks PostgREST (mocked: no project was available)", async () => {
     expect(pickBackend({ NODE_ENV: "test" } as NodeJS.ProcessEnv).name).toBe("local file");

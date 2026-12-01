@@ -80,7 +80,7 @@ function demo(now: number): Workspace {
   const at = (d: number) => new Date(now - d * DAY).toISOString();
   const base = live();
   const sim: Mission = {
-    ...base.missions[0], id: "sim-orders", company: "Sample account (simulated)", website: "", repo: LAB_REPO, repoUrl: "", headSha: "a3f9c12", basis: "simulated", status: "deciding", segment: "ecs-terraform",
+    ...base.missions[0], scan: undefined, id: "sim-orders", company: "Sample account (simulated)", website: "", repo: LAB_REPO, repoUrl: "", headSha: "a3f9c12", basis: "simulated", status: "deciding", segment: "ecs-terraform",
     thesis: "A simulated 60-engineer product company on ECS with Terraform in GitHub Actions. Everything about this account is invented to show how a mission looks once conversations have happened.",
     environment: [{ text: "Two ECS services (api, worker), one RDS Postgres instance, one load balancer. Mirrors the lab's fixture repository.", basis: "simulated" }],
     workflow: [{ text: "Terraform applied by a deploy workflow on merge to main; migrations run before the service update.", basis: "simulated" }],
@@ -129,6 +129,6 @@ function demo(now: number): Workspace {
 }
 
 export function buildSeed(now: number = Date.now()): Db {
-  return { version: 3, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
+  return { version: 4, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
 }
 export const blankRoi = ROI_BLANK;

@@ -19,7 +19,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 }
 export async function loadDb(backend: Backend = pickBackend()): Promise<Db> {
   const existing = await backend.read();
-  if (existing && existing.version === 3) return existing;
+  if (existing && existing.version === 4) return existing;
   const seed = buildSeed();
   await backend.write(seed);
   return seed;

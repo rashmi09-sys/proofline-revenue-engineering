@@ -1,6 +1,6 @@
 {
- "at": "2026-12-01T09:43:50.678Z",
- "total": 338,
+ "at": "2026-12-01T11:12:57.685Z",
+ "total": 342,
  "failed": 0,
  "results": [
   {
@@ -116,12 +116,7 @@
   {
    "name": "desktop /missions states its purpose in one line",
    "pass": true,
-   "detail": "An account with a reason: observed, suspected, unasked, next."
-  },
-  {
-   "name": "desktop /missions has exactly one primary action in the header",
-   "pass": true,
-   "detail": "primary=1"
+   "detail": "Paste a public GitHub repository; the mission builds itself."
   },
   {
    "name": "desktop /missions/fleetdm-fleet renders with title in the first fold",
@@ -456,12 +451,7 @@
   {
    "name": "tablet /missions states its purpose in one line",
    "pass": true,
-   "detail": "An account with a reason: observed, suspected, unasked, next."
-  },
-  {
-   "name": "tablet /missions has exactly one primary action in the header",
-   "pass": true,
-   "detail": "primary=1"
+   "detail": "Paste a public GitHub repository; the mission builds itself."
   },
   {
    "name": "tablet /missions sidebar is collapsed behind a menu button",
@@ -851,12 +841,7 @@
   {
    "name": "mobile /missions states its purpose in one line",
    "pass": true,
-   "detail": "An account with a reason: observed, suspected, unasked, next."
-  },
-  {
-   "name": "mobile /missions has exactly one primary action in the header",
-   "pass": true,
-   "detail": "primary=1"
+   "detail": "Paste a public GitHub repository; the mission builds itself."
   },
   {
    "name": "mobile /missions sidebar is collapsed behind a menu button",
@@ -1246,7 +1231,7 @@
   {
    "name": "run history is append-only (2 runs)",
    "pass": true,
-   "detail": "s.\n\nRUN HISTORY\n2 · NEVER OVERWRITTEN\n\n1 Dec 09:42:39 · c7e41d8\nno supported finding\n1 Dec 09:42:38 · a3f9c12\nfinding\n\nengine: local simulator (not proofline, n"
+   "detail": "s.\n\nRUN HISTORY\n2 · NEVER OVERWRITTEN\n\n1 Dec 11:11:42 · c7e41d8\nno supported finding\n1 Dec 11:11:41 · a3f9c12\nfinding\n\nengine: local simulator (not proofline, n"
   },
   {
    "name": "explanations for three audiences",
@@ -1329,7 +1314,42 @@
    "detail": ""
   },
   {
-   "name": "new mission validates",
+   "name": "missions page leads with one primary action: analyse a repository",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a malformed address is refused with a reason",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "discover ranks the scanned dataset (23 repositories without a mission)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "manual mission validates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live scan of a public repository builds a mission automatically",
+   "pass": true,
+   "detail": "Code review only. No Terraform in this repository. Only exact-commit code review would apply, with no cloud connection."
+  },
+  {
+   "name": "the built mission opens with its verdict and scan date",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "scanning the same repository again returns the existing mission",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "scan endpoint refuses a bad address",
    "pass": true,
    "detail": ""
   },

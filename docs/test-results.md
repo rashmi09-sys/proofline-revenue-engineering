@@ -4,29 +4,30 @@ Run on 1 December 2026 against a production build (`next build`, `next start`).
 
 ## Automated
 
-- `npx vitest run`: **62 of 62** passed, in 2 files.
+- `npx vitest run`: **70 of 70** passed, in 3 files.
   - `tests/lab.test.ts` (22): each of the five scenarios raises a finding on the change, clears on the fix and is clean on the base; findings cite code and recorded infrastructure; every result is stamped with the simulator engine label; before and after metrics for the capacity and network scenarios.
   - `tests/workspace.test.ts` (40): the live workspace holds no simulated or invented record; a draft room is not an active evaluation, and the count follows the room status; buying readiness; reducer validation; published prices; dataset counts (26 repositories, 11 clinic cases, 21 milestones, 5 scenarios); pull request #75 is never described as the candidate's or as accepted; storage backends.
+  - `tests/scan.test.ts` (8): the automatic repository scanner against a fake GitHub: address parsing, Terraform and workflow parsing, exact counts, every statement observed with a link or inferred by a rule, classification rules, stated limits, refusals (private, missing, rate-limited), read-only requests.
 - `node --test contrib/ci-summary/test/*.test.mjs`: **7 of 7** passed.
 - `npx tsc --noEmit`: clean. `next build`: clean.
 
 ## Browser QA
 
-`docs/qa/scripts/browser-qa.mjs`, headless Chrome through Puppeteer. Every page was opened at **1440×900 (desktop), 820×1180 (tablet) and 390×844 (mobile)**: **338 of 338** checks passed. `docs/qa/scripts/locked-mode-qa.mjs`: **5 of 5**.
+`docs/qa/scripts/browser-qa.mjs`, headless Chrome through Puppeteer. Every page was opened at **1440×900 (desktop), 820×1180 (tablet) and 390×844 (mobile)**: **342 of 342** checks passed. `docs/qa/scripts/locked-mode-qa.mjs`: **5 of 5**.
 
 Screenshots: `docs/qa/v3-after/` (48 page captures and 6 interaction states), `docs/qa/v2-before/`, and side-by-side pairs in `docs/qa/compare/`.
 
 ### Visible text, before and after (desktop, words inside the page body)
 
-Measured by `docs/qa/scripts/measure-words.mjs`. The target was a reduction of at least 60% on every page with no information deleted: the detail moved into drawers, tabs and tooltips.
+Measured by `docs/qa/scripts/measure-words.mjs`. The target was a reduction of at least 60% on every page (the missions list was re-measured after the automatic-analysis panel was added) with no information deleted: the detail moved into drawers, tabs and tooltips.
 
 | Page | Words before | Words after | Reduction | Height before | Height after |
 |---|---|---|---|---|---|
 | / | 530 | 164 | 69% | 1481px | 900px |
 | /thesis | 701 | 145 | 79% | 2178px | 900px |
 | /experiments | 375 | 150 | 60% | 1227px | 935px |
-| /missions | 318 | 101 | 68% | 1243px | 900px |
-| /missions/fleetdm-fleet | 857 | 145 | 83% | 2473px | 900px |
+| /missions | 318 | 121 | 62% | 1243px | 900px |
+| /missions/fleetdm-fleet | 857 | 151 | 82% | 2473px | 900px |
 | /lab | 687 | 138 | 80% | 1953px | 900px |
 | /clinic | 580 | 217 | 63% | 1638px | 900px |
 | /rooms/room-fleetdm-fleet | 771 | 283 | 63% | 2066px | 1055px |
@@ -37,6 +38,10 @@ Measured by `docs/qa/scripts/measure-words.mjs`. The target was a reduction of a
 | /founder | 564 | 183 | 68% | 1736px | 1072px |
 | /playbook | 1357 | 237 | 83% | 4163px | 900px |
 | /sources | 1665 | 246 | 85% | 5158px | 900px |
+
+### Automatic scan: what was and was not exercised
+
+The build workspace can reach GitHub's API for one repository only (this one). So: the live path was run end to end against this repository (no Terraform, verdict "Code review only"); the parser was run over eight real cloned repositories, including Fleet, Onyx, Mattermost, Langfuse and PostHog, through a local stand-in for the API; and the rest is covered by the unit tests. **A live scan of a Terraform-heavy repository from a normal network has not been run.** Try fleetdm/fleet first.
 
 ### What was looked at by eye
 
@@ -70,8 +75,7 @@ I viewed the desktop captures of mission control, lab (idle, finding, fixed), mi
 | desktop /experiments has exactly one primary action in the header | pass | primary=1 |
 | desktop /missions renders with title in the first fold | pass | Customer missions |
 | desktop /missions has no horizontal overflow | pass | overflow 0px |
-| desktop /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
-| desktop /missions has exactly one primary action in the header | pass | primary=1 |
+| desktop /missions states its purpose in one line | pass | Paste a public GitHub repository; the mission builds itself. |
 | desktop /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
 | desktop /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
 | desktop /missions/fleetdm-fleet states its purpose in one line | pass | fleetdm/fleet @ 722ead9 |
@@ -138,8 +142,7 @@ I viewed the desktop captures of mission control, lab (idle, finding, fixed), mi
 | tablet /experiments sidebar is collapsed behind a menu button | pass |  |
 | tablet /missions renders with title in the first fold | pass | Customer missions |
 | tablet /missions has no horizontal overflow | pass | overflow 0px |
-| tablet /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
-| tablet /missions has exactly one primary action in the header | pass | primary=1 |
+| tablet /missions states its purpose in one line | pass | Paste a public GitHub repository; the mission builds itself. |
 | tablet /missions sidebar is collapsed behind a menu button | pass |  |
 | tablet /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
 | tablet /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
@@ -217,8 +220,7 @@ I viewed the desktop captures of mission control, lab (idle, finding, fixed), mi
 | mobile /experiments sidebar is collapsed behind a menu button | pass |  |
 | mobile /missions renders with title in the first fold | pass | Customer missions |
 | mobile /missions has no horizontal overflow | pass | overflow 0px |
-| mobile /missions states its purpose in one line | pass | An account with a reason: observed, suspected, unasked, next. |
-| mobile /missions has exactly one primary action in the header | pass | primary=1 |
+| mobile /missions states its purpose in one line | pass | Paste a public GitHub repository; the mission builds itself. |
 | mobile /missions sidebar is collapsed behind a menu button | pass |  |
 | mobile /missions/fleetdm-fleet renders with title in the first fold | pass | Fleet |
 | mobile /missions/fleetdm-fleet has no horizontal overflow | pass | overflow 0px |
@@ -296,7 +298,7 @@ I viewed the desktop captures of mission control, lab (idle, finding, fixed), mi
 | rerun with the fix clears the finding and keeps unknowns | pass |  |
 | before and after remediation are shown side by side with figures | pass |  |
 | clicking a graph node filters runtime evidence to it | pass |  |
-| run history is append-only (2 runs) | pass | s.  RUN HISTORY 2 · NEVER OVERWRITTEN  1 Dec 09:42:39 · c7e41d8 no supported finding 1 Dec 09:42:38 · a3f9c12 finding  engine: local simulator (not proofline, n |
+| run history is append-only (2 runs) | pass | s.  RUN HISTORY 2 · NEVER OVERWRITTEN  1 Dec 11:11:42 · c7e41d8 no supported finding 1 Dec 11:11:41 · a3f9c12 finding  engine: local simulator (not proofline, n |
 | explanations for three audiences | pass |  |
 | lab scenario iam raises a finding | pass |  |
 | lab scenario network raises a finding | pass |  |
@@ -313,7 +315,14 @@ I viewed the desktop captures of mission control, lab (idle, finding, fixed), mi
 | clinic state persists after reload | pass |  |
 | filter narrows the case list | pass |  |
 | three real missions as cards | pass |  |
-| new mission validates | pass |  |
+| missions page leads with one primary action: analyse a repository | pass |  |
+| a malformed address is refused with a reason | pass |  |
+| discover ranks the scanned dataset (23 repositories without a mission) | pass |  |
+| manual mission validates | pass |  |
+| live scan of a public repository builds a mission automatically | pass | Code review only. No Terraform in this repository. Only exact-commit code review would apply, with no cloud connection. |
+| the built mission opens with its verdict and scan date | pass |  |
+| scanning the same repository again returns the existing mission | pass |  |
+| scan endpoint refuses a bad address | pass |  |
 | mission shows a topology from observed data and marks running state unread | pass |  |
 | clicking a tile opens evidence with risks labelled as hypotheses | pass |  |
 | delivery node links to workflow files at the recorded commit | pass |  |
