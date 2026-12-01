@@ -1,109 +1,104 @@
-import type { Activity, Contact, Criterion, Db, Deal, Draft, Evaluation, Milestone, Stage } from "./types";
-import { STAGES, STAGE_LABEL } from "./types";
+import type { Db, EnvId, Workspace } from "./types";
 
+/**
+ * Every state change goes through here, on the server before persisting and in the browser
+ * optimistically. Collections, nested lists and field values are validated against an allow list.
+ */
 export type Mutation =
-  | { type: "deal.move"; id: string; stage: Stage; by: string }
-  | { type: "deal.update"; id: string; patch: Partial<Pick<Deal, "owner" | "nextAction" | "nextActionDue" | "notes" | "plan">> }
-  | { type: "deal.note"; id: string; text: string; by: string; kind?: Activity["kind"] }
-  | { type: "deal.contact.add"; id: string; contact: Omit<Contact, "id"> }
-  | { type: "deal.contact.remove"; id: string; contactId: string }
-  | { type: "evaluation.create"; evaluation: Evaluation }
-  | { type: "evaluation.update"; id: string; patch: Partial<Pick<Evaluation, "status" | "impact" | "readiness" | "criteria">> }
-  | { type: "evaluation.criterion"; id: string; criterionId: string; met: boolean }
-  | { type: "draft.save"; draft: Draft }
-  | { type: "draft.status"; id: string; status: Draft["status"] }
-  | { type: "draft.delete"; id: string }
-  | { type: "customer.onboarding"; id: string; step: string; done: boolean }
-  | { type: "customer.criterion"; id: string; criterionId: string; met: boolean }
-  | { type: "customer.feedback"; id: string; text: string; kind: Db["customers"][number]["feedback"][number]["kind"] }
-  | { type: "milestone.update"; id: string; patch: Partial<Pick<Milestone, "status" | "current" | "owner">> };
+  | { type: "add"; env: EnvId; collection: keyof Workspace; item: Record<string, unknown> }
+  | { type: "patch"; env: EnvId; collection: keyof Workspace; id: string; patch: Record<string, unknown> }
+  | { type: "remove"; env: EnvId; collection: keyof Workspace; id: string }
+  | { type: "sub.add"; env: EnvId; collection: keyof Workspace; id: string; list: string; item: Record<string, unknown> }
+  | { type: "sub.patch"; env: EnvId; collection: keyof Workspace; id: string; list: string; itemId: string; patch: Record<string, unknown> }
+  | { type: "sub.remove"; env: EnvId; collection: keyof Workspace; id: string; list: string; itemId: string };
 
-let counter = 0;
-export function uid(prefix: string, at: string): string {
-  counter = (counter + 1) % 100000;
-  return `${prefix}_${new Date(at).getTime().toString(36)}${counter.toString(36)}`;
-}
+const COLLECTIONS: (keyof Workspace)[] = ["missions", "rooms", "labRuns", "cases", "deals", "orgs", "experiments", "feedback", "clusters", "decisions", "milestones", "secQuestions", "weekly", "segments"];
+const LISTS: Partial<Record<keyof Workspace, string[]>> = {
+  missions: ["unknowns", "stakeholders", "questions", "assumptions", "log"],
+  rooms: ["criteria", "evidence", "objections", "blockers"],
+  deals: ["history", "objections"],
+  orgs: ["interventions"],
+  cases: ["runs"],
+};
+const ENUMS: Record<string, readonly string[]> = {
+  "rooms.criteria.state": ["unverified", "passed", "failed", "blocked"],
+  "missions.assumptions.status": ["unvalidated", "confirmed", "refuted"],
+  "missions.status": ["researching", "discovery", "evaluating", "deciding", "adopted", "parked"],
+  "deals.stage": ["no case yet", "business case", "proposal", "negotiation", "won", "lost"],
+  "deals.approval": ["not requested", "requested", "approved", "rejected"],
+  "deals.plan": ["starter", "team", "business"],
+  "deals.billing": ["monthly", "annual"],
+  "decisions.status": ["open", "approved", "rejected", "deferred"],
+  "milestones.status": ["not started", "in progress", "done", "blocked"],
+  "experiments.status": ["proposed", "running", "concluded", "stopped"],
+  "secQuestions.status": ["open", "answered"],
+  "cases.status": ["open", "resolved", "escalated"],
+  "clusters.status": ["new", "raised with founder", "planned", "shipped", "declined"],
+  "segments.verdict": ["untested", "invest", "hold", "drop"],
+};
+const IMMUTABLE = new Set(["id", "basis", "missionId", "repo", "repoUrl", "headSha"]);
+const MAX_TEXT = 6000;
 
-function mapDeal(db: Db, id: string, fn: (d: Deal) => Deal): Db {
-  if (!db.deals.some((d) => d.id === id)) throw new Error(`Unknown deal ${id}`);
-  return { ...db, deals: db.deals.map((d) => (d.id === id ? fn(d) : d)) };
-}
+export class ValidationError extends Error {}
 
-function toggle(list: Criterion[], id: string, met: boolean): Criterion[] {
-  return list.map((c) => (c.id === id ? { ...c, met } : c));
-}
-
-/** Pure. The server applies it before persisting; the client applies it optimistically. */
-export function applyMutation(db: Db, m: Mutation, at: string = new Date().toISOString()): Db {
-  switch (m.type) {
-    case "deal.move": {
-      if (!STAGES.includes(m.stage)) throw new Error(`Unknown stage ${m.stage}`);
-      return mapDeal(db, m.id, (d) =>
-        d.stage === m.stage
-          ? d
-          : {
-              ...d,
-              stage: m.stage,
-              stageSince: at,
-              activities: [
-                { id: uid("act", at), at, kind: "stage", by: m.by, text: `Moved from ${STAGE_LABEL[d.stage]} to ${STAGE_LABEL[m.stage]}` },
-                ...d.activities,
-              ],
-            }
-      );
-    }
-    case "deal.update":
-      return mapDeal(db, m.id, (d) => ({ ...d, ...m.patch }));
-    case "deal.note": {
-      const text = m.text.trim();
-      if (!text) throw new Error("Empty note");
-      return mapDeal(db, m.id, (d) => ({
-        ...d,
-        activities: [{ id: uid("act", at), at, kind: m.kind ?? "note", by: m.by, text }, ...d.activities],
-      }));
-    }
-    case "deal.contact.add":
-      return mapDeal(db, m.id, (d) => ({ ...d, contacts: [...d.contacts, { ...m.contact, id: uid("con", at) }] }));
-    case "deal.contact.remove":
-      return mapDeal(db, m.id, (d) => ({ ...d, contacts: d.contacts.filter((c) => c.id !== m.contactId) }));
-    case "evaluation.create":
-      return { ...db, evaluations: [m.evaluation, ...db.evaluations.filter((e) => e.id !== m.evaluation.id)] };
-    case "evaluation.update":
-      return { ...db, evaluations: db.evaluations.map((e) => (e.id === m.id ? { ...e, ...m.patch } : e)) };
-    case "evaluation.criterion":
-      return {
-        ...db,
-        evaluations: db.evaluations.map((e) => (e.id === m.id ? { ...e, criteria: toggle(e.criteria, m.criterionId, m.met) } : e)),
-      };
-    case "draft.save":
-      return { ...db, drafts: [{ ...m.draft, updatedAt: at }, ...db.drafts.filter((x) => x.id !== m.draft.id)] };
-    case "draft.status":
-      return { ...db, drafts: db.drafts.map((x) => (x.id === m.id ? { ...x, status: m.status, updatedAt: at } : x)) };
-    case "draft.delete":
-      return { ...db, drafts: db.drafts.filter((x) => x.id !== m.id) };
-    case "customer.onboarding":
-      return {
-        ...db,
-        customers: db.customers.map((c) => (c.id === m.id ? { ...c, onboarding: { ...c.onboarding, [m.step]: m.done } } : c)),
-      };
-    case "customer.criterion":
-      return {
-        ...db,
-        customers: db.customers.map((c) => (c.id === m.id ? { ...c, successCriteria: toggle(c.successCriteria, m.criterionId, m.met) } : c)),
-      };
-    case "customer.feedback": {
-      const text = m.text.trim();
-      if (!text) throw new Error("Empty feedback");
-      return {
-        ...db,
-        customers: db.customers.map((c) =>
-          c.id === m.id ? { ...c, feedback: [{ id: uid("fb", at), at, text, kind: m.kind }, ...c.feedback] } : c
-        ),
-      };
-    }
-    case "milestone.update":
-      return { ...db, milestones: db.milestones.map((x) => (x.id === m.id ? { ...x, ...m.patch } : x)) };
-    default:
-      throw new Error(`Unknown mutation ${(m as { type: string }).type}`);
+function check(path: string, patch: Record<string, unknown>, creating = false) {
+  for (const [k, v] of Object.entries(patch)) {
+    if (!creating && IMMUTABLE.has(k)) throw new ValidationError(`Field ${k} cannot be changed`);
+    if (typeof v === "string" && v.length > MAX_TEXT) throw new ValidationError(`Field ${k} is too long`);
+    if (typeof v === "number" && !Number.isFinite(v)) throw new ValidationError(`Field ${k} must be a finite number`);
+    const allowed = ENUMS[`${path}.${k}`];
+    if (allowed && !allowed.includes(v as string)) throw new ValidationError(`Unknown value for ${k}: ${String(v)}`);
   }
+}
+
+let n = 0;
+export function uid(prefix: string): string {
+  n = (n + 1) % 1e6;
+  return `${prefix}_${Date.now().toString(36)}${n.toString(36)}`;
+}
+
+type Row = { id: string } & Record<string, unknown>;
+
+export function applyMutation(db: Db, m: Mutation, at: string = new Date().toISOString()): Db {
+  if (m.env !== "live" && m.env !== "demo") throw new ValidationError("Unknown environment");
+  if (!COLLECTIONS.includes(m.collection)) throw new ValidationError(`Unknown collection ${String(m.collection)}`);
+  const ws = db[m.env];
+  const rows = ws[m.collection] as unknown as Row[];
+  let next: Row[];
+  let target = "";
+  const find = (id: string) => {
+    if (!rows.some((r) => r.id === id)) throw new ValidationError(`Unknown ${m.collection} record ${id}`);
+  };
+  switch (m.type) {
+    case "add": {
+      if (typeof m.item.id !== "string" || !m.item.id) throw new ValidationError("New records need an id");
+      if (rows.some((r) => r.id === m.item.id)) throw new ValidationError("A record with this id already exists");
+      if (m.env === "live" && m.item.basis === "simulated" && m.collection !== "labRuns") throw new ValidationError("Simulated records belong in the demo environment");
+      check(m.collection, m.item, true);
+      next = [m.item as Row, ...rows]; target = m.item.id; break;
+    }
+    case "patch": find(m.id); check(m.collection, m.patch); next = rows.map((r) => (r.id === m.id ? { ...r, ...m.patch } : r)); target = m.id; break;
+    case "remove": find(m.id); next = rows.filter((r) => r.id !== m.id); target = m.id; break;
+    case "sub.add": case "sub.patch": case "sub.remove": {
+      find(m.id);
+      if (!LISTS[m.collection]?.includes(m.list)) throw new ValidationError(`Unknown list ${m.list}`);
+      const path = `${m.collection}.${m.list}`;
+      next = rows.map((r) => {
+        if (r.id !== m.id) return r;
+        const list = (r[m.list] as Row[]) ?? [];
+        if (m.type === "sub.add") {
+          if (typeof m.item.id !== "string") throw new ValidationError("New items need an id");
+          check(path, m.item, true);
+          return { ...r, [m.list]: [m.item as Row, ...list] };
+        }
+        if (!list.some((x) => x.id === m.itemId)) throw new ValidationError(`Unknown item ${m.itemId}`);
+        if (m.type === "sub.patch") { check(path, m.patch); return { ...r, [m.list]: list.map((x) => (x.id === m.itemId ? { ...x, ...m.patch } : x)) }; }
+        return { ...r, [m.list]: list.filter((x) => x.id !== m.itemId) };
+      });
+      target = `${m.id}/${m.list}`; break;
+    }
+    default: throw new ValidationError("Unknown mutation");
+  }
+  const audit = [{ at, env: m.env, type: `${m.type} ${String(m.collection)}`, target }, ...db.audit].slice(0, 400);
+  return { ...db, [m.env]: { ...ws, [m.collection]: next }, audit };
 }

@@ -1,23 +1,18 @@
 import { NextResponse } from "next/server";
 import { mutateDb } from "@/lib/store";
-import type { Mutation } from "@/lib/reducer";
+import { ValidationError, type Mutation } from "@/lib/reducer";
+import { guard } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
-
 export async function POST(req: Request) {
+  const blocked = guard(req, true);
+  if (blocked) return blocked;
   let m: Mutation;
-  try {
-    m = (await req.json()) as Mutation;
-  } catch {
-    return NextResponse.json({ error: "Body must be JSON" }, { status: 400 });
-  }
+  try { m = (await req.json()) as Mutation; } catch { return NextResponse.json({ error: "Body must be JSON" }, { status: 400 }); }
   if (!m || typeof m.type !== "string") return NextResponse.json({ error: "Missing mutation type" }, { status: 400 });
   try {
-    const db = await mutateDb(m);
-    return NextResponse.json({ db });
+    return NextResponse.json({ db: await mutateDb(m) });
   } catch (e) {
-    const msg = (e as Error).message;
-    const client = /^(Unknown|Empty)/.test(msg);
-    return NextResponse.json({ error: msg }, { status: client ? 400 : 500 });
+    return NextResponse.json({ error: (e as Error).message }, { status: e instanceof ValidationError ? 400 : 500 });
   }
 }

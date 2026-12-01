@@ -1,149 +1,89 @@
 "use client";
 import Link from "next/link";
 import { useDb } from "@/components/db";
-import { PageHeader, Panel, Stat, Tag, Chip, usd } from "@/components/ui";
-import { customerHealth, dealRisks, dealValue, forecast, metrics, OPEN_STAGES, STAGE_PROBABILITY } from "@/lib/revenue";
-import { STAGE_LABEL, STAGES } from "@/lib/types";
-import { PROSPECTS, RANKED } from "@/lib/prospects";
-import { tier } from "@/lib/scoring";
-import { MILESTONES } from "@/lib/plan";
+import { Page, Pill, Sec } from "@/components/ui";
+import { adoptionFlags, experimentCall, measures, roomSummary } from "@/lib/rules";
+import { CASES } from "@/lib/clinic";
 
-const target = (id: string) => MILESTONES.find((m) => m.id === id)?.target ?? 0;
+const A = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="text-go underline decoration-go/30 underline-offset-2 hover:decoration-go">{children}</Link>;
+const None = ({ children }: { children: React.ReactNode }) => <p className="text-[13.5px] text-muted">{children}</p>;
 
-export default function CommandCenter() {
-  const { db } = useDb();
-  if (!db) return null;
-  const m = metrics(db);
-  const fc = forecast(db);
-  const now = Date.now();
-  const realDeals = db.deals.filter((d) => d.provenance === "observed");
-  const realQualified = m.qualified.filter((d) => d.provenance === "observed");
-  const paying = db.customers.length;
-  const retained = db.customers.filter((c) => c.reviews30d > 0).length;
-  const maxFc = Math.max(...fc.map((f) => f.best), 1);
-
-  const actions: { text: string; why: string; href: string; weight: number }[] = [];
-  for (const d of db.deals) {
-    const risks = dealRisks(d, now);
-    const overdue = risks.find((r) => r.code === "overdue");
-    if (overdue) actions.push({ text: `${d.name}: ${d.nextAction}`, why: overdue.text, href: `/pipeline?deal=${d.id}`, weight: 90 + STAGE_PROBABILITY[d.stage] * 100 });
-    else if (risks.length && STAGES.indexOf(d.stage) >= 4) actions.push({ text: `${d.name}: ${risks[0].text.toLowerCase()}`, why: `${STAGE_LABEL[d.stage]} · ${usd(dealValue(d))} monthly at ${Math.round(STAGE_PROBABILITY[d.stage] * 100)}%`, href: `/pipeline?deal=${d.id}`, weight: 60 + STAGE_PROBABILITY[d.stage] * 100 });
-  }
-  for (const c of db.customers) {
-    const h = customerHealth(c, now);
-    if (h.risks.length) actions.push({ text: `${c.name}: ${h.risks[0].toLowerCase()}`, why: `Health ${h.score}, renewal in ${h.renewalIn} days`, href: `/customers?c=${c.id}`, weight: 85 - h.score / 2 });
-  }
-  const pending = db.drafts.filter((x) => x.status === "pending_approval").length;
-  if (pending) actions.push({ text: `${pending} outreach draft${pending > 1 ? "s" : ""} waiting for approval`, why: "Nothing is sent without a person approving it", href: "/outreach", weight: 70 });
-  const topUnworked = RANKED.filter(({ p }) => { const d = db.deals.find((x) => x.id === p.id); return d && d.stage === "qualified" && d.contacts.length === 0; }).slice(0, 3);
-  for (const { p, score } of topUnworked) actions.push({ text: `${p.company}: find and verify the infrastructure owner`, why: `Fit ${score}. ${p.tfCommits90d} Terraform commits in 90 days, no contact on file`, href: `/accounts/${p.id}`, weight: 40 + score / 4 });
-  actions.sort((a, b) => b.weight - a.weight);
+export default function MissionControl() {
+  const { ws, env } = useDb();
+  if (!ws) return null;
+  const m = measures(ws);
+  const noTelemetry = env === "live" && ws.orgs.length === 0;
+  const name = (id: string) => ws.missions.find((x) => x.id === id)?.company ?? id;
+  const rooms = ws.rooms.map((r) => ({ r, s: roomSummary(r.criteria) }));
+  const today = new Date().toISOString().slice(0, 10);
+  const attention: { text: React.ReactNode; why: string }[] = [];
+  for (const x of ws.missions) if (x.status !== "parked" && x.nextAction) attention.push({ text: <><A href={`/missions/${x.id}`}>{x.company}</A>: {x.nextAction}</>, why: x.nextDue ? (x.nextDue < today ? `Overdue since ${x.nextDue}` : `Due ${x.nextDue}`) : `No date set. Evidence: ${x.nextEvidence || "none recorded"}` });
+  for (const d of ws.deals) if (d.approval === "requested") attention.unshift({ text: <><A href={`/desk?d=${d.id}`}>{name(d.missionId)}</A>: packaging request waiting for the founder</>, why: d.stallReason || "Proposal cannot go out until it is decided" });
+  const blocked = rooms.filter(({ r, s }) => s.blocked > 0 || r.blockers.some((b) => !b.resolved));
+  const openCases = ws.cases.filter((c) => c.status !== "resolved");
+  const tech = ws.clusters.filter((c) => c.impact === "blocks evaluation" || c.impact === "slows adoption");
+  const unlock = ws.clusters.filter((c) => c.impact.startsWith("blocks") && c.status !== "shipped" && c.status !== "declined").map((c) => ({ c, n: ws.feedback.filter((f) => f.cluster === c.id).length })).sort((a, b) => b.n - a.n);
+  const openDecisions = ws.decisions.filter((d) => d.status === "open");
+  const learned = ws.missions.flatMap((x) => x.assumptions.filter((a) => a.status !== "unvalidated").map((a) => ({ ...a, company: x.company, id: x.id })));
+  const concluded = ws.experiments.filter((e) => e.status === "concluded");
+  const flagged = ws.orgs.map((o) => ({ o, f: adoptionFlags(o) })).filter((x) => x.f.length);
+  const four: [string, number, string, string, boolean][] = [["Registrations", m.registrations, "GitHub App installed", "/adoption", noTelemetry], ["Active evaluations", m.evaluating, "A decision room is open", "/rooms", false], ["Retained organisations", m.retained, "Reviewing after a first useful review", "/adoption", noTelemetry], ["Paying customers", m.paying, "Has paid", "/desk", noTelemetry]];
 
   return (
-    <>
-      <PageHeader title="Command center" lede="The state of the revenue function on one page. Every figure opens the records behind it, and every figure says whether it was observed, simulated for this demo, or is a target I propose." />
-
-      <div className="mb-6 grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-        <Stat kind="observed" label="Accounts researched" value={realDeals.length} sub={`${PROSPECTS.filter((p) => tier(RANKED.find((r) => r.p.id === p.id)!.score) === "A").length} tier A · target ${target("m3")}`} href="/discovery" />
-        <Stat kind="inferred" label="Qualified real accounts" value={realQualified.length} sub={`scored tier A · target ${target("m4")} by day 7`} href="/pipeline?filter=qualified" />
-        <Stat kind="simulated" label="Pipeline value, monthly" value={usd(m.pipelineValue)} sub={`${usd(m.weightedValue)} probability-weighted`} href="/pipeline?filter=qualified" />
-        <Stat kind="simulated" label="Discovery meetings" value={m.meetings.length} sub={`target ${target("m7")} by day 14`} href="/pipeline?stage=discovery" />
-        <Stat kind="simulated" label="Active technical evaluations" value={m.activeEvals.length} sub={`target ${target("m9")} by day 21`} href="/evaluations?status=active" />
-        <Stat kind="simulated" label="Evaluation to paid" value={m.evalConversion === null ? "n/a" : `${Math.round(m.evalConversion * 100)}%`} sub={`${m.finishedEvals} finished evaluations`} href="/evaluations?status=finished" />
-        <Stat kind="simulated" label="Monthly recurring revenue" value={usd(m.mrr)} sub={`${paying} paying · published list prices`} href="/customers" />
-        <Stat kind="simulated" label="Customers activated" value={`${m.activated.length}/${paying}`} sub="first review and an environment checked" href="/customers?view=activation" />
+    <Page kicker="Operate" title="Mission control" lede="Seven questions I should be able to answer every morning, answered from the records in this workspace. Where there is nothing to report, it says so.">
+      <div className="mb-2 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {four.map(([k, v, d, href, na]) => (
+          <Link key={k} href={href} className="bg-surface px-4 py-3 transition-colors duration-150 hover:bg-page">
+            <p className="mono text-[10.5px] uppercase tracking-wide text-muted">{k}</p>
+            <p className="font-display text-[26px] font-semibold leading-tight">{na ? <span className="text-[15px] font-normal text-muted">unavailable</span> : v}</p>
+            <p className="text-[11.5px] text-muted">{na ? "Needs Proofline console analytics" : d}</p>
+          </Link>))}
       </div>
+      <p className="mb-8 text-[12px] text-muted">Four separate measures, as the job description asks. They overlap and are never summed into a funnel total. {env === "demo" ? "All simulated." : "Paying customers also depends on a definition: the pricing page says subscriptions are not active yet."}</p>
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-        <Panel title="Highest-impact actions today" aside={<span>{actions.length} open</span>}>
-          <ol className="divide-y divide-line">
-            {actions.slice(0, 7).map((a, i) => (
-              <li key={i}>
-                <Link href={a.href} className="flex gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-page">
-                  <span className="num w-4 shrink-0 font-mono text-[12px] text-muted">{i + 1}</span>
-                  <span className="min-w-0">
-                    <span className="block text-[13.5px]">{a.text}</span>
-                    <span className="block text-[12px] text-muted">{a.why}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-
-        <Panel title="Funnel, reported as four separate figures" aside={<Tag kind="simulated" />}>
-          <div className="px-4 py-3">
-            <p className="mb-3 text-[12.5px] text-muted">The job description asks for registrations, active evaluations, retained organisations and paying customers as distinct figures. They are never summed.</p>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-line bg-line">
-              {[
-                ["Registrations", db.customers.filter((c) => c.installAt).length + m.activeEvals.length, "GitHub App installed", "/customers"],
-                ["Active evaluations", m.activeEvals.length, "Criteria agreed, running", "/evaluations?status=active"],
-                ["Retained organisations", retained, "Reviews in the last 30 days", "/customers?view=activation"],
-                ["Paying customers", paying, usd(m.mrr) + " monthly", "/customers"],
-              ].map(([k, v, s, href]) => (
-                <Link key={k as string} href={href as string} className="bg-surface p-3 transition-colors duration-150 hover:bg-page">
-                  <dt className="text-[12px] text-muted">{k}</dt>
-                  <dd className="num font-display text-[22px] font-semibold">{v}</dd>
-                  <dd className="text-[11.5px] text-muted">{s}</dd>
-                </Link>
-              ))}
-            </dl>
-          </div>
-        </Panel>
-
-        <Panel title="Pipeline by stage" aside={m.bottleneck ? <Link href={`/pipeline?stage=${m.bottleneck.stage}`} className="text-risk underline underline-offset-2">Bottleneck: {STAGE_LABEL[m.bottleneck.stage]}, {m.bottleneck.avgAge} days average</Link> : null}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-[13px]">
-              <thead className="text-left text-[11.5px] text-muted">
-                <tr className="border-b border-line"><th className="px-4 py-2 font-normal">Stage</th><th className="px-2 py-2 text-right font-normal">Deals</th><th className="px-2 py-2 text-right font-normal">Monthly value</th><th className="px-2 py-2 text-right font-normal">Avg days</th><th className="px-4 py-2 text-right font-normal">At risk</th></tr>
-              </thead>
-              <tbody className="num divide-y divide-line">
-                {m.byStage.map((s) => (
-                  <tr key={s.stage} className="hover:bg-page">
-                    <td className="px-4 py-1.5"><Link href={`/pipeline?stage=${s.stage}`} className="hover:underline">{STAGE_LABEL[s.stage]}</Link></td>
-                    <td className="px-2 py-1.5 text-right">{s.count}</td>
-                    <td className="px-2 py-1.5 text-right">{OPEN_STAGES.includes(s.stage) && STAGES.indexOf(s.stage) < 3 ? <span className="text-muted">not valued</span> : usd(s.value)}</td>
-                    <td className="px-2 py-1.5 text-right">{s.count ? s.avgAge : ""}</td>
-                    <td className="px-4 py-1.5 text-right">{s.risky ? <Chip tone="risk">{s.risky}</Chip> : ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-
-        <Panel title="Revenue forecast, next three months" aside={<Tag kind="simulated" />}>
-          <div className="px-4 py-4">
-            <div className="flex items-end gap-5" role="img" aria-label={`Forecast: ${fc.map((f) => `month ${f.month} expected ${usd(f.expected)}`).join(", ")}`}>
-              {fc.map((f) => (
-                <Link key={f.month} href="/pipeline?filter=qualified" className="group flex-1">
-                  <div className="relative h-36 border-b border-ink/60">
-                    <div className="hatch absolute inset-x-0 bottom-0 rounded-t-[3px] border border-b-0 border-line" style={{ height: `${(f.best / maxFc) * 100}%` }} />
-                    <div className="absolute inset-x-0 bottom-0 rounded-t-[3px] bg-accent-2/55" style={{ height: `${(f.expected / maxFc) * 100}%` }} />
-                    <div className="absolute inset-x-0 bottom-0 bg-accent" style={{ height: `${(f.committed / maxFc) * 100}%` }} />
-                  </div>
-                  <div className="num mt-1.5 text-[12px]"><span className="font-medium">{usd(f.expected)}</span><span className="text-muted"> · month {f.month}</span></div>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted">
-              <span><i className="mr-1 inline-block h-2 w-2 bg-accent" />Current MRR</span>
-              <span><i className="mr-1 inline-block h-2 w-2 bg-accent-2/55" />Probability-weighted</span>
-              <span><i className="hatch mr-1 inline-block h-2 w-2 border border-line" />If every late-stage deal closes</span>
-            </div>
-            <p className="mt-2 text-[11.5px] text-muted">Stage probabilities are my working assumptions (discovery 20%, evaluation 40%, negotiation 65%). They should be replaced with Proofline&apos;s own history as soon as there is any.</p>
-          </div>
-        </Panel>
-
-        <Panel title="Expansion opportunities" aside={<Tag kind="simulated" />} className="lg:col-span-2">
-          <ul className="divide-y divide-line">
-            {m.expansion.map((c) => (
-              <li key={c.id}><Link href={`/customers?c=${c.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 hover:bg-page"><span>{c.name}</span><span className="text-[12.5px] text-muted">{c.expansion}</span></Link></li>
-            ))}
-            {m.expansion.length === 0 && <li className="px-4 py-3 text-[13px] text-muted">None recorded yet.</li>}
-          </ul>
-        </Panel>
+      <div className="grid gap-x-10 lg:grid-cols-2">
+        <div className="min-w-0">
+          <Sec n="Q1" title="What commercial outcome needs attention today?" aside={<span>{attention.length}</span>}>
+            {attention.length === 0 ? <None>Nothing has a next action.</None> : <ol className="divide-y divide-line">{attention.slice(0, 6).map((a, i) => <li key={i} className="py-2 text-[13.5px]"><p>{a.text}</p><p className="text-[12px] text-muted">{a.why}</p></li>)}</ol>}
+          </Sec>
+          <Sec n="Q2" title="Which customers are blocked?" aside={<span>{blocked.length}</span>}>
+            {blocked.length === 0 ? <None>No evaluation has an open blocker{ws.rooms.length === 0 ? ", because no evaluation is open" : ""}.</None> : <ul className="divide-y divide-line">{blocked.map(({ r, s }) => <li key={r.id} className="py-2 text-[13.5px]"><A href={`/rooms/${r.id}`}>{name(r.missionId)}</A>: {[s.blocked ? `${s.blocked} criterion blocked` : "", ...r.blockers.filter((b) => !b.resolved).map((b) => b.text.toLowerCase())].filter(Boolean).join("; ")}</li>)}</ul>}
+          </Sec>
+          <Sec n="Q3" title="Why are evaluations progressing or stalling?">
+            {rooms.length === 0 ? <None>No evaluations are open.</None> : <ul className="divide-y divide-line">{rooms.map(({ r, s }) => { const deal = ws.deals.find((d) => d.missionId === r.missionId); return (
+              <li key={r.id} className="py-2 text-[13.5px]"><div className="flex flex-wrap items-center gap-2"><A href={`/rooms/${r.id}`}>{name(r.missionId)}</A><Pill tone={s.verdict === "Criteria met" ? "go" : s.failed || s.blocked ? "risk" : "plain"}>{s.verdict}</Pill><span className="mono text-[11px] text-muted">{s.passed} passed · {s.failed} not met · {s.blocked} blocked · {s.unverified} unverified</span></div>
+                <p className="text-[12.5px] text-muted">{deal?.stallReason || (r.decisionOwner ? r.nextSteps : "No decision owner named, so it cannot end in a decision.")}</p></li>); })}</ul>}
+          </Sec>
+          <Sec n="Q4" title="Which technical problems prevent adoption?">
+            <ul className="divide-y divide-line">
+              {openCases.map((c) => <li key={c.id} className="py-2 text-[13.5px]"><A href={`/clinic?c=${c.id}`}>{CASES.find((x) => x.id === c.id)?.title ?? c.id}</A> <Pill tone={c.status === "escalated" ? "risk" : "plain"}>{c.status}</Pill></li>)}
+              {flagged.map(({ o, f }) => <li key={o.id} className="py-2 text-[13.5px]"><A href="/adoption">{o.name}</A>: {f[0].text.toLowerCase()}</li>)}
+              {tech.slice(0, 4).map((c) => <li key={c.id} className="py-2 text-[13.5px]"><A href={`/loop?c=${c.id}`}>{c.title}</A> <Pill tone={c.impact.startsWith("blocks") ? "risk" : "plain"}>{c.impact}</Pill></li>)}
+            </ul>
+          </Sec>
+        </div>
+        <div className="min-w-0">
+          <Sec n="Q5" title="Which decisions need the founder?" aside={<span>{openDecisions.length} open</span>}>
+            {openDecisions.length === 0 ? <None>None open.</None> : <ul className="divide-y divide-line">{openDecisions.map((d) => <li key={d.id} className="py-2 text-[13.5px]"><A href={`/founder#${d.id}`}>{d.title}</A><p className="text-[12.5px] text-muted">{d.recommendation}</p></li>)}</ul>}
+          </Sec>
+          <Sec n="Q6" title="Which product changes could unlock revenue?">
+            {unlock.length === 0 ? <None>Nothing is recorded as blocking.</None> : <ul className="divide-y divide-line">{unlock.map(({ c, n }) => <li key={c.id} className="flex items-start justify-between gap-3 py-2 text-[13.5px]"><span><A href={`/loop?c=${c.id}`}>{c.title}</A><span className="block text-[12.5px] text-muted">{c.nextStep}</span></span><span className="num shrink-0 text-right"><span className="font-display text-[16px] font-semibold">{n}</span><span className="block text-[10.5px] text-muted">evidence</span></span></li>)}</ul>}
+          </Sec>
+          <Sec n="Q7" title="What did we learn this week?">
+            {ws.weekly[0] ? <p className="text-[13.5px]">{ws.weekly[0].learned}</p> : null}
+            {learned.map((a) => <p key={a.company + a.id + a.text} className="mt-1.5 text-[13.5px]"><A href={`/missions/${a.id}`}>{a.company}</A>: &ldquo;{a.text}&rdquo; <Pill tone={a.status === "confirmed" ? "go" : "risk"}>{a.status}</Pill> {a.note}</p>)}
+            {concluded.map((e) => <p key={e.id} className="mt-1.5 text-[13.5px]"><A href="/experiments">{e.title}</A>: {experimentCall(e).call.toLowerCase()}.</p>)}
+            {!ws.weekly[0] && learned.length === 0 && concluded.length === 0 && <None>Nothing from customers yet: no conversation has been held and no experiment has concluded. What has been learned so far comes from reading. The largest of those findings is in the <A href="/thesis">market thesis</A>.</None>}
+          </Sec>
+          <Sec title="Where to go">
+            <ul className="grid gap-x-6 gap-y-1 text-[13.5px] sm:grid-cols-2">
+              <li><A href="/lab">Proof-of-value lab</A>: five failures, runnable</li><li><A href="/missions">Customer missions</A>: three real accounts</li>
+              <li><A href="/clinic">Integration clinic</A>: eleven setup cases</li><li><A href="/trust">Trust center</A>: for a security reviewer</li>
+              <li><A href="/playbook">Playbook</A>: days 1 to 90</li><li><A href="/sources">Sources and coverage</A>: what is real</li>
+            </ul>
+          </Sec>
+        </div>
       </div>
-    </>
+    </Page>
   );
 }

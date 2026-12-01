@@ -1,23 +1,20 @@
-# Two-minute founder demo
+# Three-minute founder demonstration
 
-Open the app on the command center. Keep demo mode on.
+The app opens with a green bar at the bottom: **Three-minute walkthrough**. Press **Start**, then **Next** eleven times. Each stop shows its own caption; this is what to say over it.
 
-**0:00 Opening (15 s)**
-"You asked for a pull request, and #75 on the CLI is that. This is the other half of the job: how I would run revenue for Proofline. It is unofficial, and every number on it says whether it was observed, simulated, or a target I am proposing."
+| Time | Stop | Say |
+|---|---|---|
+| 0:00 | Fleet mission | "A real account. I read Fleet's public repository at a recorded commit: six ECS services, forty-six IAM resources, Terraform applied by a GitHub Actions workflow. Every line links to the file." |
+| 0:15 | Potential risks | "These are hypotheses, marked as such. Incidents: none verified, so none listed. I do not treat Terraform volume as intent to buy." |
+| 0:30 | Buying committee | "Five lenses. A staff engineer and a security reviewer judge the same product on different questions. No names: I have not looked anyone up." |
+| 0:45 | Draft decision room | "Criteria before install. Technical, security, business. All unverified, and it says nothing here is agreed with Fleet." |
+| 1:00 | Lab: run | Press **Run evaluation**. "A scaling change. Sixteen tasks during rollout, twenty connections each, 197 available. This is my simulator on a fixture, and the page says so. The arithmetic is the one in your own connection-limits article." |
+| 1:25 | Lab: fix | Press **Apply proposed fix**, then **Rerun**. "The finding clears. The unknowns stay listed, and the page does not say safe. Both runs are kept." |
+| 1:45 | Clinic | Tick the box, press **Run and record**. "The CI check could not sign in: a job-level permissions block. Fixed and retested. The case below it is different: AWS shows Not checked because environment reviews are off. That is a documented limit, and I handle it as a conversation with you, not as a bug." |
+| 2:05 | Evaluation report (demo) | "Simulated account from here. Six criteria passed, one failed, one blocked on environment checks. The report keeps them apart." |
+| 2:20 | Commercial desk (demo) | "Their numbers, your list prices, and a packaging request that waits for you. The proposal stays a draft until your approval is recorded." |
+| 2:35 | Adoption (demo) | "Registered, evaluating, retained, paying: four counts, never added. Every flag shows the rule behind it." |
+| 2:45 | Feedback loop (demo) | "The blocked criterion lands beside your own documentation in one cluster, with an issue engineering can act on." |
+| 2:55 | Close | "The thing I most want to ask you is on the thesis page: the mission is production evidence, and new AWS workspaces cannot have it yet. How do we sell honestly in between?" |
 
-**0:15 Discovery (25 s)** Click *Accounts researched*.
-"Twenty-six real organisations with Terraform in public repositories. I cloned each one and counted. Fleet: 205 AWS resources, 32 commits to Terraform in ninety days, ten people making them." Click *Fleet*.
-"Observed evidence on the left with a link for every line. Inferred pain is marked as inferred. And the thing I learned doing this: only five of the twenty-six publish their own infrastructure. GitHub tells you who uses AWS and Terraform. It does not tell you how they deploy. That has to be asked."
-
-**0:40 Evaluation (35 s)** Click *Plan evaluation*, select the first change.
-"This is a real pull request from their repository. I do not have a Proofline token, so this does not run Proofline and says so. It turns the diff into the questions an evaluation should answer, in the failure types you document." Click *Save as evaluation plan*.
-"Success criteria, written before anything is installed. One of them is always 'environment connected', because your free month does not require a cloud connection and your product's claim does. The report at the bottom is what the customer gets."
-
-**1:15 Outreach (20 s)** Open *Outreach studio*, choose Fleet, generate.
-"It opens with their pull request number, says what you do in your own words, and says what you do not do: no merging, no changes, no findings is not a pass. It needs approval and there is no send button that works."
-
-**1:35 Pipeline and customers (15 s)** Open *Pipeline*, drag a card, open one.
-"Problem, stakeholders, next step, and why it stalls: the four things your job description asks to be recorded. Deals without a next step or a buyer are flagged. After the signature it carries on into onboarding and time to first value."
-
-**1:50 Close (10 s)** Open *Founder brief*, weekly.
-"The brief you would get from me every week. The first item is a question for you: the pricing page says subscriptions are not active yet, so before I promise three paying customers in thirty days, how do the first ones pay?"
+Before you present: the walkthrough switches to the demo environment at stop eight and back to live at the end. If you have changed data while exploring, press **reset** in the status line first.

@@ -1,0 +1,221 @@
+diff --git a/examples/ci-summary/README.md b/examples/ci-summary/README.md
+new file mode 100644
+index 0000000..9ebccde
+--- /dev/null
++++ b/examples/ci-summary/README.md
+@@ -0,0 +1,43 @@
++# Job summary for `proofline ci review`
++
++A local, unsubmitted contribution. **No pull request has been opened for it.**
++
++## Who it is for
++
++An engineer whose pull request check fails with exit code 2 or 4. Today the job log shows a number. The documentation says both are "never a pass", and the reasons for an incomplete review are in the SARIF file, where almost nobody looks. During an evaluation this is the moment a team decides the tool is flaky.
++
++## What it does
++
++`summarize.mjs` reads the exit code and the SARIF file the CLI already writes, and appends a short Markdown summary to the GitHub Actions job summary: what the exit code means, what to do next, each gap with its reason code, and each finding with its location.
++
++```yaml
++- name: Proofline review
++  id: proofline
++  continue-on-error: true
++  run: |
++    set +e
++    proofline ci review --sarif proofline.sarif --annotations
++    echo "code=$?" >> "$GITHUB_OUTPUT"
++- name: Explain the result
++  if: always()
++  run: node summarize.mjs --exit "${{ steps.proofline.outputs.code }}" --sarif proofline.sarif
++```
++
++It always exits 0 on valid usage, so it never changes whether the job passes. The review's own exit code decides that.
++
++## Decisions
++
++- **A script beside the CLI, not a change inside it.** It can be tried in one repository today without a release. If it proves useful, the natural home is a `--summary` flag on `ci review`.
++- **No dependencies and no network.** It reads two inputs and writes text.
++- **It repeats the documentation's caveats.** A pass says it is not proof of safety; exits 2 and 4 say "never a pass".
++- **It flags a contradiction.** If the exit code is 0 but the document says the review did not complete, the summary says so.
++
++## What I could not verify
++
++I had no Proofline organisation, so I have not seen a real SARIF file from the CLI. The reader uses the field names the CLI reference gives (`invocations[0].executionSuccessful`, `toolExecutionNotifications` with `reasonCode` and `assessmentId`, `results`, `locationStatus`) and accepts `reasonCode`, `assessmentId` and `locationStatus` either directly on the object or under `properties`, since the reference does not say which. The test fixtures are written from that description, not captured. A reviewer with a real file should run it once before trusting the gap table.
++
++## Verified
++
++`node --test test/*.test.mjs`: 7 tests, all passing, on Node 22.
++
++Exit code meanings are from https://proofline.sh/docs/ci/ as read on 1 December 2026.
+diff --git a/examples/ci-summary/summarize.mjs b/examples/ci-summary/summarize.mjs
+new file mode 100644
+index 0000000..7093021
+--- /dev/null
++++ b/examples/ci-summary/summarize.mjs
+@@ -0,0 +1,85 @@
++#!/usr/bin/env node
++// Turns the result of `proofline ci review --sarif FILE` into a GitHub Actions job summary.
++//
++// Why: the CI check communicates through an exit code (0 to 4) and a SARIF file. Exits 2 and 4
++// are "never a pass" but look like infrastructure noise in a job log, and the reasons for an
++// incomplete review sit inside the SARIF document where few people look. This puts the meaning
++// of the exit code, the gaps and the findings where engineers already read: the job summary.
++//
++// Usage:  node summarize.mjs --exit "$code" --sarif proofline.sarif [--out "$GITHUB_STEP_SUMMARY"]
++// No dependencies. Node 20 or later. It reads two inputs and writes Markdown; it calls nothing.
++import { appendFileSync, existsSync, readFileSync } from "node:fs";
++
++/** Meanings from https://proofline.sh/docs/ci/ (read 2026-12-01). */
++export const EXIT = {
++  0: { state: "Completed", pass: true, meaning: "The review completed with no open finding at or above the threshold. This does not establish that the change is risk-free." },
++  1: { state: "Could not run", pass: false, meaning: "Usage, authentication or authorisation error, a persistent rate limit, or the head moved after the job started.", next: "If the message mentions sign-in, check that this job's own `permissions` block includes `id-token: write`. If the head moved, rerun the job." },
++  2: { state: "Incomplete", pass: false, meaning: "The review ended without a complete result. This is never a pass.", next: "Read the gaps below. Each names what evidence was missing." },
++  3: { state: "Findings at threshold", pass: false, meaning: "The review completed and has an open finding at or above `--fail-on`.", next: "Review the findings below." },
++  4: { state: "No result", pass: false, meaning: "Proofline was unreachable, no review existed by the deadline, the review was still running, or `--fail-on` had no finding counts to read. This is never a pass.", next: "Check that the repository is enabled in the GitHub App installation and that the pull request was opened after installation. Then rerun." },
++};
++
++const esc = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
++
++/** Reads the fields the CLI documentation names. Tolerates their absence. */
++export function readSarif(doc) {
++  const run = doc?.runs?.[0];
++  if (!run) return { present: false, executionSuccessful: null, gaps: [], results: [] };
++  const inv = run.invocations?.[0] ?? {};
++  const gaps = (inv.toolExecutionNotifications ?? []).map((n) => ({
++    message: n.message?.text ?? "",
++    reasonCode: n.properties?.reasonCode ?? n.reasonCode ?? "",
++    assessmentId: n.properties?.assessmentId ?? n.assessmentId ?? "",
++  }));
++  const results = (run.results ?? []).map((r) => {
++    const loc = r.locations?.[0]?.physicalLocation;
++    const status = r.properties?.locationStatus ?? r.locationStatus ?? "";
++    return {
++      level: r.level ?? "warning",
++      message: r.message?.text ?? "",
++      file: loc?.artifactLocation?.uri ?? "",
++      line: loc?.region?.startLine ?? null,
++      unverifiedLocation: status === "NO_VERIFIED_REVIEWED_LOCATION",
++    };
++  });
++  return { present: true, executionSuccessful: inv.executionSuccessful ?? null, gaps, results };
++}
++
++export function summarize({ exit, sarif }) {
++  const code = Number(exit);
++  const e = EXIT[code];
++  const s = readSarif(sarif);
++  const out = ["## Proofline review", ""];
++  if (!e) {
++    out.push(`**Unrecognised exit code ${exit}.** Treat as not passed.`, "");
++  } else {
++    out.push(`**${e.pass ? "Passed" : "Not passed"}: ${e.state}** (exit ${code})`, "", e.meaning, "");
++    if (e.next) out.push(`**What to do:** ${e.next}`, "");
++  }
++  if (s.present && s.executionSuccessful === false && code === 0)
++    out.push("> The SARIF document reports the review as not complete although the exit code is 0. Treat the result as incomplete and report this mismatch.", "");
++  if (s.gaps.length) {
++    out.push("### Gaps", "", "| Reason | Detail |", "|---|---|", ...s.gaps.map((g) => `| ${esc(g.reasonCode) || "not given"} | ${esc(g.message)} |`), "");
++  }
++  if (s.results.length) {
++    out.push(`### Findings (${s.results.length})`, "", "| Level | Location | Finding |", "|---|---|---|");
++    for (const r of s.results) out.push(`| ${esc(r.level)} | ${r.unverifiedLocation || !r.file ? "no verified location" : `\`${esc(r.file)}${r.line ? ":" + r.line : ""}\``} | ${esc(r.message)} |`);
++    out.push("");
++  } else if (s.present && e?.pass) out.push("No findings. An absence of findings does not establish that a deployment will succeed.", "");
++  if (!s.present) out.push("_No SARIF document was available, so only the exit code is explained._", "");
++  return out.join("\n");
++}
++
++function main(argv) {
++  const arg = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
++  const exit = arg("--exit");
++  if (exit === undefined || !/^\d+$/.test(exit)) { console.error("usage: summarize.mjs --exit CODE [--sarif FILE] [--out FILE]"); return 64; }
++  let sarif = null;
++  const file = arg("--sarif");
++  if (file && existsSync(file)) { try { sarif = JSON.parse(readFileSync(file, "utf8")); } catch { console.error(`summarize: ${file} is not valid JSON; explaining the exit code only`); } }
++  const md = summarize({ exit, sarif });
++  const target = arg("--out") ?? process.env.GITHUB_STEP_SUMMARY;
++  if (target) appendFileSync(target, md + "\n"); else process.stdout.write(md + "\n");
++  return 0; // never changes the job's result: the review's own exit code decides that
++}
++if (import.meta.url === `file://${process.argv[1]}`) process.exit(main(process.argv.slice(2)));
+diff --git a/examples/ci-summary/test/summarize.test.mjs b/examples/ci-summary/test/summarize.test.mjs
+new file mode 100644
+index 0000000..18adea1
+--- /dev/null
++++ b/examples/ci-summary/test/summarize.test.mjs
+@@ -0,0 +1,75 @@
++import assert from "node:assert/strict";
++import { execFileSync, spawnSync } from "node:child_process";
++import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import test from "node:test";
++import { fileURLToPath } from "node:url";
++import { EXIT, readSarif, summarize } from "../summarize.mjs";
++
++// Fixtures are written from the field names in the CLI documentation, not captured from Proofline.
++const complete = { runs: [{ invocations: [{ executionSuccessful: true, toolExecutionNotifications: [] }], results: [] }] };
++const withFinding = { runs: [{ invocations: [{ executionSuccessful: true }], results: [
++  { level: "error", message: { text: "Connections run out | before tasks are healthy" }, locations: [{ physicalLocation: { artifactLocation: { uri: "infra/ecs/api.tf" }, region: { startLine: 5 } } }] },
++  { level: "warning", message: { text: "Role loses a permission" }, properties: { locationStatus: "NO_VERIFIED_REVIEWED_LOCATION" } },
++] }] };
++const incomplete = { runs: [{ invocations: [{ executionSuccessful: false, toolExecutionNotifications: [{ message: { text: "Environment orders-prod was not checked" }, properties: { reasonCode: "ENVIRONMENT_NOT_CHECKED", assessmentId: "a1" } }] }], results: [] }] };
++const script = fileURLToPath(new URL("../summarize.mjs", import.meta.url));
++
++test("explains every documented exit code and passes only on 0", () => {
++  assert.deepEqual(Object.keys(EXIT), ["0", "1", "2", "3", "4"]);
++  for (const code of [0, 1, 2, 3, 4]) {
++    const md = summarize({ exit: code, sarif: null });
++    assert.match(md, new RegExp(`exit ${code}\\)`));
++    assert.equal(md.includes("**Passed:"), code === 0);
++  }
++  assert.match(summarize({ exit: 2, sarif: null }), /never a pass/);
++  assert.match(summarize({ exit: 4, sarif: null }), /never a pass/);
++});
++
++test("a pass still says it is not proof of safety", () => {
++  const md = summarize({ exit: 0, sarif: complete });
++  assert.match(md, /does not establish that the change is risk-free/);
++  assert.match(md, /absence of findings does not establish/);
++});
++
++test("lists gaps with their reason codes on an incomplete review", () => {
++  const md = summarize({ exit: 2, sarif: incomplete });
++  assert.match(md, /### Gaps/);
++  assert.match(md, /\| ENVIRONMENT_NOT_CHECKED \| Environment orders-prod was not checked \|/);
++  assert.deepEqual(readSarif(incomplete).gaps[0], { message: "Environment orders-prod was not checked", reasonCode: "ENVIRONMENT_NOT_CHECKED", assessmentId: "a1" });
++});
++
++test("lists findings, escapes table characters and marks unverified locations", () => {
++  const md = summarize({ exit: 3, sarif: withFinding });
++  assert.match(md, /### Findings \(2\)/);
++  assert.match(md, /`infra\/ecs\/api\.tf:5`/);
++  assert.match(md, /Connections run out \\\| before tasks are healthy/);
++  assert.match(md, /\| warning \| no verified location \| Role loses a permission \|/);
++});
++
++test("flags a completed exit code that the document contradicts", () => {
++  assert.match(summarize({ exit: 0, sarif: incomplete }), /report this mismatch/);
++});
++
++test("tolerates a missing or empty document and unknown codes", () => {
++  assert.match(summarize({ exit: 4, sarif: null }), /No SARIF document was available/);
++  assert.match(summarize({ exit: 1, sarif: {} }), /Not passed: Could not run/);
++  assert.match(summarize({ exit: 9, sarif: null }), /Unrecognised exit code 9/);
++  assert.deepEqual(readSarif({ runs: [{}] }), { present: true, executionSuccessful: null, gaps: [], results: [] });
++});
++
++test("command line: appends to the summary file, never alters the job result, rejects bad usage", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ci-summary-"));
++  const sarif = join(dir, "p.sarif"), out = join(dir, "summary.md");
++  writeFileSync(sarif, JSON.stringify(withFinding)); writeFileSync(out, "earlier step\n");
++  execFileSync("node", [script, "--exit", "3", "--sarif", sarif, "--out", out]);
++  const text = readFileSync(out, "utf8");
++  assert.ok(text.startsWith("earlier step\n## Proofline review"));
++  assert.equal(spawnSync("node", [script, "--exit", "4", "--sarif", join(dir, "missing.sarif")], { encoding: "utf8" }).status, 0);
++  writeFileSync(sarif, "{not json");
++  const broken = spawnSync("node", [script, "--exit", "2", "--sarif", sarif], { encoding: "utf8" });
++  assert.equal(broken.status, 0); assert.match(broken.stderr, /not valid JSON/); assert.match(broken.stdout, /Incomplete/);
++  assert.equal(spawnSync("node", [script], { encoding: "utf8" }).status, 64);
++  assert.equal(spawnSync("node", [script, "--exit", "abc"], { encoding: "utf8" }).status, 64);
++});

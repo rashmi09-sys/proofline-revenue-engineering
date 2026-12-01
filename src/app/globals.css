@@ -3,7 +3,7 @@
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/schibsted-grotesk";
 
-/* Tokens measured from proofline.sh on 2026-11-29 (computed styles), then applied to an original layout. */
+/* Tokens measured from proofline.sh (computed styles, 2026-12-01). Layout and components are original. */
 @theme {
   --color-page: #f8f7f5;
   --color-surface: #ffffff;
@@ -12,29 +12,29 @@
   --color-ink: #27272c;
   --color-muted: #626168;
   --color-accent: #0c3b26;
-  --color-accent-2: #1b6b45;
+  --color-go: #1b6b45;
   --color-lime: #b8d545;
   --color-risk: #ac422f;
   --color-risk-soft: #f7e4df;
+  --color-add: #e3f1e6;
+  --color-del: #f9e3de;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Schibsted Grotesk Variable", "Geist Variable", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 }
-
 html { background: var(--color-page); }
-body { color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.mono { font-family: var(--font-mono); }
 .num { font-variant-numeric: tabular-nums; }
-.font-display.num, .num .font-display, .num.font-display { font-variant-numeric: normal; }
-:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; border-radius: 4px; }
-.hatch { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(39,39,44,0.13) 4px 5px); }
-.hatch-risk { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(172,66,47,0.55) 4px 5px); }
+:focus-visible { outline: 2px solid var(--color-go); outline-offset: 2px; border-radius: 3px; }
+.hatch { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(39,39,44,0.10) 5px 6px); }
+.hatch-risk { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(172,66,47,0.6) 4px 5px); }
 @keyframes pulse-soft { 50% { opacity: 0.45; } }
-.skeleton { background: var(--color-quiet); border-radius: 6px; animation: pulse-soft 1.4s ease-in-out infinite; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.skeleton { background: var(--color-quiet); border-radius: 5px; animation: pulse-soft 1.4s ease-in-out infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 0.18s ease-out; }
-@media (prefers-reduced-motion: reduce) { .skeleton, .rise { animation: none; } }
-@media print {
-  .no-print { display: none !important; }
-  body, html { background: #fff; }
-}
+@keyframes dash { to { stroke-dashoffset: -16; } }
+.flow { stroke-dasharray: 4 4; animation: dash 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .skeleton, .rise, .flow { animation: none; } }
+@media print { .no-print { display: none !important; } body, html { background: #fff; } }

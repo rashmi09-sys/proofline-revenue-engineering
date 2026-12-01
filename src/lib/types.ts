@@ -1,228 +1,87 @@
-export type Provenance = "observed" | "simulated" | "target" | "inferred";
-
-export const STAGES = [
-  "discovered",
-  "qualified",
-  "outreach_ready",
-  "discovery",
-  "technical_evaluation",
-  "commercial_negotiation",
-  "closed_won",
-  "activated",
-  "expansion",
-] as const;
-export type Stage = (typeof STAGES)[number];
-
-export const STAGE_LABEL: Record<Stage, string> = {
-  discovered: "Discovered",
-  qualified: "Qualified",
-  outreach_ready: "Outreach ready",
-  discovery: "Discovery",
-  technical_evaluation: "Technical evaluation",
-  commercial_negotiation: "Commercial negotiation",
-  closed_won: "Closed won",
-  activated: "Activated",
-  expansion: "Expansion",
+export type Basis = "documented" | "observed" | "customer" | "inferred" | "proposed" | "simulated";
+export const BASIS_LABEL: Record<Basis, string> = {
+  documented: "Documented", observed: "Observed", customer: "Customer-stated", inferred: "Inferred", proposed: "Proposed", simulated: "Simulated",
 };
+export const BASIS_HELP: Record<Basis, string> = {
+  documented: "Stated on a Proofline page, with the page linked and the date it was read",
+  observed: "Read from a public repository at a recorded commit",
+  customer: "Told to us by the customer. Empty until a conversation happens",
+  inferred: "A hypothesis drawn from evidence. To be tested",
+  proposed: "My proposal. Not a Proofline position; needs founder validation where marked",
+  simulated: "Invented for the demo environment or produced by a local simulator",
+};
+export interface Ev { text: string; basis: Basis; url?: string }
+export type EnvId = "live" | "demo";
 
-export type RepoKind =
-  | "own-infra"
-  | "platform-modules"
-  | "deploy-module"
-  | "reference-arch"
-  | "test-infra"
-  | "examples";
+export const PERSONAS = ["Staff engineer", "Platform engineer", "CTO", "VP Engineering", "Security reviewer"] as const;
+export type Persona = (typeof PERSONAS)[number];
 
-export interface TfChange {
-  sha: string;
-  date: string;
-  subject: string;
-  pr: number | null;
-  tfFiles: string[];
-  patch: string;
-  additions: number;
-  deletions: number;
+export const MISSION_STATUS = ["researching", "discovery", "evaluating", "deciding", "adopted", "parked"] as const;
+export interface Mission {
+  id: string; company: string; website: string; repo: string; repoUrl: string; headSha: string; basis: "observed" | "simulated";
+  status: (typeof MISSION_STATUS)[number]; segment: string; thesis: string;
+  environment: Ev[]; workflow: Ev[]; changes: { title: string; url: string; date: string; file: string; families: string[] }[];
+  incidents: Ev[]; risks: Ev[]; tools: Ev[];
+  unknowns: { id: string; question: string; answer: string }[];
+  stakeholders: { id: string; persona: Persona; cares: string; name: string; sourceUrl: string }[];
+  questions: { id: string; persona: Persona; text: string; asked: boolean }[];
+  useCase: Ev[];
+  assumptions: { id: string; text: string; status: "unvalidated" | "confirmed" | "refuted"; note: string }[];
+  decisionCriteria: string[]; adoptionRisks: Ev[];
+  nextAction: string; nextDue: string; nextEvidence: string;
+  log: { id: string; at: string; text: string }[];
 }
 
-export interface Prospect {
-  id: string;
-  company: string;
-  website: string;
-  segment: string;
-  repo: string;
-  repoUrl: string;
-  repoKind: RepoKind;
-  repoSummary: string;
-  headSha: string;
-  lastCommit: string;
-  observedAt: string;
-  windowSince: string;
-  tfFiles: number;
-  tfDirs: [string, number][];
-  providers: Record<string, number>;
-  awsFamilies: [string, number][];
-  awsExampleFile: Record<string, string>;
-  workflows: number;
-  workflowsTerraform: number;
-  workflowsAws: number;
-  otherIac: Record<string, number>;
-  commits90d: number;
-  authors90d: number;
-  tfCommits90d: number;
-  tfAuthors90d: number;
-  recentTfChanges: TfChange[];
+export const CRITERION_STATES = ["unverified", "passed", "failed", "blocked"] as const;
+export type CriterionState = (typeof CRITERION_STATES)[number];
+export interface Room {
+  id: string; missionId: string; problem: string; repo: string; path: string; scope: string; participants: string; timeline: string; decisionOwner: string; nextSteps: string;
+  criteria: { id: string; group: "technical" | "security" | "business"; text: string; state: CriterionState; note: string }[];
+  evidence: { id: string; at: string; text: string; basis: Basis }[];
+  objections: { id: string; text: string; answer: string }[];
+  blockers: { id: string; text: string; caseId: string; resolved: boolean }[];
 }
 
-export type PlanId = "byok" | "starter" | "team" | "business";
+export interface LabRun { id: string; scenarioId: string; variant: "head" | "fix"; at: string; outcome: string; findings: string[] }
+export interface CaseState { id: string; setup: Record<string, boolean>; runs: { id: string; at: string; exit: number; ok: boolean }[]; status: "open" | "resolved" | "escalated" }
 
-export interface Activity {
-  id: string;
-  at: string;
-  kind: "note" | "stage" | "meeting" | "outreach" | "evaluation" | "system";
-  text: string;
-  by: string;
-}
-
-export interface Contact {
-  id: string;
-  name: string;
-  role: string;
-  committeeRole: "champion" | "economic buyer" | "technical evaluator" | "security reviewer";
-  sourceUrl: string;
-  verified: boolean;
-}
-
+export interface Roi { incidentsPerYear: number; hoursPerIncident: number; engineersPerIncident: number; costPerHour: number; delayedDeploysPerMonth: number; hoursPerDelay: number; shareAddressablePct: number }
+export const DEAL_STAGES = ["no case yet", "business case", "proposal", "negotiation", "won", "lost"] as const;
+export type Alignment = "unknown" | "supportive" | "neutral" | "opposed";
 export interface Deal {
-  id: string;
-  accountId: string;
-  name: string;
-  provenance: "observed" | "simulated";
-  stage: Stage;
-  stageSince: string;
-  owner: string;
-  plan: PlanId;
-  nextAction: string;
-  nextActionDue: string | null;
-  notes: string;
-  contacts: Contact[];
-  activities: Activity[];
-  lostReason?: string;
+  id: string; missionId: string; plan: "starter" | "team" | "business"; billing: "monthly" | "annual"; stage: (typeof DEAL_STAGES)[number]; stallReason: string;
+  roi: Roi; roiSource: string; alignment: Record<string, Alignment>;
+  history: { id: string; at: string; text: string }[]; objections: { id: string; text: string; answer: string }[];
+  packagingAsk: string; approval: "not requested" | "requested" | "approved" | "rejected";
 }
 
-export interface Criterion {
-  id: string;
-  text: string;
-  met: boolean;
+export const JOURNEY = ["GitHub App installed", "First repository connected", "First useful review", "Environment connected", "First environment-backed finding", "Regular use in delivery", "Second repository or team", "Value reviewed with the customer", "Expansion or renewal decision"] as const;
+export interface Org {
+  id: string; name: string; basis: "simulated" | "customer"; paying: boolean; evaluating: boolean; plan: string;
+  events: Record<string, string>; reviews30: number; reviewsPrev30: number; repos: number; reposActive: number;
+  interventions: { id: string; text: string; done: boolean }[]; expansion: string;
 }
 
-export interface Finding {
-  id: string;
-  category: string;
-  failureType: string;
-  file: string;
-  evidence: string[];
-  hypothesis: string;
-  toVerify: string;
+export const EXPERIMENT_TYPES = ["Market segment", "Positioning", "Technical outreach", "Evaluation offer", "Product-led acquisition", "Founder-led introductions", "Developer communities", "Free-month conversion", "Integration partnerships", "Adoption intervention"] as const;
+export interface Experiment {
+  id: string; type: (typeof EXPERIMENT_TYPES)[number]; title: string; hypothesis: string; audience: string; baseline: string; method: string;
+  metric: string; threshold: number; unit: string; timeline: string; why: string;
+  status: "proposed" | "running" | "concluded" | "stopped"; resultValue: number | null; sample: number | null; resultNote: string; basis: Basis;
 }
 
-export interface InspectedChange {
-  ref: string;
-  title: string;
-  url: string;
-  date: string;
-  files: string[];
-  patch: string;
-}
+export const FEEDBACK_KINDS = ["Lost deal", "Failed evaluation", "Technical objection", "Missing integration", "Unclear positioning", "Onboarding friction", "Feature request", "Security concern", "Workflow problem"] as const;
+export interface Feedback { id: string; at: string; kind: (typeof FEEDBACK_KINDS)[number]; text: string; basis: Basis; source: string; url: string; cluster: string }
+export interface Cluster { id: string; title: string; impact: "blocks purchase" | "blocks evaluation" | "slows adoption" | "weakens positioning"; scope: string; status: "new" | "raised with founder" | "planned" | "shipped" | "declined"; nextStep: string; prUrl: string }
 
-export interface Evaluation {
-  id: string;
-  accountId: string | null;
-  repo: string;
-  source: "github-live" | "recorded-snapshot" | "controlled-fixture";
-  adapter: "local-demo" | "proofline-api";
-  createdAt: string;
-  change: InspectedChange | null;
-  findings: Finding[];
-  criteria: Criterion[];
-  impact: { deploysPerWeek: number; failureRatePct: number; hoursPerIncident: number; costPerHour: number };
-  status: "planned" | "running" | "review" | "converted" | "stalled";
-  readiness: { champion: boolean; envConnected: boolean; buyerBriefed: boolean; pricingShared: boolean };
-}
+export interface Decision { id: string; title: string; kind: "pricing" | "packaging" | "product" | "focus" | "process"; context: string; recommendation: string; status: "open" | "approved" | "rejected" | "deferred"; decidedAt: string; outcome: string; reviewOn: string }
+export interface Milestone { id: string; phase: 30 | 60 | 90; title: string; outcome: string; measure: string; evidence: string; gate: string; dependsOn: string[]; status: "not started" | "in progress" | "done" | "blocked" }
+export interface SecQuestion { id: string; text: string; raisedBy: string; status: "open" | "answered"; answer: string; url: string }
+export interface Weekly { id: string; at: string; happened: string; learned: string; uncertain: string }
+export interface SegmentNote { id: string; evidenceFor: string; evidenceAgainst: string; verdict: "untested" | "invest" | "hold" | "drop" }
 
-export interface Draft {
-  id: string;
-  accountId: string;
-  kind: OutreachKind;
-  role: string;
-  subject: string;
-  body: string;
-  status: "draft" | "pending_approval" | "approved" | "rejected";
-  generator: "template" | "llm";
-  updatedAt: string;
+export interface Workspace {
+  missions: Mission[]; rooms: Room[]; labRuns: LabRun[]; cases: CaseState[]; deals: Deal[]; orgs: Org[]; experiments: Experiment[];
+  feedback: Feedback[]; clusters: Cluster[]; decisions: Decision[]; milestones: Milestone[]; secQuestions: SecQuestion[]; weekly: Weekly[]; segments: SegmentNote[];
 }
-
-export const OUTREACH_KINDS = [
-  "founder_email",
-  "cto_email",
-  "platform_email",
-  "linkedin",
-  "discovery_agenda",
-  "evaluation_invite",
-  "follow_up",
-] as const;
-export type OutreachKind = (typeof OUTREACH_KINDS)[number];
-export const OUTREACH_LABEL: Record<OutreachKind, string> = {
-  founder_email: "Founder-to-founder email",
-  cto_email: "CTO email",
-  platform_email: "Head of Platform email",
-  linkedin: "LinkedIn message",
-  discovery_agenda: "Discovery call agenda",
-  evaluation_invite: "Technical evaluation invitation",
-  follow_up: "Follow-up",
-};
-
-export interface Customer {
-  id: string;
-  name: string;
-  provenance: "simulated";
-  plan: PlanId;
-  signedAt: string;
-  renewalAt: string;
-  installAt: string | null;
-  firstReviewAt: string | null;
-  reposSelected: number;
-  reposWithReviews: number;
-  reviews30d: number;
-  findings30d: number;
-  findingsResolved30d: number;
-  environmentsChecked: number;
-  onboarding: Record<string, boolean>;
-  successCriteria: Criterion[];
-  feedback: { id: string; at: string; text: string; kind: "objection" | "request" | "praise" | "blocker" }[];
-  expansion: string;
-}
-
-export interface Milestone {
-  id: string;
-  phase: 1 | 2 | 3 | 4;
-  title: string;
-  metric: string;
-  target: number | null;
-  current: number;
-  targetSource: "jd" | "proposed";
-  owner: string;
-  status: "not_started" | "in_progress" | "done" | "blocked";
-  dependsOn: string[];
-  outcome: string;
-  jdEvidence: string;
-}
-
-export interface Db {
-  version: number;
-  seededAt: string;
-  deals: Deal[];
-  evaluations: Evaluation[];
-  drafts: Draft[];
-  customers: Customer[];
-  milestones: Milestone[];
-}
+export interface Audit { at: string; env: EnvId; type: string; target: string }
+export interface Db { version: number; seededAt: string; live: Workspace; demo: Workspace; audit: Audit[] }

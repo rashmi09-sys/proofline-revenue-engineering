@@ -1,162 +1,134 @@
-import type { Customer, Db, Deal, Evaluation, PlanId, Stage } from "./types";
-import { RANKED } from "./prospects";
-import { recommendedPlan, tier } from "./scoring";
-import { MILESTONES } from "./plan";
-import { analysePatch, defaultCriteria } from "./adapter";
-import { FIXTURE_CHANGES, FIXTURE_REPO } from "./fixture";
+import type { Cluster, Db, Decision, Feedback, Mission, Org, Room, Workspace } from "./types";
+import { JOURNEY } from "./types";
+import { buildMissions } from "./missions";
+import { EXPERIMENTS } from "./thesis";
+import { MILESTONES } from "./playbook";
+import { OPEN_QUESTIONS } from "./trust";
+import { ROI_BLANK } from "./rules";
+import { U } from "./sources";
+import { LAB_REPO } from "./lab";
 
 const DAY = 86400000;
-export const ME = "Revenue lead";
 
-export const ONBOARDING_STEPS = [
-  "GitHub App installed",
-  "Repositories selected",
-  "First review recorded on a pull request",
-  "AWS environment connected read-only",
-  "Environment checks served for the target environment",
-  "Repository review guidance set",
-  "proofline ci review running in GitHub Actions",
-  "Deploy verification reading deploys",
-] as const;
+const fb = (id: string, kind: Feedback["kind"], text: string, cluster: string, url: string, basis: Feedback["basis"] = "documented", source = "Proofline documentation"): Feedback => ({ id, at: "2026-12-01T09:00:00.000Z", kind, text, basis, source, url, cluster });
 
-function simDeal(n: number, stage: Stage, plan: PlanId, ageDays: number, now: number, extra: Partial<Deal> = {}): Deal {
-  const at = (d: number) => new Date(now - d * DAY).toISOString();
+const LIVE_FEEDBACK: Feedback[] = [
+  fb("f1", "Technical objection", "The GitHub and AWS guide says AWS environment reviews are currently off, so a correctly set-up AWS environment shows Not checked.", "c-env", U.guide),
+  fb("f2", "Unclear positioning", "The CodeRabbit comparison says the free month does not include deployment-environment checks, which are unavailable to new workspaces. The home page leads with production evidence.", "c-env", U.coderabbit),
+  fb("f3", "Lost deal", "The pricing page lists plans and says workspace subscriptions are not active yet. A customer who wants to pay monthly has no way to.", "c-pay", U.pricing),
+  fb("f4", "Missing integration", "Proofline does not read an EKS cluster's workloads yet, so deploy checks on EKS end incomplete.", "c-eks", U.loop),
+  fb("f5", "Missing integration", "Two of the three missions built from public repositories run on EKS (Mattermost declares three clusters; Onyx uses the EKS module).", "c-eks", "/missions", "observed", "Public repositories"),
+  fb("f6", "Onboarding friction", "proofline review on local changes reports INCOMPLETE with exit 2, because only pull request reviews run the code assessment. It is the first command a new user is likely to try.", "c-first", U.cli),
+  fb("f7", "Onboarding friction", "CLI device tokens last 14 days, shorter than a typical evaluation, so scripts written in week one fail in week three.", "c-first", U.auth),
+  fb("f8", "Unclear positioning", "The six customer pages give a one-line description each: no stack, use, outcome or quote. A buyer cannot tell whether a company like theirs uses it.", "c-proof", U.customers),
+  fb("f9", "Security concern", "The security page does not state a hosting region or any certification. Both are first questions in a vendor review.", "c-sec", U.security),
+  fb("f10", "Security concern", "Zero-retention routing can be required, but no model account is attested, so those reviews end incomplete.", "c-sec", U.security),
+  fb("f11", "Workflow problem", "Finding one review among many from the terminal needed filters the reviews command did not have. Addressed in my pull request #75, which is open and unreviewed.", "c-cli", U.pr75, "observed", "Own use of the CLI"),
+  fb("f12", "Workflow problem", "A CI job that exits 2 or 4 gives a number, not a reason, in the place engineers look first: the job summary.", "c-ci", U.ci, "inferred", "Reading the CI documentation"),
+];
+const CLUSTERS: Cluster[] = [
+  { id: "c-env", title: "Environment-aware review is off for new AWS workspaces", impact: "blocks evaluation", scope: "Rollout decision, not a code change I can scope from outside", status: "new", nextStep: "Ask the founder what a design partner must be to have it enabled, so it can be offered honestly.", prUrl: "" },
+  { id: "c-pay", title: "Customers cannot subscribe", impact: "blocks purchase", scope: "Billing activation", status: "new", nextStep: "Founder decision on how early customers pay.", prUrl: "" },
+  { id: "c-eks", title: "EKS workloads are not read", impact: "blocks evaluation", scope: "Large: a new runtime adapter", status: "new", nextStep: "Count disqualified accounts for 30 days and bring the number.", prUrl: "" },
+  { id: "c-first", title: "First-run experience reads as failure", impact: "slows adoption", scope: "Small: CLI messaging and documentation", status: "new", nextStep: "Propose wording for the INCOMPLETE message that names --pr.", prUrl: "" },
+  { id: "c-proof", title: "Customer stories carry no proof", impact: "weakens positioning", scope: "Content, with customers' permission", status: "new", nextStep: "Interview two named customers with the founder's introduction.", prUrl: "" },
+  { id: "c-sec", title: "Vendor review cannot be completed from public pages", impact: "blocks evaluation", scope: "Documentation", status: "new", nextStep: "Close the open questions in the trust center register.", prUrl: "" },
+  { id: "c-cli", title: "Reviews are hard to find from the terminal", impact: "slows adoption", scope: "Small: CLI filters", status: "raised with founder", nextStep: "Await review of pull request #75.", prUrl: U.pr75 },
+  { id: "c-ci", title: "CI exit codes are not self-explanatory", impact: "slows adoption", scope: "Small: a job summary step", status: "new", nextStep: "Review the local diff in contrib/ and decide whether to offer it upstream.", prUrl: "" },
+];
+const DECISIONS: Decision[] = [
+  { id: "d1", title: "How do the first customers pay?", kind: "pricing", context: "The pricing page says workspace subscriptions are not active yet. Credits can be bought through Stripe.", recommendation: "Sell prepaid credits against a named plan for the first five customers, and define 'paying customer' as a completed credit purchase. Revisit when subscriptions go live.", status: "open", decidedAt: "", outcome: "", reviewOn: "" },
+  { id: "d2", title: "What makes an account a design partner?", kind: "product", context: "Environment-aware review is the differentiator and is only available to design partners. Accepted partners take part free.", recommendation: "Write three entry criteria and a written path to paid, so the offer can be made consistently.", status: "open", decidedAt: "", outcome: "", reviewOn: "" },
+  { id: "d3", title: "Which segment gets most of the first 30 days?", kind: "focus", context: "The stated ideal customer and the named customers point at different segments.", recommendation: "Small agent-heavy teams for volume and learning; two or three ECS design partnerships in parallel.", status: "open", decidedAt: "", outcome: "", reviewOn: "" },
+  { id: "d4", title: "Which roadmap features can be mentioned in sales conversations, and how?", kind: "process", context: "Deploy verification, investigations and scheduled scans are on the roadmap and are also how the paid plans differ.", recommendation: "Describe them only as roadmap, never with a date, until the founder says otherwise.", status: "open", decidedAt: "", outcome: "", reviewOn: "" },
+];
+
+function draftRoom(m: Mission): Room {
+  const c = (id: string, group: Room["criteria"][number]["group"], text: string) => ({ id, group, text, state: "unverified" as const, note: "" });
   return {
-    id: `sim-${n}`,
-    accountId: `sim-${n}`,
-    name: `Sample account ${String(n).padStart(2, "0")}`,
-    provenance: "simulated",
-    stage,
-    stageSince: at(ageDays),
-    owner: ME,
-    plan,
-    nextAction: "",
-    nextActionDue: null,
-    notes: "",
-    contacts: [],
-    activities: [{ id: `sim-${n}-a1`, at: at(ageDays), kind: "system", by: "seed", text: "Simulated record created to demonstrate later pipeline stages" }],
-    ...extra,
+    id: `room-${m.id}`, missionId: m.id,
+    problem: "Not yet stated by the customer. Hypothesis: infrastructure changes are approved without sight of what is running in the environment they deploy into.",
+    repo: m.repo, path: "infrastructure/dogfood/terraform, applied by .github/workflows/dogfood-deploy.yml to the dogfood AWS account",
+    scope: "One repository, one environment, one deployment path, two weeks. Shadow mode: reviews are inspected, nothing is posted or gated.",
+    participants: "To be named: one reviewer of infrastructure changes, one AWS administrator, one decision owner.", timeline: "Not scheduled. Draft only.", decisionOwner: "", nextSteps: "Founder to confirm whether a design-partner evaluation can be offered.",
+    criteria: [
+      c("t1", "technical", "A first review is recorded on a real infrastructure pull request within two working days of installing the GitHub App"),
+      c("t2", "technical", "The environment status reads Checked for the dogfood environment, with the recorded inputs inspectable"),
+      c("t3", "technical", "On ten merged infrastructure pull requests, the customer's reviewers rate each finding correct, useful or noise, and noise is under a share they set"),
+      c("t4", "technical", "At least one finding cites an infrastructure fact the reviewer did not have to hand"),
+      c("s1", "security", "The role's trust and permission policies are approved by whoever owns AWS access, unchanged from the template"),
+      c("s2", "security", "The customer has a written answer on which model provider receives review data, and accepts it"),
+      c("b1", "business", "A named decision owner has seen the results and the price"),
+      c("b2", "business", "The customer states, in their own numbers, what one avoided deploy failure is worth to them"),
+    ],
+    evidence: [{ id: "e0", at: "2026-12-01T09:00:00.000Z", text: "Draft prepared from public repository evidence. Nothing in this room has been agreed with the customer.", basis: "proposed" }],
+    objections: [], blockers: [],
+  };
+}
+
+function live(): Workspace {
+  const missions = buildMissions();
+  return {
+    missions, rooms: [draftRoom(missions[0])], labRuns: [], cases: [], deals: [], orgs: [],
+    experiments: EXPERIMENTS, feedback: LIVE_FEEDBACK, clusters: CLUSTERS, decisions: DECISIONS, milestones: MILESTONES,
+    secQuestions: OPEN_QUESTIONS.map((q, i) => ({ id: `sq${i + 1}`, text: q.text, raisedBy: "Preparation for vendor review", status: "open" as const, answer: "", url: q.url })),
+    weekly: [], segments: ["agent-heavy", "ecs-terraform", "regulated", "k8s-gcp"].map((id) => ({ id, evidenceFor: "", evidenceAgainst: "", verdict: "untested" as const })),
+  };
+}
+
+function demo(now: number): Workspace {
+  const at = (d: number) => new Date(now - d * DAY).toISOString();
+  const base = live();
+  const sim: Mission = {
+    ...base.missions[0], id: "sim-orders", company: "Sample account (simulated)", website: "", repo: LAB_REPO, repoUrl: "", headSha: "a3f9c12", basis: "simulated", status: "deciding", segment: "ecs-terraform",
+    thesis: "A simulated 60-engineer product company on ECS with Terraform in GitHub Actions. Everything about this account is invented to show how a mission looks once conversations have happened.",
+    environment: [{ text: "Two ECS services (api, worker), one RDS Postgres instance, one load balancer. Mirrors the lab's fixture repository.", basis: "simulated" }],
+    workflow: [{ text: "Terraform applied by a deploy workflow on merge to main; migrations run before the service update.", basis: "simulated" }],
+    changes: [], incidents: [{ text: "A rollout stalled for 40 minutes in October when new tasks could not get database connections. Told to us on the discovery call.", basis: "simulated" }],
+    risks: [{ text: "Scaling changes interact with the database connection limit.", basis: "simulated" }], tools: [{ text: "A general AI code reviewer on every pull request; Terraform plan posted as a comment.", basis: "simulated" }],
+    unknowns: [{ id: "u1", question: "Who owns the buying decision?", answer: "VP Engineering, with the staff engineer's recommendation." }, { id: "u2", question: "Can a read-only role be created in production?", answer: "Yes, after security review of the policy. Took six days." }, { id: "u3", question: "Is anything on EKS?", answer: "" }],
+    stakeholders: base.missions[0].stakeholders.map((s, i) => ({ ...s, name: i < 3 ? `Simulated contact ${i + 1}` : "" })),
+    questions: base.missions[0].questions.map((q, i) => ({ ...q, asked: i % 2 === 0 })),
+    useCase: [{ text: "Change checks on the orders platform repository against orders-prod.", basis: "simulated" }],
+    assumptions: [{ id: "a1", text: "The October stall was caused by connection limits.", status: "confirmed", note: "Confirmed by their postmortem, shared on the second call." }, { id: "a2", text: "Security review will take under a week.", status: "refuted", note: "Took six working days and needed the model provider list." }, { id: "a3", text: "The staff engineer is the champion.", status: "unvalidated", note: "" }],
+    decisionCriteria: ["Findings on ten merged pull requests judged useful by their reviewers", "Security sign-off on the role", "A price the VP Engineering can approve without procurement"],
+    adoptionRisks: [{ text: "Only one team deploys through the reviewed path; two others do not.", basis: "simulated" }],
+    nextAction: "Send the evaluation report and proposal after founder approval.", nextDue: new Date(now + 2 * DAY).toISOString().slice(0, 10), nextEvidence: "Six of eight criteria passed; one blocked on environment checks.",
+    log: [{ id: "l2", at: at(3), text: "Second call: reviewed findings on eight pull requests with two of their reviewers." }, { id: "l1", at: at(16), text: "Discovery call with staff engineer and platform engineer." }],
+  };
+  const room: Room = {
+    ...draftRoom(sim), id: "room-sim-orders", missionId: "sim-orders", repo: LAB_REPO,
+    problem: "A rollout stalled in October because new tasks could not get database connections. Nobody reviewing the scaling change knew the limit.",
+    path: "infra/ecs and infra/iam, applied by .github/workflows/deploy.yml to orders-prod", participants: "Staff engineer (champion), platform engineer, security reviewer, VP Engineering (decision owner)", timeline: "Started 16 days ago; decision meeting in 2 days", decisionOwner: "VP Engineering", nextSteps: "Proposal after founder approval of the packaging request.",
+    criteria: draftRoom(sim).criteria.map((c) => ({ ...c, ...({ t1: { state: "passed", note: "First review on day one." }, t2: { state: "blocked", note: "Environment shows Not checked: AWS environment reviews are off. Raised with the founder." }, t3: { state: "passed", note: "8 of 10 rated useful, 1 correct but known, 1 noise." }, t4: { state: "unverified", note: "Depends on t2." }, s1: { state: "passed", note: "Approved unchanged after six days." }, s2: { state: "passed", note: "Accepted with their own model key." }, b1: { state: "passed", note: "" }, b2: { state: "failed", note: "They would not put a number on it. The business case rests on engineering time only." } } as Record<string, { state: Room["criteria"][number]["state"]; note: string }>)[c.id] })),
+    evidence: [{ id: "e3", at: at(3), text: "Reviewers rated findings on ten merged pull requests: 8 useful, 1 already known, 1 noise.", basis: "simulated" }, { id: "e2", at: at(9), text: "Lab scenario 'Scaling the API exhausts database connections' walked through with the staff engineer, who said it matched October.", basis: "simulated" }, { id: "e1", at: at(15), text: "GitHub App installed; first review recorded the same day.", basis: "simulated" }],
+    objections: [{ id: "o1", text: "We already pay for a code reviewer.", answer: "Agreed to judge on findings their current reviewer did not raise. Three of the eight useful findings were new to them." }, { id: "o2", text: "The environment says Not checked. Isn't that the whole point?", answer: "" }],
+    blockers: [{ id: "b1", text: "AWS environment shows Not checked", caseId: "aws-not-checked", resolved: false }, { id: "b2", text: "CI check failed to sign in", caseId: "ci-oidc", resolved: true }],
+  };
+  const ev = (...idx: number[]) => Object.fromEntries(idx.map((i, n) => [JOURNEY[i], at(60 - n * 6)]));
+  const org = (id: string, name: string, paying: boolean, evaluating: boolean, plan: string, events: Record<string, string>, reviews30: number, reviewsPrev30: number, repos: number, reposActive: number, expansion = ""): Org => ({ id, name, basis: "simulated", paying, evaluating, plan, events, reviews30, reviewsPrev30, repos, reposActive, interventions: [], expansion });
+  const orgs: Org[] = [
+    org("sim-orders", "Sample account (simulated)", false, true, "Evaluation", { [JOURNEY[0]]: at(15), [JOURNEY[1]]: at(15), [JOURNEY[2]]: at(14) }, 46, 0, 1, 1),
+    org("sim-b", "Sample organisation B", true, false, "Credits against Starter", ev(0, 1, 2, 3, 5), 120, 110, 3, 3, "Second team has asked for access."),
+    org("sim-c", "Sample organisation C", true, false, "Credits against Starter", ev(0, 1, 2), 9, 64, 4, 1),
+    org("sim-d", "Sample organisation D", false, false, "Free month", { [JOURNEY[0]]: at(9), [JOURNEY[1]]: at(9) }, 0, 0, 1, 0),
+    org("sim-e", "Sample organisation E", false, false, "Free month ended", ev(0, 1, 2), 0, 31, 2, 0),
+  ];
+  return {
+    ...base,
+    missions: [sim], rooms: [room],
+    deals: [{ id: "deal-sim-orders", missionId: "sim-orders", plan: "team", billing: "annual", stage: "proposal", stallReason: "Waiting on founder approval for a packaging request.", roi: { incidentsPerYear: 6, hoursPerIncident: 3, engineersPerIncident: 4, costPerHour: 110, delayedDeploysPerMonth: 5, hoursPerDelay: 2, shareAddressablePct: 30 }, roiSource: "Figures given by the simulated customer's staff engineer on the second call.", alignment: { "Staff engineer": "supportive", "Platform engineer": "supportive", CTO: "unknown", "VP Engineering": "neutral", "Security reviewer": "supportive" }, history: [{ id: "h2", at: at(2), text: "VP Engineering asked whether Starter with Slack investigations added is possible." }, { id: "h1", at: at(4), text: "Shared list prices. No discount requested." }], objections: [{ id: "x1", text: "Team is five times Starter for one feature we cannot use yet.", answer: "" }], packagingAsk: "Starter price with alarm investigations when they become available, for the first year.", approval: "requested" }],
+    orgs,
+    experiments: base.experiments.map((e) => e.id === "x4" ? { ...e, status: "concluded" as const, resultValue: 75, sample: 12, resultNote: "Simulated result.", basis: "simulated" as const } : e.id === "x7" ? { ...e, status: "concluded" as const, resultValue: 1, sample: 10, resultNote: "Simulated result.", basis: "simulated" as const } : e.id === "x1" ? { ...e, status: "running" as const } : e),
+    feedback: [fb("fs1", "Failed evaluation", "Evaluation criterion blocked: environment shows Not checked after a correct AWS setup.", "c-env", "/rooms", "simulated", "Sample account (simulated)"), fb("fs2", "Technical objection", "Asked why the Team plan costs five times Starter when the added feature is not available.", "c-pay", "/desk", "simulated", "Sample account (simulated)"), fb("fs3", "Onboarding friction", "Their CI job failed to sign in until id-token: write was added at job level.", "c-ci", "/clinic", "simulated", "Sample account (simulated)"), ...base.feedback],
+    decisions: [{ id: "d0", title: "Offer Sample account a design-partner evaluation", kind: "product", context: "Simulated.", recommendation: "Yes, with written criteria.", status: "approved", decidedAt: at(17).slice(0, 10), outcome: "Evaluation ran. Six of eight criteria passed; environment checks stayed blocked.", reviewOn: at(-14).slice(0, 10) }, ...base.decisions],
+    weekly: [{ id: "w1", at: at(1), happened: "One evaluation reached its review meeting. Two free-month organisations went quiet.", learned: "The security review took six days and turned on the model provider list, not the AWS role.", uncertain: "Whether the blocked environment criterion will stop the purchase." }],
+    labRuns: [{ id: "lr1", scenarioId: "connections", variant: "head", at: at(9), outcome: "FINDING", findings: ["Connections run out before new tasks are healthy"] }],
+    cases: [{ id: "ci-oidc", setup: { idToken: true }, runs: [{ id: "r2", at: at(12), exit: 0, ok: true }, { id: "r1", at: at(12), exit: 1, ok: false }], status: "resolved" }],
   };
 }
 
 export function buildSeed(now: number = Date.now()): Db {
-  const at = (d: number) => new Date(now - d * DAY).toISOString();
-  const due = (d: number) => new Date(now + d * DAY).toISOString().slice(0, 10);
-
-  const real: Deal[] = RANKED.map(({ p, score }, i) => {
-    const t = tier(score);
-    const stage: Stage = t === "A" ? "qualified" : "discovered";
-    return {
-      id: p.id,
-      accountId: p.id,
-      name: p.company,
-      provenance: "observed",
-      stage,
-      stageSince: at(1),
-      owner: ME,
-      plan: recommendedPlan(p).plan,
-      nextAction:
-        t === "A"
-          ? "Verify the infrastructure owner against a public source, then draft outreach"
-          : t === "B"
-            ? "Confirm whether this Terraform reflects their own production path"
-            : "Hold: weak signal. Revisit if infrastructure activity picks up",
-      nextActionDue: t === "C" ? null : due(i < 6 ? 1 : 4),
-      notes: "",
-      contacts: [],
-      activities: [
-        { id: `${p.id}-a1`, at: at(1), kind: "system", by: "discovery", text: `Added from public repository scan of ${p.repo}. Fit score ${score}.` },
-      ],
-    };
-  });
-
-  const c = (name: string, role: string, committeeRole: Deal["contacts"][number]["committeeRole"]) => ({
-    id: `${name}-${committeeRole}`.replace(/\s/g, ""),
-    name,
-    role,
-    committeeRole,
-    sourceUrl: "",
-    verified: false,
-  });
-
-  const sim: Deal[] = [
-    simDeal(1, "outreach_ready", "starter", 2, now, { nextAction: "Founder to approve first message", nextActionDue: due(1) }),
-    simDeal(2, "discovery", "team", 5, now, {
-      nextAction: "Second call with platform lead: walk through last failed deploy",
-      nextActionDue: due(2),
-      contacts: [c("Sample contact A", "Staff Platform Engineer", "champion")],
-      activities: [
-        { id: "sim-2-a2", at: at(4), kind: "meeting", by: ME, text: "Discovery call. Two production services on ECS, Terraform applied from GitHub Actions. Last incident: a task role lost a permission." },
-        { id: "sim-2-a1", at: at(9), kind: "outreach", by: ME, text: "Reply to evaluation invitation" },
-      ],
-    }),
-    simDeal(3, "discovery", "starter", 19, now, {
-      nextAction: "",
-      activities: [{ id: "sim-3-a1", at: at(19), kind: "meeting", by: ME, text: "Discovery call. Interested, but no owner for infrastructure review named." }],
-    }),
-    simDeal(4, "technical_evaluation", "team", 8, now, {
-      nextAction: "Review findings on ten merged pull requests with their reviewers",
-      nextActionDue: due(3),
-      contacts: [c("Sample contact B", "Head of Platform", "champion"), c("Sample contact C", "VP Engineering", "economic buyer")],
-      activities: [{ id: "sim-4-a1", at: at(12), kind: "meeting", by: ME, text: "Discovery call. Agreed success criteria and the repository to evaluate." }],
-    }),
-    simDeal(5, "technical_evaluation", "business", 17, now, {
-      nextAction: "Security review: send access requirements and data flow",
-      nextActionDue: due(-3),
-      contacts: [c("Sample contact D", "Principal Engineer", "champion")],
-      activities: [{ id: "sim-5-a1", at: at(21), kind: "meeting", by: ME, text: "Discovery call. Security review required before any cloud connection." }],
-    }),
-    simDeal(6, "commercial_negotiation", "team", 4, now, {
-      nextAction: "Send order form tied to adoption plan: three repositories in month one",
-      nextActionDue: due(2),
-      contacts: [c("Sample contact E", "Engineering Manager", "champion"), c("Sample contact F", "CTO", "economic buyer")],
-      activities: [{ id: "sim-6-a1", at: at(15), kind: "meeting", by: ME, text: "Discovery call. Evaluation criteria agreed." }],
-    }),
-    simDeal(7, "closed_won", "starter", 6, now, { nextAction: "Kick off onboarding", nextActionDue: due(1) }),
-    simDeal(8, "activated", "team", 20, now, { nextAction: "30-day adoption review", nextActionDue: due(10) }),
-    simDeal(9, "activated", "starter", 33, now, { nextAction: "Find out why reviews stopped", nextActionDue: due(0) }),
-    simDeal(10, "expansion", "team", 12, now, { nextAction: "Propose Business plan for SSO and audit log", nextActionDue: due(5) }),
-  ];
-
-  const ob = (n: number) => Object.fromEntries(ONBOARDING_STEPS.map((s, i) => [s, i < n]));
-  const crit = (met: number) =>
-    [
-      "First review recorded within two days of installation",
-      "Environment checks served for production",
-      "Reviewers rate findings useful on ten merged pull requests",
-      "A second repository added by the customer without help",
-    ].map((text, i) => ({ id: `sc${i + 1}`, text, met: i < met }));
-  const customers: Customer[] = [
-    { id: "sim-7", name: "Sample account 07", provenance: "simulated", plan: "starter", signedAt: at(6), renewalAt: at(-24), installAt: at(5), firstReviewAt: null, reposSelected: 2, reposWithReviews: 0, reviews30d: 0, findings30d: 0, findingsResolved30d: 0, environmentsChecked: 0, onboarding: ob(2), successCriteria: crit(0), feedback: [], expansion: "" },
-    { id: "sim-8", name: "Sample account 08", provenance: "simulated", plan: "team", signedAt: at(26), renewalAt: at(-4), installAt: at(25), firstReviewAt: at(24), reposSelected: 6, reposWithReviews: 5, reviews30d: 212, findings30d: 31, findingsResolved30d: 22, environmentsChecked: 2, onboarding: ob(7), successCriteria: crit(3), feedback: [{ id: "fb1", at: at(7), kind: "request", text: "Wants findings grouped by service in the weekly summary." }], expansion: "" },
-    { id: "sim-9", name: "Sample account 09", provenance: "simulated", plan: "starter", signedAt: at(40), renewalAt: at(-20), installAt: at(39), firstReviewAt: at(31), reposSelected: 4, reposWithReviews: 1, reviews30d: 0, findings30d: 0, findingsResolved30d: 0, environmentsChecked: 0, onboarding: ob(3), successCriteria: crit(1), feedback: [{ id: "fb2", at: at(18), kind: "blocker", text: "Security team has not approved the read-only AWS role." }], expansion: "" },
-    { id: "sim-10", name: "Sample account 10", provenance: "simulated", plan: "team", signedAt: at(70), renewalAt: at(-20), installAt: at(69), firstReviewAt: at(68), reposSelected: 11, reposWithReviews: 10, reviews30d: 540, findings30d: 64, findingsResolved30d: 51, environmentsChecked: 3, onboarding: ob(8), successCriteria: crit(4), feedback: [{ id: "fb3", at: at(9), kind: "request", text: "Asked about single sign-on and an audit log for a compliance review." }], expansion: "Business plan: single sign-on, audit log, scans every 8 hours" },
-  ];
-
-  const change = FIXTURE_CHANGES[0];
-  const findings = analysePatch(change.patch);
-  const evalFor = (id: string, accountId: string, status: Evaluation["status"], met: number, readiness: Evaluation["readiness"], created: number): Evaluation => ({
-    id,
-    accountId,
-    repo: FIXTURE_REPO,
-    source: "controlled-fixture",
-    adapter: "local-demo",
-    createdAt: at(created),
-    change,
-    findings,
-    criteria: defaultCriteria(findings).map((x, i) => ({ ...x, met: i < met })),
-    impact: { deploysPerWeek: 25, failureRatePct: 4, hoursPerIncident: 3, costPerHour: 400 },
-    status,
-    readiness,
-  });
-  const evaluations: Evaluation[] = [
-    evalFor("ev-sim-4", "sim-4", "running", 3, { champion: true, envConnected: true, buyerBriefed: false, pricingShared: false }, 8),
-    evalFor("ev-sim-5", "sim-5", "running", 1, { champion: true, envConnected: false, buyerBriefed: false, pricingShared: false }, 17),
-    evalFor("ev-sim-6", "sim-6", "review", 6, { champion: true, envConnected: true, buyerBriefed: true, pricingShared: true }, 14),
-    evalFor("ev-sim-8", "sim-8", "converted", 7, { champion: true, envConnected: true, buyerBriefed: true, pricingShared: true }, 40),
-    evalFor("ev-sim-10", "sim-10", "converted", 7, { champion: true, envConnected: true, buyerBriefed: true, pricingShared: true }, 80),
-    evalFor("ev-sim-x", "sim-3", "stalled", 1, { champion: false, envConnected: false, buyerBriefed: false, pricingShared: false }, 30),
-  ];
-
-  return { version: 1, seededAt: new Date(now).toISOString(), deals: [...real, ...sim], evaluations, drafts: [], customers, milestones: MILESTONES.map((x) => (x.id === "m3" ? { ...x, current: real.length, status: "in_progress" as const } : x.id === "m4" ? { ...x, current: real.filter((d) => d.stage === "qualified").length, status: "in_progress" as const } : x)) };
+  return { version: 2, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
 }
+export const blankRoi = ROI_BLANK;

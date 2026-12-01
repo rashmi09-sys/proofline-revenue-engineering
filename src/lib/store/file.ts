@@ -11,9 +11,10 @@ import type { Backend } from "./index";
  */
 export function fileBackend(file?: string): Backend {
   const target =
-    file ?? (process.env.VERCEL ? path.join(os.tmpdir(), "revos-db.json") : path.join(process.cwd(), ".data", "db.json"));
+    file ?? (process.env.VERCEL ? path.join(os.tmpdir(), "reveng-db.json") : path.join(process.cwd(), ".data", "db.json"));
   return {
-    name: process.env.VERCEL && !file ? "temp file (not durable)" : "local file",
+    name: process.env.VERCEL && !file ? "temp file" : "local file",
+    durable: !(process.env.VERCEL && !file),
     async read() {
       try {
         return JSON.parse(await fs.readFile(target, "utf8")) as Db;

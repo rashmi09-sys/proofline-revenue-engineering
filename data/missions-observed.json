@@ -1,0 +1,922 @@
+{
+ "fleetdm-fleet": {
+  "workflows": [
+   {
+    "file": ".github/workflows/build-fleetctl-msi.yml",
+    "name": "Build fleetctl Windows MSI",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/build-fleetctl-pkg.yml",
+    "name": "Build fleetctl macOS package",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/build-fleetd-base-msi.yml",
+    "name": "Build and codesign fleetd-base.msi",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/build-fleetdm-fleetctl-check-vulnerabilities.yml",
+    "name": "Build fleetdm/fleetctl and check vulnerabilities",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/check-wix-vulnerabilities.yml",
+    "name": "Check fleetdm/wix for vulnerabilities",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/code-sign-windows.yml",
+    "name": "Code sign Windows binaries with DigiCert KeyLocker KSP, optionally attest",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_call"
+    ]
+   },
+   {
+    "file": ".github/workflows/dogfood-deploy.yml",
+    "name": "Deploy Dogfood Environment",
+    "signals": [
+     "terraform apply",
+     "terraform plan",
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/dogfood-signoz-deploy.yml",
+    "name": "Deploy Dogfood SigNoz",
+    "signals": [
+     "terraform apply",
+     "terraform plan",
+     "aws-actions/configure-aws-credentials",
+     "id-token: write",
+     "kubectl"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/generate-desktop-targets.yml",
+    "name": "Generate Fleet Desktop targets for Orbit",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/generate-osqueryd-targets.yml",
+    "name": "Generate osqueryd targets for Fleetd",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/goreleaser-fleet.yaml",
+    "name": "goreleaser",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/goreleaser-orbit.yaml",
+    "name": "GoReleaser Orbit",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/loadtest-infra.yml",
+    "name": "Deploy Loadtest - Infrastructure",
+    "signals": [
+     "terraform apply",
+     "terraform plan",
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/loadtest-osquery-perf.yml",
+    "name": "Deploy Loadtest - Osquery Perf",
+    "signals": [
+     "terraform apply",
+     "terraform plan",
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/loadtest-shared.yml",
+    "name": "Deploy Loadtest - Shared",
+    "signals": [
+     "terraform apply",
+     "terraform plan",
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/release-fleetd-base.yml",
+    "name": "Release and upload fleetd base to https://download.fleetdm.com",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/scorecards-analysis.yml",
+    "name": "OSSF Scorecard",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "push",
+     "schedule"
+    ]
+   },
+   {
+    "file": ".github/workflows/trivy-scan.yml",
+    "name": "Trivy vulnerability scan",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/update-old-tuf-timestamp-signature.yaml",
+    "name": "Update old TUF timestamp signature",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   }
+  ],
+  "resources": [
+   {
+    "type": "aws_ecs_service",
+    "name": "loadtest",
+    "file": "infrastructure/loadtesting/terraform/loadtesting.tf"
+   },
+   {
+    "type": "aws_lb",
+    "name": "internal",
+    "file": "infrastructure/loadtesting/terraform/alb.tf"
+   },
+   {
+    "type": "aws_elasticache_replication_group",
+    "name": "default",
+    "file": "infrastructure/loadtesting/terraform/redis.tf"
+   },
+   {
+    "type": "aws_ecs_cluster",
+    "name": "fleet",
+    "file": "infrastructure/loadtesting/terraform/ecs.tf"
+   },
+   {
+    "type": "aws_ecs_service",
+    "name": "fleet",
+    "file": "infrastructure/loadtesting/terraform/ecs.tf"
+   },
+   {
+    "type": "aws_appautoscaling_target",
+    "name": "ecs_target",
+    "file": "infrastructure/loadtesting/terraform/ecs.tf"
+   },
+   {
+    "type": "aws_ecs_service",
+    "name": "android_amapi_mock",
+    "file": "infrastructure/loadtesting/terraform/android_amapi_mock/main.tf"
+   },
+   {
+    "type": "aws_ecs_service",
+    "name": "pmm",
+    "file": "infrastructure/loadtesting/terraform/pmm/main.tf"
+   },
+   {
+    "type": "aws_elasticache_replication_group",
+    "name": "apple_apns_mock",
+    "file": "infrastructure/loadtesting/terraform/infra/apple_apns_mock.tf"
+   },
+   {
+    "type": "aws_ecs_service",
+    "name": "apple_apns_mock",
+    "file": "infrastructure/loadtesting/terraform/infra/apple_apns_mock.tf"
+   },
+   {
+    "type": "aws_lb",
+    "name": "internal",
+    "file": "infrastructure/loadtesting/terraform/infra/internal_alb.tf"
+   },
+   {
+    "type": "aws_ecs_service",
+    "name": "osquery",
+    "file": "infrastructure/dogfood/terraform/aws-tf-module/free-ecs-hosts.tf"
+   }
+  ],
+  "resourceCounts": [
+   [
+    "aws_ecs_service",
+    6
+   ],
+   [
+    "aws_lb",
+    2
+   ],
+   [
+    "aws_elasticache_replication_group",
+    2
+   ],
+   [
+    "aws_ecs_cluster",
+    1
+   ],
+   [
+    "aws_appautoscaling_target",
+    1
+   ]
+  ],
+  "modules": [
+   [
+    "terraform-aws-modules/s3-bucket/aws",
+    4
+   ],
+   [
+    "terraform-aws-modules/acm/aws",
+    4
+   ],
+   [
+    "github.com/fleetdm/fleet-terraform//addons/ses",
+    3
+   ],
+   [
+    "github.com/fleetdm/fleet-terraform//addons/migrations",
+    3
+   ],
+   [
+    "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-e",
+    3
+   ],
+   [
+    "terraform-aws-modules/notify-slack/aws",
+    3
+   ],
+   [
+    "github.com/fleetdm/fleet-terraform/addons/logging-alb",
+    2
+   ],
+   [
+    "terraform-aws-modules/rds-aurora/aws",
+    2
+   ]
+  ]
+ },
+ "onyx-dot-app-onyx": {
+  "workflows": [
+   {
+    "file": ".github/workflows/audit.yml",
+    "name": "Dependency Audit",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-fc-artifacts.yml",
+    "name": "Craft Firecracker Artifacts",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-fc-host-agent-kvm.yml",
+    "name": "Craft Firecracker Host Agent KVM",
+    "signals": [
+     "docker/build-push-action"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-fc-host-agent.yml",
+    "name": "Craft Firecracker Host Agent",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_call",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-fc-rootfs.yml",
+    "name": "Craft Firecracker Rootfs",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_call",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-runtime-release.yml",
+    "name": "Release Craft Runtime",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/craft-runtime.yml",
+    "name": "Craft Runtime Image",
+    "signals": [
+     "docker/build-push-action"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/cve-alerts.yml",
+    "name": "CVE Alerts",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/cve-tracking.yml",
+    "name": "CVE Tracking",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/deployment.yml",
+    "name": "Build and Push Docker Images on Tag",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/desktop.yml",
+    "name": "Desktop",
+    "signals": [
+     "actions/attest-build-provenance",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request"
+    ]
+   },
+   {
+    "file": ".github/workflows/mcp-compatibility.yml",
+    "name": "MCP Compatibility",
+    "signals": [
+     "docker/build-push-action"
+    ],
+    "triggers": [
+     "pull_request",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/nightly-external-dependency-unit-tests.yml",
+    "name": "Nightly External Dependency Unit Tests",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/nightly-llm-provider-chat.yml",
+    "name": "Nightly LLM Provider Chat Tests",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-craft-compose-integration.yml",
+    "name": "Craft Docker-Compose Integration",
+    "signals": [
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-craft-k8s-tests.yml",
+    "name": "Craft Kubernetes Integration Tests",
+    "signals": [
+     "helm upgrade",
+     "docker/build-push-action",
+     "id-token: write",
+     "kubectl"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-golang-tests.yml",
+    "name": "Golang Tests",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-helm-chart-testing.yml",
+    "name": "Helm - Lint and Test Charts",
+    "signals": [
+     "kubectl"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-integration-tests.yml",
+    "name": "Run Integration Tests v2",
+    "signals": [
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-playwright-tests.yml",
+    "name": "Run Playwright Tests",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-python-connector-tests.yml",
+    "name": "Connector Tests",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-recommended-models-chat-test.yml",
+    "name": "Recommended LLM Models Chat Tests",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request"
+    ]
+   },
+   {
+    "file": ".github/workflows/pr-terraform-provider-tests.yml",
+    "name": "Terraform Provider Tests",
+    "signals": [
+     "terraform plan",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/preview.yml",
+    "name": "Preview Deployment",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "pull_request",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/release-cli.yml",
+    "name": "Release CLI",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "docker/build-push-action",
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/release-devcontainer.yml",
+    "name": "Release Devcontainer",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/release-devtools.yml",
+    "name": "Release Devtools",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/release-opal.yml",
+    "name": "Release Opal",
+    "signals": [
+     "id-token: write"
+    ],
+    "triggers": [
+     "push"
+    ]
+   },
+   {
+    "file": ".github/workflows/reusable-nightly-llm-provider-chat.yml",
+    "name": "Reusable Nightly LLM Provider Chat Tests",
+    "signals": [
+     "aws-actions/configure-aws-credentials",
+     "id-token: write"
+    ],
+    "triggers": [
+     "workflow_call"
+    ]
+   }
+  ],
+  "resources": [
+   {
+    "type": "aws_elasticache_replication_group",
+    "name": "redis",
+    "file": "deployment/terraform/modules/aws/redis/main.tf"
+   },
+   {
+    "type": "aws_db_instance",
+    "name": "this",
+    "file": "deployment/terraform/modules/aws/postgres/main.tf"
+   },
+   {
+    "type": "aws_opensearch_domain",
+    "name": "main",
+    "file": "deployment/terraform/modules/aws/opensearch/main.tf"
+   }
+  ],
+  "resourceCounts": [
+   [
+    "aws_elasticache_replication_group",
+    1
+   ],
+   [
+    "aws_db_instance",
+    1
+   ],
+   [
+    "aws_opensearch_domain",
+    1
+   ]
+  ],
+  "modules": [
+   [
+    "terraform-aws-modules/iam/aws//modules/iam-assumable-role-with-oidc",
+    2
+   ],
+   [
+    "terraform-aws-modules/eks/aws",
+    1
+   ],
+   [
+    "terraform-aws-modules/vpc/aws",
+    1
+   ]
+  ]
+ },
+ "mattermost-mattermost-cloud-monitoring": {
+  "workflows": [],
+  "resources": [
+   {
+    "type": "aws_lb",
+    "name": "pritunl_nlb",
+    "file": "aws/pritunl/nlb.tf"
+   },
+   {
+    "type": "aws_lb",
+    "name": "calls_offloader",
+    "file": "aws/calls-offloader/networking.tf"
+   },
+   {
+    "type": "aws_eks_node_group",
+    "name": "general_nodes_eks_cluster_ng",
+    "file": "aws/eks-managed-node-groups/node_groups.tf"
+   },
+   {
+    "type": "aws_eks_node_group",
+    "name": "spot_nodes_eks_cluster_ng",
+    "file": "aws/eks-managed-node-groups/spot_node_groups.tf"
+   },
+   {
+    "type": "aws_eks_node_group",
+    "name": "general_arm_nodes_eks_cluster_ng",
+    "file": "aws/eks-managed-node-groups/graviton_node_groups.tf"
+   },
+   {
+    "type": "aws_eks_node_group",
+    "name": "calico_arm_nodes",
+    "file": "aws/eks-managed-node-groups/graviton_node_groups.tf"
+   },
+   {
+    "type": "aws_eks_cluster",
+    "name": "eks",
+    "file": "aws/cross-account-private-link-eks-private-target-account/main.tf"
+   },
+   {
+    "type": "aws_lb",
+    "name": "nlb",
+    "file": "aws/cross-account-private-link-eks-private-target-account/main.tf"
+   },
+   {
+    "type": "aws_rds_cluster",
+    "name": "provisioning_rds_cluster",
+    "file": "aws/aurora-cluster/rds.tf"
+   },
+   {
+    "type": "aws_lb",
+    "name": "nlb",
+    "file": "aws/cross-account-private-link-service-source-account/main.tf"
+   },
+   {
+    "type": "aws_rds_cluster",
+    "name": "provisioning_rds_cluster_primary",
+    "file": "aws/rds-customer-cluster/main.tf"
+   },
+   {
+    "type": "aws_rds_cluster",
+    "name": "provisioning_rds_cluster_secondary",
+    "file": "aws/rds-customer-cluster/main.tf"
+   },
+   {
+    "type": "aws_appautoscaling_target",
+    "name": "read_replica_count_primary",
+    "file": "aws/rds-customer-cluster/main.tf"
+   },
+   {
+    "type": "aws_appautoscaling_target",
+    "name": "read_replica_count_secondary",
+    "file": "aws/rds-customer-cluster/main.tf"
+   },
+   {
+    "type": "aws_rds_cluster",
+    "name": "primary",
+    "file": "aws/rds-global-cluster/global-db-cluster.tf"
+   },
+   {
+    "type": "aws_rds_cluster",
+    "name": "secondary",
+    "file": "aws/rds-global-cluster/global-db-cluster.tf"
+   },
+   {
+    "type": "aws_db_instance",
+    "name": "chaos_engine",
+    "file": "aws/chaos-engine/main.tf"
+   },
+   {
+    "type": "aws_eks_cluster",
+    "name": "cluster",
+    "file": "aws/eks-cluster/master.tf"
+   },
+   {
+    "type": "aws_eks_cluster",
+    "name": "cluster",
+    "file": "aws/cluster/master.tf"
+   }
+  ],
+  "resourceCounts": [
+   [
+    "aws_rds_cluster",
+    5
+   ],
+   [
+    "aws_lb",
+    4
+   ],
+   [
+    "aws_eks_node_group",
+    4
+   ],
+   [
+    "aws_eks_cluster",
+    3
+   ],
+   [
+    "aws_appautoscaling_target",
+    2
+   ],
+   [
+    "aws_db_instance",
+    1
+   ]
+  ],
+  "modules": [
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/aurora-clus",
+    6
+   ],
+   [
+    "git::https://github.com/mattermost/mattermost-cloud-monitoring.git//aw",
+    6
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/eks-managed",
+    2
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/argocd",
+    1
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/account-ale",
+    1
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/cluster-pos",
+    1
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/aws-certs",
+    1
+   ],
+   [
+    "github.com/mattermost/mattermost-cloud-monitoring.git//aws/bind-server",
+    1
+   ]
+  ]
+ }
+}

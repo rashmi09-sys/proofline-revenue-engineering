@@ -1,4 +1,4 @@
-import type { Finding } from "./types";
+export interface Finding { id: string; category: string; failureType: string; file: string; evidence: string[]; hypothesis: string; toVerify: string }
 
 /**
  * LOCAL DEMONSTRATION ADAPTER
@@ -107,43 +107,3 @@ export function analysePatch(patch: string): Finding[] {
   return [...findings.values()];
 }
 
-export function defaultCriteria(findings: Finding[]): { id: string; text: string; met: boolean }[] {
-  const cats = [...new Set(findings.map((f) => f.category))];
-  const base = [
-    "Representative repository and deployment path agreed with the technical champion",
-    "GitHub App installed on the chosen repository and a first review recorded on a real pull request",
-    "Target AWS environment connected read-only, and environment checks served for it",
-    "Customer reviewers judge the findings on at least 10 merged pull requests: correct, useful, or noise",
-    "Access requirements and data flow reviewed with whoever owns security sign-off",
-    "A named buyer has seen the result and the price",
-  ];
-  const specific = cats.slice(0, 3).map(
-    (c) => `At least one ${c} change reviewed against the environment, with the cited facts checked by the customer`
-  );
-  return [...base.slice(0, 3), ...specific, ...base.slice(3)].map((text, i) => ({
-    id: `c${i + 1}`,
-    text,
-    met: false,
-  }));
-}
-
-export function impactEstimate(i: {
-  deploysPerWeek: number;
-  failureRatePct: number;
-  hoursPerIncident: number;
-  costPerHour: number;
-}) {
-  const failuresPerYear = i.deploysPerWeek * 52 * (i.failureRatePct / 100);
-  const hours = failuresPerYear * i.hoursPerIncident;
-  return { failuresPerYear, hours, cost: hours * i.costPerHour };
-}
-
-export function readinessScore(e: {
-  criteria: { met: boolean }[];
-  readiness: Record<string, boolean>;
-}): number {
-  const crit = e.criteria.length ? e.criteria.filter((c) => c.met).length / e.criteria.length : 0;
-  const flags = Object.values(e.readiness);
-  const r = flags.length ? flags.filter(Boolean).length / flags.length : 0;
-  return Math.round((crit * 0.6 + r * 0.4) * 100);
-}

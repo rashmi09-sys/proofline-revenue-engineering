@@ -1,23 +1,15 @@
 import { NextResponse } from "next/server";
 import { loadDb, pickBackend } from "@/lib/store";
 import { prooflineConfig } from "@/lib/proofline";
+import { guard } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
-
-export async function GET() {
+export async function GET(req: Request) {
+  const blocked = guard(req, false);
+  if (blocked) return blocked;
   try {
     const backend = pickBackend();
-    const db = await loadDb(backend);
-    return NextResponse.json({
-      db,
-      env: {
-        storage: backend.name,
-        demoModeDefault: process.env.DEMO_MODE !== "off",
-        githubToken: Boolean(process.env.GITHUB_TOKEN),
-        llm: Boolean(process.env.ANTHROPIC_API_KEY),
-        proofline: Boolean(prooflineConfig()),
-      },
-    });
+    return NextResponse.json({ db: await loadDb(backend), env: { storage: backend.name, durable: backend.durable, proofline: Boolean(prooflineConfig()), locked: Boolean(process.env.REVENG_ACCESS_KEY) } });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
