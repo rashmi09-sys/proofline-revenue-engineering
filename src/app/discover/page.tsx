@@ -1,171 +1,74 @@
 "use client";
-import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDb } from "@/components/db";
 import { useCommand } from "@/components/palette";
+import { PageBar } from "@/components/shell";
+import { AccountDrawer, FIT_DOT, Logo } from "@/components/account";
 import { I, type IconName } from "@/components/icons";
 import { PROSPECTS, type Prospect } from "@/lib/prospects";
-import { fit, type ScanStep } from "@/lib/scan";
-import { runScan, signals, stack } from "@/lib/intel";
-import { BASIS_LABEL, type Ev, type Mission } from "@/lib/types";
-import { U } from "@/lib/sources";
+import { fit } from "@/lib/scan";
+import { tech } from "@/lib/intel";
+import type { Mission } from "@/lib/types";
 
-const TONE = { go: "bg-ok", plain: "bg-fg3", risk: "bg-risk" } as const;
-const NAME: Record<string, string> = { ecs: "ECS", eks: "EKS", lambda: "Lambda", instance: "EC2", autoscaling: "Auto Scaling", appautoscaling: "App Auto Scaling", rds: "Aurora", db: "RDS", elasticache: "ElastiCache", opensearch: "OpenSearch", dynamodb: "DynamoDB", s3: "S3", efs: "EFS", lb: "Load balancers", security: "Security groups", vpc: "VPC", subnet: "Subnets", route53: "Route 53", iam: "IAM", secretsmanager: "Secrets Manager", kms: "KMS", ssm: "SSM", acm: "ACM" };
-const GROUPS: { id: string; label: string; icon: IconName; fams: string[]; risk: RegExp }[] = [
-  { id: "compute", label: "Compute", icon: "cpu", fams: ["ecs", "eks", "lambda", "instance", "autoscaling", "appautoscaling"], risk: /ECS resources|EKS|node group|autoscal|task start/i },
-  { id: "data", label: "Data", icon: "db", fams: ["rds", "db", "elasticache", "opensearch", "dynamodb", "s3", "efs"], risk: /Postgres|OpenSearch|Redis|database|Aurora/i },
-  { id: "network", label: "Network", icon: "net", fams: ["lb", "security", "vpc", "subnet", "route53"], risk: /security group|load balancer|ingress/i },
-  { id: "identity", label: "Identity", icon: "key", fams: ["iam", "secretsmanager", "kms", "ssm", "acm"], risk: /IAM|secret|permission|execution role/i },
-];
 const famOf = (p: Prospect, f: string) => p.awsFamilies.find(([k]) => k === f)?.[1] ?? 0;
-const pSignal = (p: Prospect) => (famOf(p, "ecs") && p.workflowsTerraform ? { label: "Likely fit", tone: "go" as const, rank: 0 } : famOf(p, "ecs") ? { label: "ECS, pipeline unclear", tone: "plain" as const, rank: 1 } : famOf(p, "eks") ? { label: "EKS: not read today", tone: "risk" as const, rank: 3 } : { label: "Code review only", tone: "plain" as const, rank: 2 });
-const host = (u: string) => { try { const x = new URL(u); return x.pathname.split("/").slice(-1)[0] || x.hostname; } catch { return "source"; } };
-
-function EvItem({ ev }: { ev: Ev }) {
-  const dot = ev.basis === "observed" ? "bg-ok" : ev.basis === "inferred" ? "border border-dashed border-warn" : ev.basis === "documented" ? "bg-accentfg" : "bg-fg3";
-  const body = <><span className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} /><span className="min-w-0"><span className="block text-[12.5px] leading-snug text-fg">{ev.text}</span><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg3">{BASIS_LABEL[ev.basis]}{ev.url && <><span>·</span><span className="mono truncate text-accentfg">{host(ev.url)}</span><I.external size={10} /></>}</span></span></>;
-  return ev.url ? <a href={ev.url} target="_blank" rel="noreferrer noopener" className="flex gap-2.5 rounded-[6px] px-2 py-1.5 hover:bg-hover">{body}</a> : <div className="flex gap-2.5 px-2 py-1.5">{body}</div>;
-}
+const pFit = (p: Prospect) => (famOf(p, "ecs") && p.workflowsTerraform ? { label: "Likely fit", tone: "go" as const, rank: 0 } : famOf(p, "ecs") ? { label: "ECS, pipeline unclear", tone: "plain" as const, rank: 1 } : famOf(p, "eks") ? { label: "EKS: not read today", tone: "risk" as const, rank: 3 } : { label: "Code review only", tone: "plain" as const, rank: 2 });
+const pTech = (p: Prospect) => [p.tfFiles ? { icon: "layers", label: `Terraform, ${p.tfFiles} files` } : null, p.workflowsTerraform ? { icon: "branch", label: `${p.workflowsTerraform} workflows run Terraform` } : null, famOf(p, "ecs") ? { icon: "box", label: `AWS ECS, ${famOf(p, "ecs")} resources` } : null, famOf(p, "eks") ? { icon: "hex", label: `AWS EKS, ${famOf(p, "eks")} resources` } : null, famOf(p, "rds") + famOf(p, "db") ? { icon: "db", label: "Managed databases" } : null].filter((x): x is { icon: string; label: string } => Boolean(x));
+type Rec = { id: string; kind: "c" | "p"; name: string; repo: string; group: string; tech: { icon: string; label: string }[]; fit: { label: string; tone: "go" | "plain" | "risk" } | null; action: { label: string; run: () => void } | null; m?: Mission; p?: Prospect };
 
 function Discover() {
-  const { ws, db, adopt, env, setEnv, notify } = useDb();
+  const { ws, db, env } = useDb();
   const cmd = useCommand();
   const router = useRouter();
   const params = useSearchParams();
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "researched" | "prospects">(params.get("list") === "prospects" ? "prospects" : "all");
-  const [tab, setTab] = useState<"fit" | "evidence" | "questions">("fit");
-  const [node, setNode] = useState<string | null>(null);
-  const [evf, setEvf] = useState<"all" | "observed" | "inferred">("all");
-  const [steps, setSteps] = useState<ScanStep[]>([]);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState("");
-  const cId = params.get("c"), pId = params.get("p");
-  useEffect(() => { setNode(null); setTab("fit"); setErr(""); }, [cId, pId]);
+  const [pop, setPop] = useState(false);
+  const [show, setShow] = useState<"all" | "researched" | "new">(params.get("list") === "prospects" ? "new" : "all");
+  const [fitOnly, setFitOnly] = useState(false);
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setPop(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  const open = (kind: "c" | "p" | null, id = "") => router.replace(kind ? `/discover?${kind}=${id}` : "/discover", { scroll: false });
 
-  const prospects = useMemo(() => PROSPECTS.filter((p) => !db?.live.missions.some((m) => m.repo.toLowerCase() === p.repo.toLowerCase())).map((p) => ({ p, s: pSignal(p) })).sort((a, b) => a.s.rank - b.s.rank || b.p.tfCommits90d - a.p.tfCommits90d), [db]);
+  const recs: Rec[] = useMemo(() => {
+    if (!ws) return [];
+    const out: Rec[] = ws.missions.map((m) => { const v = m.scan ? fit(m.scan) : null; const room = ws.rooms.find((r) => r.missionId === m.id);
+      const action = room ? { label: "Open evaluation", run: () => cmd.act("evaluation", m) } : !v ? null : v.tone === "go" ? { label: "Create evaluation", run: () => cmd.act("evaluation", m) } : v.tone === "risk" ? null : { label: "Prepare outreach", run: () => cmd.act("outreach", m) };
+      return { id: m.id, kind: "c", name: m.company, repo: m.repo, group: "Researched", tech: tech(m), fit: v, action, m }; });
+    if (env === "live") for (const p of PROSPECTS.filter((p) => !db?.live.missions.some((m) => m.repo.toLowerCase() === p.repo.toLowerCase())).sort((a, b) => pFit(a).rank - pFit(b).rank || b.tfCommits90d - a.tfCommits90d))
+      out.push({ id: p.id, kind: "p", name: p.company, repo: p.repo, group: "Not analysed", tech: pTech(p), fit: pFit(p), action: { label: "Analyse", run: () => open("p", p.id) }, p });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ws, db, env]);
   if (!ws) return null;
   const ql = q.trim().toLowerCase();
-  const mList = filter === "prospects" ? [] : ws.missions.filter((m) => `${m.company} ${m.repo}`.toLowerCase().includes(ql));
-  const pList = filter === "researched" || env === "demo" ? [] : prospects.filter(({ p }) => `${p.company} ${p.repo}`.toLowerCase().includes(ql));
-  const prospect = pId ? prospects.find((x) => x.p.id === pId)?.p : undefined;
-  const m: Mission | undefined = prospect ? undefined : ws.missions.find((x) => x.id === cId) ?? (cId || pId ? undefined : ws.missions[0]);
-  const picked = Boolean(cId || pId);
-  const select = (kind: "c" | "p", id: string) => router.replace(`/discover?${kind}=${id}`, { scroll: false });
-
-  const analyse = async (repo: string) => {
-    setErr(""); setSteps([]); setBusy(repo);
-    try { const r = await runScan(repo, (s) => setSteps((x) => [...x, s])); adopt(r.db); if (env !== "live") setEnv("live"); await new Promise((res) => setTimeout(res, 500)); notify("ok", r.existing ? "Already researched" : "Profile built from the repository"); router.replace(`/discover?c=${r.id}`, { scroll: false }); }
-    catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
-  };
-
-  const sc = m?.scan, v = sc ? fit(sc) : null;
-  const fam = (f: string) => sc?.families.find(([k]) => k === f)?.[1] ?? 0;
-  const groups = GROUPS.map((g) => { const parts = g.fams.map((f) => [fam(f), NAME[f] ?? f] as const).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]); return { ...g, parts, total: parts.reduce((a, [n]) => a + n, 0), risks: m ? m.risks.filter((r) => g.risk.test(r.text)) : [], resources: (sc?.resources ?? []).filter((r) => g.fams.includes(r.type.split("_")[1])) }; });
-  const g = groups.find((x) => x.id === node);
-  const blob = (f: string) => `${m?.repoUrl}/blob/${m?.headSha}/${f}`;
-  const evidence: Ev[] = !m ? [] : node === "repo" ? m.environment : node === "delivery" ? m.workflow : g ? [...g.risks, ...(g.id === "compute" && fam("eks") ? [{ text: "EKS cluster workloads are not read, so a deploy check on this runtime ends incomplete.", basis: "documented" as const, url: U.loop }] : []), ...g.resources.slice(0, 14).map((r) => ({ text: `${r.type}.${r.name}`, basis: "observed" as const, url: blob(r.file) }))] : [...m.environment, ...m.workflow, ...m.risks, ...m.useCase];
-  const evShown = evidence.filter((e) => evf === "all" || (evf === "observed" ? e.basis === "observed" : e.basis !== "observed"));
-  const sig = m ? signals(m) : [];
-  const tile = (id: string) => `relative min-w-0 flex-1 rounded-[8px] border px-3 py-2.5 text-left transition-colors duration-100 ${node === id ? "border-accentfg bg-accentsoft" : "border-line hover:border-line2 hover:bg-hover"}`;
+  const shown = recs.filter((r) => (show === "all" || (show === "researched" ? r.kind === "c" : r.kind === "p")) && (!fitOnly || r.fit?.tone === "go") && `${r.name} ${r.repo}`.toLowerCase().includes(ql));
+  const filtered = (show !== "all" ? 1 : 0) + (fitOnly ? 1 : 0);
+  const active = recs.find((r) => (params.get("c") && r.kind === "c" && r.id === params.get("c")) || (params.get("p") && r.kind === "p" && r.id === params.get("p")));
+  const built = !active && params.get("c") ? ws.missions.find((m) => m.id === params.get("c")) : undefined;
+  let group = "";
 
   return (
-    <div className="flex h-full">
-      {/* left: companies */}
-      <div className={`${picked ? "hidden lg:flex" : "flex"} w-full shrink-0 flex-col border-r border-line lg:w-[272px]`}>
-        <div className="p-2">
-          <label className="flex h-8 items-center gap-2 rounded-[6px] border border-line px-2 text-fg2 focus-within:border-line2"><I.search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter companies" aria-label="Filter companies" className="min-w-0 flex-1 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-fg3" /></label>
-          <div role="tablist" aria-label="Show" className="mt-1.5 flex gap-0.5 text-[12px]">{(["all", "researched", "prospects"] as const).map((f) => <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={`h-6 flex-1 rounded-[5px] capitalize ${filter === f ? "bg-active text-fg" : "text-fg3 hover:text-fg"}`}>{f}</button>)}</div>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
-          {mList.length > 0 && <p className="flex justify-between px-2 pb-1 pt-2 text-[11.5px] text-fg3"><span>Researched</span><span className="num">{mList.length}</span></p>}
-          {mList.map((x) => { const xv = x.scan ? fit(x.scan) : null; const on = m?.id === x.id; return <button key={x.id} onClick={() => select("c", x.id)} aria-current={on} className={`flex h-[42px] w-full items-center gap-2.5 rounded-[6px] px-2 text-left ${on ? "bg-active" : "hover:bg-hover"}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${xv ? TONE[xv.tone] : "bg-fg3"}`} title={xv?.label} /><span className="min-w-0 flex-1"><span className="block truncate font-[450]">{x.company}</span><span className="mono block truncate text-[11px] text-fg3">{x.repo || (x.basis === "simulated" ? "simulated account" : "no repository")}</span></span></button>; })}
-          {pList.length > 0 && <p className="flex justify-between px-2 pb-1 pt-3 text-[11.5px] text-fg3"><span>Prospects · not analysed</span><span className="num">{pList.length}</span></p>}
-          {pList.map(({ p, s }) => { const on = prospect?.id === p.id; return <button key={p.id} onClick={() => select("p", p.id)} aria-current={on} className={`flex h-[42px] w-full items-center gap-2.5 rounded-[6px] px-2 text-left ${on ? "bg-active" : "hover:bg-hover"}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${s.tone === "go" ? "border-ok" : s.tone === "risk" ? "border-risk" : "border-fg3"}`} title={s.label} /><span className="min-w-0 flex-1"><span className="block truncate text-fg2">{p.company}</span><span className="mono block truncate text-[11px] text-fg3">{p.repo}</span></span></button>; })}
-          {mList.length + pList.length === 0 && <p className="px-2 py-6 text-center text-[12.5px] text-fg3">No company matches.</p>}
-        </div>
-        <button onClick={() => cmd.open("analyse")} className="m-2 flex h-8 items-center justify-center gap-2 rounded-[6px] border border-line text-[12.5px] text-fg2 hover:border-line2 hover:text-fg"><I.plus size={13} />Analyse a repository</button>
-      </div>
+    <div className="flex h-full flex-col" onClick={() => pop && setPop(false)}>
+      <PageBar title="Discover" count={shown.length}
+        left={<><span className="relative ml-1"><button onClick={(e) => { e.stopPropagation(); setPop((p) => !p); }} aria-haspopup="menu" className={`flex h-7 items-center gap-1.5 rounded-[6px] border border-dashed px-2 text-[12.5px] ${filtered ? "border-accent/60 text-accentfg" : "border-line2 text-fg3 hover:text-fg"}`}><I.plus size={11} />Filter{filtered ? ` · ${filtered}` : ""}</button>
+          {pop && <div role="menu" onClick={(e) => e.stopPropagation()} className="pop absolute left-0 top-9 z-30 w-[210px] rounded-[9px] bg-raised p-1 text-[12.5px]" style={{ boxShadow: "var(--shadow)" }}>{([["all", "All companies"], ["researched", "Researched"], ["new", "Not analysed"]] as const).map(([id, l]) => <button key={id} role="menuitemradio" aria-checked={show === id} onClick={() => setShow(id)} className="flex h-7 w-full items-center justify-between rounded-[6px] px-2 text-left text-fg2 hover:bg-hover hover:text-fg">{l}{show === id && <I.check size={12} className="text-accentfg" />}</button>)}<div className="my-1 h-px bg-line" /><label className="flex h-7 cursor-pointer items-center gap-2 rounded-[6px] px-2 hover:bg-hover"><input type="checkbox" className="accent-[#5e6ad2]" checked={fitOnly} onChange={() => setFitOnly((f) => !f)} />Fits today only</label></div>}</span>
+          <label className="ml-1 hidden h-7 items-center gap-1.5 rounded-[6px] px-2 text-fg3 focus-within:bg-hover sm:flex"><I.search size={13} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a company" aria-label="Find a company" className="w-[150px] bg-transparent text-[12.5px] text-fg outline-none placeholder:text-fg3" /></label></>}
+        right={<button onClick={() => cmd.open("analyse")} aria-label="Analyse a repository" title="Analyse a repository" className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-accent text-white hover:brightness-110"><I.plus size={14} /></button>} />
 
-      {/* center + right */}
-      <div className={`${picked ? "flex" : "hidden lg:flex"} min-w-0 flex-1 flex-col overflow-y-auto xl:flex-row xl:overflow-hidden`}>
-        {prospect && (
-          <div className="min-w-0 flex-1 overflow-y-auto p-5 sm:p-7">
-            <Link href="/discover" className="mb-3 flex items-center gap-1 text-[12px] text-fg3 lg:hidden"><I.right size={11} className="rotate-180" />Companies</Link>
-            <p className="text-[11.5px] text-fg3">Prospect · not analysed · dataset of 29 Nov 2026</p>
-            <h1 className="mt-0.5 text-[18px]">{prospect.company}</h1>
-            <a href={prospect.repoUrl} target="_blank" rel="noreferrer noopener" className="mono text-[12px] text-accentfg hover:underline">{prospect.repo}</a>
-            <dl className="mt-5 grid max-w-[520px] grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-4 sm:grid-cols-4">{([["ECS", famOf(prospect, "ecs")], ["EKS", famOf(prospect, "eks")], ["Terraform files", prospect.tfFiles], ["Infra commits · 90d", prospect.tfCommits90d]] as const).map(([k, n]) => <div key={k}><dt className="text-[11.5px] text-fg3">{k}</dt><dd className="num text-[15px]">{n || "–"}</dd></div>)}</dl>
-            <p className="mt-4 max-w-[520px] text-[12.5px] text-fg2">This is a count from an earlier scan. Analysing reads the repository again through GitHub&apos;s public API and builds the full profile. Read-only; nobody is looked up.</p>
-            <button disabled={Boolean(busy)} onClick={() => void analyse(prospect.repo)} className="mt-4 flex h-8 items-center gap-2 rounded-[7px] bg-accent px-3 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-50"><I.bolt size={13} />{busy ? "Analysing…" : "Analyse live"}</button>
-            {(busy || err) && <ol className="mt-5 max-w-[520px] space-y-2" aria-live="polite">{steps.map((s) => <li key={s.id} className="rise flex items-start gap-2.5"><span className="mt-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-oksoft text-ok"><I.check size={10} /></span><span><span className="block">{s.label}</span><span className="mono block text-[11.5px] text-fg2">{s.detail}</span></span></li>)}{busy && <li className="flex items-center gap-2.5 text-fg2"><span className="spin h-4 w-4 rounded-full border-[1.5px] border-line2 border-t-accentfg" />{steps.length ? "Reading…" : "Contacting GitHub…"}</li>}{err && <li role="alert" className="rounded-[8px] bg-risk-soft px-3 py-2 text-[12.5px] text-risk">{err}</li>}</ol>}
-          </div>)}
-
-        {!prospect && !m && <div className="flex flex-1 items-center justify-center p-8 text-center text-fg3"><div><I.discover size={22} className="mx-auto mb-2" /><p>No company selected in this workspace.</p><button onClick={() => cmd.open("analyse")} className="mt-3 h-8 rounded-[7px] bg-accent px-3 text-[13px] font-medium text-white">Analyse a repository</button></div></div>}
-
-        {m && (<>
-          <div className="min-w-0 flex-1 xl:overflow-y-auto">
-            <div className="mx-auto max-w-[760px] p-5 sm:p-7">
-              <Link href="/discover" className="mb-3 flex items-center gap-1 text-[12px] text-fg3 lg:hidden"><I.right size={11} className="rotate-180" />Companies</Link>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[11.5px] text-fg3">{m.basis === "simulated" ? "Simulated account" : sc?.source === "live" ? "Read live from GitHub" : sc ? "From the repository scan" : "Entered by hand"}{sc ? ` · ${sc.scannedAt.slice(0, 10)}` : ""}</p>
-                  <h1 className="mt-0.5 text-[18px]">{m.company}</h1>
-                  {m.repo && <a href={m.repoUrl} target="_blank" rel="noreferrer noopener" className="mono text-[12px] text-accentfg hover:underline">{m.repo}{m.headSha ? ` @ ${m.headSha.slice(0, 7)}` : ""}</a>}
-                </div>
-                <div className="flex gap-1.5"><button onClick={() => cmd.act("outreach", m)} className="flex h-7 items-center gap-1.5 rounded-[6px] border border-line px-2 text-[12.5px] text-fg2 hover:border-line2 hover:text-fg"><I.mail size={13} />Outreach</button><button onClick={() => cmd.act("evaluation", m)} className="flex h-7 items-center gap-1.5 rounded-[6px] bg-accent px-2.5 text-[12.5px] font-medium text-white hover:brightness-110"><I.target size={13} />{ws.rooms.some((r) => r.missionId === m.id) ? "Open evaluation" : "Create evaluation"}</button></div>
-              </div>
-              {stack(m).length > 0 && <div className="mt-4 flex flex-wrap gap-1">{stack(m).map((s) => <span key={s} className="rounded-[5px] border border-line px-1.5 py-0.5 text-[11.5px] text-fg2">{s}</span>)}</div>}
-
-              <h2 className="mt-7 flex items-center justify-between text-[12px] font-normal text-fg3"><span>Infrastructure topology</span><span>{node ? <button className="hover:text-fg" onClick={() => setNode(null)}>Clear selection</button> : "Select a node for its evidence"}</span></h2>
-              {sc ? (
-                <div className="mt-2">
-                  <div className="flex items-stretch">
-                    <button onClick={() => { setNode("repo"); setTab("evidence"); }} className={tile("repo")}><span className="flex items-center gap-1.5 text-[11.5px] text-fg3"><I.repo size={12} />Repository</span><span className="mt-1 block"><span className="num text-[15px]">{sc.tfFiles}</span><span className="ml-1.5 text-[11.5px] text-fg3">Terraform files</span></span><span className="block text-[11.5px] text-fg3">{sc.tfCommits90d} infrastructure commits · 90 days</span></button>
-                    <span className="flex shrink-0 items-center"><span className="h-px w-5 bg-line2" /><I.right size={11} className="-ml-1.5 text-fg3" /></span>
-                    <button onClick={() => { setNode("delivery"); setTab("evidence"); }} className={tile("delivery")}><span className="flex items-center gap-1.5 text-[11.5px] text-fg3"><I.branch size={12} />Delivery</span><span className="mt-1 block"><span className="num text-[15px]">{sc.applies.length}</span><span className="ml-1.5 text-[11.5px] text-fg3">of {sc.workflows} workflows apply Terraform</span></span><span className="block truncate text-[11.5px] text-fg3">{sc.applies[0]?.file.split("/").pop() ?? "apply step not visible here"}</span></button>
-                  </div>
-                  <div className="ml-[25%] h-4 w-px bg-line2" />
-                  <div className="rounded-[10px] border border-dashed border-line2 p-2">
-                    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                      {groups.map((x) => { const Ico = I[x.icon]; return <button key={x.id} onClick={() => { setNode(x.id); setTab("evidence"); }} className={`${tile(x.id)} ${x.total === 0 ? "opacity-50" : ""}`}><span className="flex items-center gap-1.5 text-[11.5px] text-fg3"><Ico size={12} />{x.label}{x.risks.length > 0 && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-warn" title={`${x.risks.length} potential risk, inferred`} />}</span><span className="num mt-1 block text-[15px]">{x.total || "–"}</span><span className="block truncate text-[11.5px] text-fg3">{x.parts.slice(0, 2).map(([, l]) => l).join(", ") || "not declared"}</span></button>; })}
-                    </div>
-                    <a href={U.checks} target="_blank" rel="noreferrer noopener" className="mt-1.5 flex items-center gap-1.5 px-1 text-[11.5px] text-fg3 hover:text-fg"><I.cloud size={12} className="shrink-0" /><span>AWS as declared in code. The running state is not read: environment checks are off for new workspaces.</span><I.external size={10} className="shrink-0" /></a>
-                  </div>
-                </div>) : <p className="mt-2 rounded-[8px] border border-dashed border-line px-3 py-5 text-center text-[12.5px] text-fg3">{m.basis === "simulated" ? "A simulated account has no repository to read." : "Not scanned. Analyse its repository to draw this."}</p>}
-
-              <h2 className="mt-7 flex items-center justify-between border-b border-line pb-1.5 text-[12px] font-normal text-fg3"><span>Recent engineering changes</span><span className="num">{m.changes.length}</span></h2>
-              {m.changes.length === 0 ? <p className="py-3 text-[12.5px] text-fg3">No infrastructure change was read in the last 90 days.</p> : m.changes.map((c, i) => <a key={i} href={c.url} target="_blank" rel="noreferrer noopener" className="group flex h-9 items-center gap-3 rounded-[6px] px-2 hover:bg-hover"><span className="num w-[52px] shrink-0 text-[11.5px] text-fg3">{c.date.slice(5, 10)}</span><span className="min-w-0 flex-1 truncate">{c.title}</span><span className="hidden shrink-0 text-[11.5px] text-fg3 sm:block">{c.families.slice(0, 2).join(" · ")}</span><I.external size={11} className="text-fg3 opacity-0 group-hover:opacity-100" /></a>)}
-              {sc && sc.limits.length > 0 && <p className="mt-5 text-[11.5px] text-fg3">Limits of this read: {sc.limits.join(" ")}</p>}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-16" role="list" aria-label="Companies">
+        {shown.length === 0 && <p className="py-20 text-center text-fg3">No company matches.</p>}
+        {shown.map((r) => { const head = r.group !== group; group = r.group; return (
+          <div key={r.kind + r.id}>
+            {head && <div className="sticky top-0 z-10 flex h-9 items-center gap-2 border-b border-line bg-bg px-3 sm:px-5"><span className={`h-2 w-2 rounded-full ${r.group === "Researched" ? "bg-accentfg" : "border border-dashed border-fg3"}`} /><h2 className="text-[13px] font-medium">{r.group}</h2><span className="num text-[12.5px] text-fg3">{shown.filter((x) => x.group === r.group).length}</span></div>}
+            <div role="listitem" tabIndex={0} onClick={() => open(r.kind, r.id)} onKeyDown={(e) => e.key === "Enter" && open(r.kind, r.id)} className="group flex h-11 cursor-pointer items-center gap-3 border-b border-line px-3 hover:bg-hover sm:px-5">
+              <Logo name={r.name} repo={r.repo} size={20} />
+              <span className={`w-[150px] shrink-0 truncate font-[450] sm:w-[190px] ${r.kind === "p" ? "text-fg2" : ""}`}>{r.name}</span>
+              <span className="hidden w-[120px] shrink-0 items-center gap-2 text-fg3 md:flex">{r.tech.slice(0, 5).map((t) => { const Ico = I[t.icon as IconName]; return <span key={t.label} title={t.label}><Ico size={14} /></span>; })}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-2 text-[12.5px] text-fg2">{r.fit && <><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.kind === "p" ? `border ${r.fit.tone === "go" ? "border-ok" : r.fit.tone === "risk" ? "border-risk" : "border-fg3"}` : FIT_DOT[r.fit.tone]}`} /><span className="truncate">{r.fit.label}</span></>}</span>
+              {r.action ? <button onClick={(e) => { e.stopPropagation(); r.action!.run(); }} className={`hidden h-7 shrink-0 items-center rounded-[6px] border border-line px-2.5 text-[12.5px] text-fg2 hover:border-line2 hover:text-fg sm:flex ${r.kind === "p" ? "opacity-0 focus:opacity-100 group-hover:opacity-100 group-focus:opacity-100" : ""}`}>{r.action.label}</button> : <span className="hidden w-[60px] shrink-0 text-right text-[12.5px] text-fg3 sm:block">Hold</span>}
             </div>
-          </div>
-
-          <aside className="w-full shrink-0 border-t border-line xl:w-[340px] xl:overflow-y-auto xl:border-l xl:border-t-0" aria-label="Inspector">
-            <div role="tablist" aria-label="Inspector" className="sticky top-0 z-10 flex gap-4 border-b border-line bg-panel px-4 text-[12.5px]">{([["fit", "Fit"], ["evidence", `Evidence · ${evidence.length}`], ["questions", "Questions"]] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`-mb-px h-10 border-b ${tab === id ? "border-fg text-fg" : "border-transparent text-fg3 hover:text-fg"}`}>{label}</button>)}</div>
-            <div className="fade p-4" key={tab + (node ?? "")}>
-              {tab === "fit" && (<>
-                {v ? <><p className="flex items-center gap-2 text-[13.5px] font-medium"><span className={`h-2 w-2 rounded-full ${TONE[v.tone]}`} />{v.label}</p><p className="mt-1 text-[12.5px] text-fg2">{v.why}</p><p className="mt-1 text-[11px] text-fg3">A rule over what was read. Not a judgment about the company.</p></> : <p className="text-fg2">No verdict: this account has not been scanned.</p>}
-                <h3 className="mb-1 mt-5 text-[12px] font-normal text-fg3">Qualification signals</h3>
-                <ul>{sig.map((s) => <li key={s.label} className="flex items-start gap-2.5 border-b border-line py-2 last:border-0" title={s.detail}><span className={`mt-0.5 ${s.state === "yes" ? "text-ok" : s.state === "no" ? "text-fg3" : "text-warn"}`}>{s.state === "yes" ? <I.check size={13} /> : s.state === "no" ? <I.x size={13} /> : <span className="block w-[13px] text-center text-[12px] leading-[13px]">?</span>}</span><span className="min-w-0 flex-1"><span className="block text-[12.5px]">{s.label}</span><span className="block text-[11.5px] text-fg3">{s.detail}</span></span><span className={`shrink-0 text-[11px] ${s.basis === "observed" ? "text-ok" : s.basis === "customer" ? "text-fg" : "text-warn"}`}>{s.basis === "observed" ? "Observed" : s.basis === "customer" ? "Customer" : s.state === "unknown" && /Not researched/.test(s.detail) ? "Not researched" : "Assumption"}</span></li>)}</ul>
-                <h3 className="mb-1 mt-5 text-[12px] font-normal text-fg3">Recommended next</h3>
-                <p className="text-[12.5px]">{m.nextAction}</p>
-                <div className="mt-3 grid grid-cols-2 gap-1.5 text-[12.5px]"><button onClick={() => cmd.act("questions", m)} className="flex h-7 items-center justify-center gap-1.5 rounded-[6px] border border-line text-fg2 hover:border-line2 hover:text-fg"><I.users size={13} />Questions</button><Link href={`/missions/${m.id}`} className="flex h-7 items-center justify-center gap-1.5 rounded-[6px] border border-line text-fg2 hover:border-line2 hover:text-fg"><I.engage size={13} />Engage</Link></div>
-              </>)}
-              {tab === "evidence" && (<>
-                <div className="mb-2 flex items-center justify-between"><p className="text-[12px] text-fg3">{node === "repo" ? "Repository" : node === "delivery" ? "Delivery" : g ? g.label : "Everything read"}</p><div role="tablist" aria-label="Basis" className="flex gap-0.5 text-[11.5px]">{(["all", "observed", "inferred"] as const).map((f) => <button key={f} role="tab" aria-selected={evf === f} onClick={() => setEvf(f)} className={`h-6 rounded-[5px] px-1.5 capitalize ${evf === f ? "bg-active text-fg" : "text-fg3 hover:text-fg"}`}>{f === "inferred" ? "Assumptions" : f}</button>)}</div></div>
-                {evShown.length === 0 ? <p className="py-4 text-center text-[12.5px] text-fg3">Nothing of this kind.</p> : <div className="-mx-2">{evShown.map((e, i) => <EvItem key={i} ev={e} />)}</div>}
-              </>)}
-              {tab === "questions" && (<>
-                <p className="mb-2 text-[12px] text-fg3">Written from what is still unknown. Nobody has been contacted.</p>
-                <ol className="space-y-0.5">{[...m.unknowns.filter((u) => !u.answer.trim()).map((u) => ({ who: "Open", text: u.question })), ...m.questions.filter((x) => !x.asked).slice(0, 6).map((x) => ({ who: x.persona, text: x.text }))].map((x, i) => <li key={i} className="flex gap-2.5 border-b border-line py-2 last:border-0"><span className="num w-4 shrink-0 text-[11.5px] text-fg3">{i + 1}</span><span><span className="block text-[12.5px]">{x.text}</span><span className="text-[11px] text-fg3">{x.who}</span></span></li>)}</ol>
-                <button onClick={() => cmd.act("questions", m)} className="mt-3 flex h-7 w-full items-center justify-center gap-1.5 rounded-[6px] border border-line text-[12.5px] text-fg2 hover:border-line2 hover:text-fg">All questions by role</button>
-              </>)}
-            </div>
-          </aside>
-        </>)}
+          </div>); })}
       </div>
+      {(active || built) && <AccountDrawer mission={active?.m ?? built} prospect={active?.p} onClose={() => open(null)} />}
     </div>
   );
 }

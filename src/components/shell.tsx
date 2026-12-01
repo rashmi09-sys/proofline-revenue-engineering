@@ -18,6 +18,7 @@ export const DESTS: Dest[] = [
   { id: "founder", label: "Founder", icon: "founder", href: "/founder", key: "f", kids: [{ href: "/founder", label: "Decisions" }, { href: "/playbook", label: "Roadmap" }, { href: "/experiments", label: "Experiments" }, { href: "/sources", label: "Sources" }] },
 ];
 const FULL = ["/", "/discover", "/prove"]; // screens in the new system manage their own panels
+const OWN_BAR = ["/", "/discover"]; // and these draw their own top bar
 const match = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 export const destOf = (path: string) => DESTS.find((d) => d.kids.some((k) => match(path, k.href)) || match(path, d.href)) ?? (path.startsWith("/lab") ? DESTS[3] : DESTS[0]);
 const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? "now" : m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
@@ -38,6 +39,7 @@ function Inner({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [act, setAct] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [step, setStep] = useState<number | null>(null);
   const [key, setKey] = useState(""); const [keyError, setKeyError] = useState("");
@@ -45,11 +47,11 @@ function Inner({ children }: { children: React.ReactNode }) {
   const dest = destOf(path);
   const kid = dest.kids.find((k) => match(path, k.href));
 
-  useEffect(() => { setMobile(false); setMenu(false); }, [path]);
+  useEffect(() => { setMobile(false); setMenu(false); setAct(false); }, [path]);
   useEffect(() => { try { setCollapsed(localStorage.getItem("reveng.side") === "1"); setTheme(localStorage.getItem("reveng.theme") === "light" ? "light" : "dark"); const s = localStorage.getItem("reveng.tour"); setStep(s === null || s === "off" ? null : Number(s)); } catch { /* storage unavailable */ } }, []);
   const flip = () => setTheme((t) => { const n = t === "dark" ? "light" : "dark"; if (n === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; try { localStorage.setItem("reveng.theme", n); } catch { /* none */ } return n; });
   const side = () => setCollapsed((c) => { try { localStorage.setItem("reveng.side", c ? "0" : "1"); } catch { /* none */ } return !c; });
-  useEffect(() => { window.addEventListener("reveng:theme", flip); return () => window.removeEventListener("reveng:theme", flip); }, []);
+  useEffect(() => { const m = () => (window.innerWidth < 1024 ? setMobile(true) : side()); window.addEventListener("reveng:theme", flip); window.addEventListener("reveng:menu", m); return () => { window.removeEventListener("reveng:theme", flip); window.removeEventListener("reveng:menu", m); }; }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -67,7 +69,7 @@ function Inner({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem("reveng.tour", n === null ? "off" : String(n)); } catch { /* none */ }
     if (n !== null && n >= 0) { setEnv(TOUR[n].env); router.push(TOUR[n].href); }
   };
-  const recent = (db?.audit ?? []).filter((a) => a.env === env).slice(0, 4);
+  const recent = (db?.audit ?? []).filter((a) => a.env === env).slice(0, 6);
 
   const nav = (wide: boolean) => (
     <div className="flex h-full flex-col text-[13px]">
@@ -95,28 +97,24 @@ function Inner({ children }: { children: React.ReactNode }) {
             </Link>
             {wide && on && d.kids.length > 1 && <div className="my-0.5 ml-[18px] border-l border-line pl-2">{d.kids.map((k) => <Link key={k.href} href={k.href} aria-current={match(path, k.href) ? "page" : undefined} className={`flex h-7 items-center rounded-[6px] px-2 text-[12.5px] ${match(path, k.href) ? "text-fg" : "text-fg3 hover:bg-hover hover:text-fg"}`}>{k.label}</Link>)}</div>}
           </div>); })}
-        {wide && recent.length > 0 && (
-          <div className="mt-5">
-            <p className="px-1.5 pb-1 text-[11.5px] text-fg3">Recent activity</p>
-            {recent.map((a, i) => <p key={i} className="flex h-6 items-center justify-between gap-2 px-1.5 text-[12px] text-fg3"><span className="truncate">{activityText(a)}</span><span className="num shrink-0">{ago(a.at)}</span></p>)}
-          </div>)}
       </nav>
-      {wide && <div className="space-y-1 border-t border-line px-3.5 py-2.5 text-[11.5px] text-fg3">
-        <p className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-risk" />Outbound disabled</p>
-        <p>Unofficial candidate work. Not affiliated with Proofline.</p>
-      </div>}
+      <div className="relative px-2 pb-2">
+        {act && wide && <div className="pop absolute bottom-10 left-2 z-40 w-[250px] rounded-[10px] bg-raised p-1.5" style={{ boxShadow: "var(--shadow)" }}><p className="px-2 pb-1 pt-1 text-[11px] text-fg3">Recent activity</p>{recent.length === 0 ? <p className="px-2 py-2 text-[12px] text-fg3">Nothing yet in this workspace.</p> : recent.map((a, i) => <p key={i} className="flex h-7 items-center justify-between gap-2 px-2 text-[12px] text-fg2"><span className="truncate">{activityText(a)}</span><span className="num shrink-0 text-fg3">{ago(a.at)}</span></p>)}<div className="my-1 h-px bg-line" /><p className="flex items-center gap-1.5 px-2 py-1 text-[11.5px] text-fg3"><span className="h-1.5 w-1.5 rounded-full bg-risk" />Outbound disabled</p></div>}
+        <button onClick={() => setAct((x) => !x)} aria-expanded={act} title={wide ? undefined : "Activity"} className="flex h-8 w-full items-center gap-2 rounded-[6px] px-1.5 text-fg3 hover:bg-hover hover:text-fg"><span className="flex w-5 justify-center"><I.clock /></span>{wide && <span>Activity</span>}</button>
+        {wide && <p className="px-1.5 pt-1 text-[11px] leading-snug text-fg3">Unofficial candidate work. Not affiliated with Proofline.</p>}
+      </div>
     </div>
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-bg">
-      <aside className={`no-print hidden shrink-0 transition-[width] duration-150 lg:block ${collapsed ? "w-[52px]" : "w-[232px]"}`}>{nav(!collapsed)}</aside>
+    <div className="flex h-dvh overflow-hidden bg-panel">
+      <aside className={`no-print hidden shrink-0 border-r border-line bg-bg transition-[width] duration-150 lg:block ${collapsed ? "w-[52px]" : "w-[224px]"}`}>{nav(!collapsed)}</aside>
       {mobile && <div className="no-print fixed inset-0 z-50 lg:hidden"><button aria-label="Close menu" className="fade absolute inset-0" style={{ background: "var(--overlay)" }} onClick={() => setMobile(false)} /><aside className="drawer-in relative h-full w-[260px] bg-bg" style={{ boxShadow: "var(--shadow)" }}>{nav(true)}</aside></div>}
 
-      <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-line bg-panel lg:rounded-[10px] lg:border">
-          <header className="no-print flex h-11 shrink-0 items-center gap-2 border-b border-line px-3">
-            <button onClick={() => (window.innerWidth < 1024 ? setMobile(true) : side())} aria-label="Menu" aria-controls="nav" title="Toggle sidebar  [" className="flex h-7 w-7 items-center justify-center rounded-[6px] text-fg2 hover:bg-hover hover:text-fg"><span className="lg:hidden"><I.menu /></span><span className="hidden lg:block"><I.panel /></span></button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <header className={`no-print h-11 shrink-0 items-center gap-2 border-b border-line px-3 ${OWN_BAR.includes(path) ? "hidden" : "flex"}`}>
+            <button onClick={() => window.dispatchEvent(new Event("reveng:menu"))} aria-label="Menu" aria-controls="nav" title="Toggle sidebar  [" className="flex h-7 w-7 items-center justify-center rounded-[6px] text-fg2 hover:bg-hover hover:text-fg"><span className="lg:hidden"><I.menu /></span><span className="hidden lg:block"><I.panel /></span></button>
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
               <Link href={dest.href} className={kid && dest.kids.length > 1 ? "text-fg2 hover:text-fg" : "font-medium"}>{dest.label}</Link>
               {kid && dest.kids.length > 1 && <><I.right size={11} className="text-fg3" /><span className="truncate font-medium">{kid.label}</span></>}
@@ -162,6 +160,20 @@ function Inner({ children }: { children: React.ReactNode }) {
       </div>
       {envInfo && !envInfo.durable && <span className="sr-only">Storage is not durable on this host.</span>}
     </div>
+  );
+}
+/** The top bar a board or list screen draws for itself: title, count, filters on the left; view controls and the create action on the right. */
+export function PageBar({ title, count, left, right }: { title: string; count?: number; left?: React.ReactNode; right?: React.ReactNode }) {
+  const { env } = useDb();
+  return (
+    <header className="no-print flex h-12 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-5">
+      <button onClick={() => window.dispatchEvent(new Event("reveng:menu"))} aria-label="Menu" className="-ml-1 flex h-7 w-7 items-center justify-center rounded-[6px] text-fg3 hover:bg-hover hover:text-fg"><span className="lg:hidden"><I.menu /></span><span className="hidden lg:block"><I.panel /></span></button>
+      <h1 className="text-[13.5px] font-medium">{title}</h1>
+      {count !== undefined && <span className="num text-[12.5px] text-fg3">{count}</span>}
+      {env === "demo" && <span className="rounded-[5px] bg-warnsoft px-1.5 py-0.5 text-[11px] text-warn">Simulated</span>}
+      {left}
+      <div className="ml-auto flex items-center gap-1.5">{right}</div>
+    </header>
   );
 }
 export function Shell({ children }: { children: React.ReactNode }) { return <CommandProvider><Inner>{children}</Inner></CommandProvider>; }

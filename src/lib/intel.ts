@@ -1,5 +1,6 @@
 import type { Basis, Mission, MissionScan } from "./types";
-import type { Db } from "./types";
+import type { Db, Workspace } from "./types";
+import { fit } from "./scan";
 import type { ScanStep } from "./scan";
 
 /** Client helper: run the repository scan and report each step as the server reads real data. */
@@ -76,4 +77,44 @@ export function outreachDraft(m: Mission): { subject: string; body: string } {
     `[your name]`,
   ].join("\n");
   return { subject, body };
+}
+
+export const STAGES = ["Research", "Qualified", "Engaged", "Evaluating", "Commercial decision", "Adopted"] as const;
+export type Stage = (typeof STAGES)[number];
+/**
+ * The lifecycle stage an account has actually reached, from recorded facts only:
+ * a won deal, an open commercial case, an active evaluation, a logged conversation, or a rule-based fit.
+ * A draft evaluation moves nothing, and nothing here can be set by hand.
+ */
+export function stageOf(m: Mission, ws: Workspace): Stage {
+  const deal = ws.deals.find((d) => d.missionId === m.id), room = ws.rooms.find((r) => r.missionId === m.id);
+  if (deal?.stage === "won" || m.status === "adopted") return "Adopted";
+  if (deal && deal.stage !== "no case yet" && deal.stage !== "lost") return "Commercial decision";
+  if (room && room.status !== "draft") return "Evaluating";
+  if (m.log.length > 0 || m.status === "discovery") return "Engaged";
+  if (m.scan && fit(m.scan).tone === "go") return "Qualified";
+  return "Research";
+}
+/** One technical signal for a card: the most telling thing that was read. */
+export function headline(m: Mission): { icon: "box" | "hex" | "layers" | "doc"; label: string } {
+  const s = m.scan; if (!s) return { icon: "doc", label: m.basis === "simulated" ? "Simulated" : "Not scanned" };
+  const fam = (f: string) => s.families.find(([k]) => k === f)?.[1] ?? 0;
+  if (fam("ecs")) return { icon: "box", label: `ECS · ${fam("ecs")}` };
+  if (fam("eks")) return { icon: "hex", label: `EKS · ${fam("eks")}` };
+  if (s.tfFiles) return { icon: "layers", label: `Terraform · ${s.tfFiles}` };
+  return { icon: "doc", label: "No Terraform" };
+}
+/** Technology present, as small icons with labels. Only what was read. */
+export function tech(m: { scan?: MissionScan }): { icon: "layers" | "branch" | "box" | "hex" | "db" | "bolt" | "cloud"; label: string }[] {
+  const s = m.scan; if (!s) return [];
+  const fam = (f: string) => s.families.find(([k]) => k === f)?.[1] ?? 0;
+  const out: ReturnType<typeof tech> = [];
+  if (s.tfFiles) out.push({ icon: "layers", label: `Terraform, ${s.tfFiles} files` });
+  if (s.workflows) out.push({ icon: "branch", label: `GitHub Actions, ${s.workflows} workflows` });
+  if (fam("ecs")) out.push({ icon: "box", label: `AWS ECS, ${fam("ecs")} resources` });
+  if (fam("eks")) out.push({ icon: "hex", label: `AWS EKS, ${fam("eks")} resources` });
+  if (fam("rds") + fam("db") + fam("elasticache") + fam("dynamodb")) out.push({ icon: "db", label: "Managed databases" });
+  if (fam("lambda")) out.push({ icon: "bolt", label: "AWS Lambda" });
+  if (s.otherClouds?.length) out.push({ icon: "cloud", label: s.otherClouds.map(([c]) => (c === "google" ? "Google Cloud" : "Azure")).join(", ") });
+  return out;
 }

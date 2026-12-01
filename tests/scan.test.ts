@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ScanError, fit, missionFromScan, missionIdFor, parseRepo, parseTerraform, parseWorkflow, scanRepo } from "@/lib/scan";
 import { applyMutation } from "@/lib/reducer";
+import { STAGES, headline, stageOf } from "@/lib/intel";
 import { buildSeed } from "@/lib/seed";
 
 /** A fake GitHub: enough of the REST API and raw file host to exercise the scanner offline. */
@@ -108,5 +109,29 @@ describe("automatic repository scan", () => {
     expect(db.live.missions.every((m) => m.scan?.source === "dataset" && m.scan.tfFiles > 0)).toBe(true);
     expect(db.demo.missions.find((m) => m.id === "sim-orders")!.scan).toBeUndefined();
     expect(db.live.missions.map((m) => fit(m.scan!).label)).toEqual(["Documented path", "EKS: not read today", "EKS: not read today"]);
+  });
+});
+
+describe("pipeline stage is derived from recorded facts, never set by hand", () => {
+  const db = buildSeed();
+  const stage = (ws: typeof db.live, id: string) => stageOf(ws.missions.find((m) => m.id === id)!, ws);
+  it("places the live accounts where the evidence puts them: a draft evaluation moves nothing", () => {
+    expect(stage(db.live, "fleetdm-fleet")).toBe("Qualified");
+    expect(db.live.rooms[0].status).toBe("draft");
+    expect(db.live.missions.filter((m) => m.id !== "fleetdm-fleet").map((m) => stageOf(m, db.live))).toEqual(["Research", "Research"]);
+  });
+  it("advances only when something real is recorded", () => {
+    const id = "fleetdm-fleet";
+    const talked = applyMutation(db, { type: "sub.add", env: "live", collection: "missions", id, list: "log", item: { id: "l1", at: "2026-12-01T00:00:00Z", text: "Spoke to their platform lead" } });
+    expect(stage(talked.live, id)).toBe("Engaged");
+    const active = applyMutation(talked, { type: "patch", env: "live", collection: "rooms", id: db.live.rooms[0].id, patch: { status: "active" } });
+    expect(stage(active.live, id)).toBe("Evaluating");
+    expect(STAGES).toEqual(["Research", "Qualified", "Engaged", "Evaluating", "Commercial decision", "Adopted"]);
+  });
+  it("puts the simulated account at the stage its simulated deal has reached, and gives every card one signal", () => {
+    const sim = db.demo.missions.find((m) => m.id === "sim-orders")!;
+    expect(["Commercial decision", "Adopted"]).toContain(stageOf(sim, db.demo));
+    expect(headline(db.live.missions[0]).label).toMatch(/^ECS · \d+$/);
+    expect(headline(sim).label).toBe("Simulated");
   });
 });
