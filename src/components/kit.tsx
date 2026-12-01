@@ -56,12 +56,12 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: { value
 
 export function Ring({ value, size = 64, label, tone = "go" }: { value: number; size?: number; label?: string; tone?: "go" | "risk" | "muted" }) {
   const r = size / 2 - 5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, value));
-  const col = tone === "risk" ? "#ac422f" : tone === "muted" ? "#9a989c" : "#1b6b45";
+  const col = tone === "risk" ? "var(--risk)" : tone === "muted" ? "var(--text-3)" : "var(--accent)";
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label ?? "Progress"}: ${Math.round(v)} percent`}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eeece9" strokeWidth="5" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--hover)" strokeWidth="5" />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (c * v) / 100} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: "stroke-dashoffset 300ms ease-out" }} />
-      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="font-display" fontSize={size * 0.3} fontWeight="600" fill="#27272c">{Math.round(v)}</text>
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="font-display" fontSize={size * 0.3} fontWeight="600" fill="var(--text)">{Math.round(v)}</text>
     </svg>
   );
 }

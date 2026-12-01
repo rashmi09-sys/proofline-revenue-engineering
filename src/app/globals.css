@@ -4,8 +4,8 @@
 
 /* Design system v4: dark-first, charcoal surfaces, one restrained indigo accent. Original; no third-party assets. */
 :root {
-  --bg: #1c1d21; --panel: #191a1d; --raised: #232428; --hover: #292a2f; --active: #2e2f36;
-  --line: #2a2b30; --line-2: #3a3b42;
+  --bg: #0e0f11; --panel: #141518; --raised: #1b1c20; --hover: #212227; --active: #27282e;
+  --line: #24252a; --line-2: #33343b;
   --text: #eeeef0; --text-2: #a2a3ad; --text-3: #6f707b;
   --accent: #8b93f0; --accent-solid: #5e6ad2; --accent-soft: rgba(110, 121, 230, 0.14);
   --risk: #eb6f73; --risk-soft: rgba(235, 111, 115, 0.12);
@@ -16,7 +16,7 @@
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #f7f7f8; --panel: #fbfbfc; --raised: #ffffff; --hover: #f0f0f3; --active: #e8e8ee;
+  --bg: #f1f1f4; --panel: #fbfbfc; --raised: #ffffff; --hover: #f0f0f3; --active: #e8e8ee;
   --line: #e7e7ec; --line-2: #d6d6de;
   --text: #1a1a1f; --text-2: #5f606b; --text-3: #8b8c98;
   --accent: #4f5bc9; --accent-solid: #5e6ad2; --accent-soft: rgba(94, 106, 210, 0.1);

@@ -29,14 +29,14 @@ export default function Thesis() {
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           <Card title="Opportunity map" action={<span>bubble size = strength of evidence</span>} pad={false}>
             <svg viewBox="0 0 520 300" className="w-full" role="img" aria-label="Segments by evaluation effort and fit with what ships today">
-              <rect x="40" y="16" width="230" height="130" fill="#e3f1e6" opacity="0.6" /><text x="50" y="34" fontSize="10" className="mono" fill="#1b6b45">START HERE</text>
-              {[1, 2, 3, 4, 5].map((i) => <g key={i}><line x1="40" x2="500" y1={Y(i)} y2={Y(i)} stroke="#eeece9" /><line y1="16" y2="270" x1={X(i)} x2={X(i)} stroke="#eeece9" /></g>)}
-              <text x="270" y="292" textAnchor="middle" fontSize="10.5" className="mono" fill="#626168">evaluation effort →</text>
-              <text x="14" y="150" textAnchor="middle" fontSize="10.5" className="mono" fill="#626168" transform="rotate(-90 14 150)">fit with what ships today →</text>
+              <rect x="40" y="16" width="230" height="130" fill="var(--accent-soft)" opacity="0.6" /><text x="50" y="34" fontSize="10" className="mono" fill="var(--accent)">START HERE</text>
+              {[1, 2, 3, 4, 5].map((i) => <g key={i}><line x1="40" x2="500" y1={Y(i)} y2={Y(i)} stroke="var(--hover)" /><line y1="16" y2="270" x1={X(i)} x2={X(i)} stroke="var(--hover)" /></g>)}
+              <text x="270" y="292" textAnchor="middle" fontSize="10.5" className="mono" fill="var(--text-2)">evaluation effort →</text>
+              <text x="14" y="150" textAnchor="middle" fontSize="10.5" className="mono" fill="var(--text-2)" transform="rotate(-90 14 150)">fit with what ships today →</text>
               {SEGMENTS.map((s) => { const on = s.id === open, hold = s.recommendation === "Hold"; return (
                 <g key={s.id} tabIndex={0} role="button" aria-label={`${s.name}: ${s.recommendation}`} aria-pressed={on} onClick={() => setOpen(s.id)} onKeyDown={(e) => e.key === "Enter" && setOpen(s.id)} className="cursor-pointer outline-none">
-                  <circle cx={X(s.complexity)} cy={Y(s.fit)} r={10 + s.evidenceStrength * 5} fill={hold ? "#f7e4df" : on ? "#0c3b26" : "#b8d545"} stroke={on ? "#27272c" : hold ? "#ac422f" : "#0c3b26"} strokeWidth={on ? 2.5 : 1} strokeDasharray={hold ? "3 3" : undefined} opacity={on ? 1 : 0.85} />
-                  <text x={X(s.complexity)} y={Y(s.fit) + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={on ? "#fff" : "#27272c"}>{s.rank}</text>
+                  <circle cx={X(s.complexity)} cy={Y(s.fit)} r={10 + s.evidenceStrength * 5} fill={hold ? "var(--risk-soft)" : on ? "var(--accent)" : "var(--accent-solid)"} stroke={on ? "var(--text)" : hold ? "var(--risk)" : "var(--accent)"} strokeWidth={on ? 2.5 : 1} strokeDasharray={hold ? "3 3" : undefined} opacity={on ? 1 : 0.85} />
+                  <text x={X(s.complexity)} y={Y(s.fit) + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={on ? "var(--raised)" : "var(--text)"}>{s.rank}</text>
                 </g>); })}
             </svg>
             <div className="flex flex-wrap gap-1.5 border-t border-line p-2.5">{SEGMENTS.map((s) => <button key={s.id} onClick={() => setOpen(s.id)} aria-pressed={s.id === open} className={`rounded-full border px-2.5 py-0.5 text-[12px] ${s.id === open ? "border-ink bg-solid text-white" : "border-line hover:border-ink/50"}`}><span className="mono mr-1">{s.rank}</span>{s.name}</button>)}</div>

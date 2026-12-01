@@ -8,7 +8,7 @@ import { INSPECTED } from "@/lib/sources";
 import { uid } from "@/lib/reducer";
 
 const W = 210, H = 50, GX = 270, GY = 92, P = 12;
-const ZONE = { customer: { fill: "#ffffff", stroke: "#1b6b45", label: "Yours" }, proofline: { fill: "#eeece9", stroke: "#27272c", label: "Proofline" }, provider: { fill: "#ffffff", stroke: "#626168", label: "Third party" } };
+const ZONE = { customer: { fill: "var(--raised)", stroke: "var(--accent)", label: "Yours" }, proofline: { fill: "var(--hover)", stroke: "var(--text)", label: "Proofline" }, provider: { fill: "var(--raised)", stroke: "var(--text-2)", label: "Third party" } };
 const Src = ({ url }: { url: string }) => <a className="mono break-all text-[11px] text-go underline decoration-go/30 underline-offset-2" href={url} target="_blank" rel="noreferrer noopener">{url.replace("https://", "")}</a>;
 
 export default function Trust() {
@@ -29,13 +29,13 @@ export default function Trust() {
         <Card title="Data flow" action={<span>click a box</span>} pad={false}>
           <div className="overflow-x-auto p-2">
             <svg viewBox={`0 0 ${P * 2 + 2 * GX + W} ${P * 2 + 2 * GY + H}`} style={{ minWidth: 600, width: "100%" }} role="group" aria-label="Data flow between your systems, Proofline and third parties">
-              <defs><marker id="tarr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#626168" /></marker></defs>
+              <defs><marker id="tarr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--text-2)" /></marker></defs>
               {TRUST_EDGES.map(([a, b, label], i) => { const A = pos(a), B = pos(b); const off = a === "control" && b === "github" ? 12 : 0; const x1 = A.x + (B.x > A.x ? W : B.x < A.x ? 0 : W / 2), y1 = A.y + (B.x === A.x ? (B.y > A.y ? H : 0) : H / 2 + off), x2 = B.x + (B.x > A.x ? 0 : B.x < A.x ? W : W / 2), y2 = B.y + (B.x === A.x ? (B.y > A.y ? 0 : H) : H / 2 + off); const on = a === sel || b === sel; return (
-                <g key={i}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={on ? "#0c3b26" : "#c9c5c0"} strokeWidth={on ? 2 : 1.1} className={on ? "flow" : ""} markerEnd="url(#tarr)" /><title>{label}</title></g>); })}
+                <g key={i}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={on ? "var(--accent)" : "var(--line-2)"} strokeWidth={on ? 2 : 1.1} className={on ? "flow" : ""} markerEnd="url(#tarr)" /><title>{label}</title></g>); })}
               {TRUST_NODES.map((n) => { const p = pos(n.id), z = ZONE[n.zone]; return (
                 <g key={n.id} role="button" tabIndex={0} aria-pressed={sel === n.id} aria-label={`${n.label}: ${n.sub}`} onClick={() => setSel(n.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel(n.id)} style={{ cursor: "pointer" }}>
-                  <rect x={p.x} y={p.y} width={W} height={H} rx="8" fill={sel === n.id ? "#e3f1e6" : z.fill} stroke={sel === n.id ? "#0c3b26" : z.stroke} strokeWidth={sel === n.id ? 2.2 : 1} strokeDasharray={n.zone === "provider" ? "4 3" : undefined} />
-                  <text x={p.x + 11} y={p.y + 21} fontSize="12.5" fontWeight="600" fill="#27272c">{n.label}</text><text x={p.x + 11} y={p.y + 37} className="mono" fontSize="9.5" fill="#626168">{n.sub}</text>
+                  <rect x={p.x} y={p.y} width={W} height={H} rx="8" fill={sel === n.id ? "var(--accent-soft)" : z.fill} stroke={sel === n.id ? "var(--accent)" : z.stroke} strokeWidth={sel === n.id ? 2.2 : 1} strokeDasharray={n.zone === "provider" ? "4 3" : undefined} />
+                  <text x={p.x + 11} y={p.y + 21} fontSize="12.5" fontWeight="600" fill="var(--text)">{n.label}</text><text x={p.x + 11} y={p.y + 37} className="mono" fontSize="9.5" fill="var(--text-2)">{n.sub}</text>
                 </g>); })}
             </svg>
           </div>

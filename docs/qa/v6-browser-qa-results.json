@@ -1,0 +1,472 @@
+{
+ "at": "2026-12-01T14:16:08.224Z",
+ "total": 93,
+ "failed": 0,
+ "results": [
+  {
+   "name": "desktop / renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /discover renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /engage renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /prove renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /prove/lab renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /convert renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /founder renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /playbook renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /founder/brief renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /thesis renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /experiments renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /missions renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /missions/fleetdm-fleet renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /clinic renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /rooms renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /rooms/room-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /trust renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /desk?d=deal-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /adoption renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /loop renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "desktop /sources renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet / renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /discover renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /engage renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /prove renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /prove/lab renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /convert renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /founder renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /playbook renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /founder/brief renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /thesis renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /experiments renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /missions renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /missions/fleetdm-fleet renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /clinic renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /rooms renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /rooms/room-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /trust renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /desk?d=deal-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /adoption renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /loop renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "tablet /sources renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile / renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /discover renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /engage renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /prove renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /prove/lab renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /convert renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /founder renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /playbook renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /founder/brief renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /thesis renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /experiments renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /missions renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /missions/fleetdm-fleet renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /clinic renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /rooms renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /rooms/room-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /trust renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /desk?d=deal-sim-orders renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /adoption renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /loop renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "mobile /sources renders without page overflow",
+   "pass": true,
+   "detail": "over=0"
+  },
+  {
+   "name": "/: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":38,\"aside\":0}"
+  },
+  {
+   "name": "/discover: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":172,\"aside\":0}"
+  },
+  {
+   "name": "/engage: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":50,\"aside\":0}"
+  },
+  {
+   "name": "/prove: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":22,\"aside\":0}"
+  },
+  {
+   "name": "/convert: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":28,\"aside\":0}"
+  },
+  {
+   "name": "/founder: no paragraph and no permanent side panel on the primary screen",
+   "pass": true,
+   "detail": "{\"para\":0,\"words\":47,\"aside\":0}"
+  },
+  {
+   "name": "six destinations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "command palette lists all 13 commands",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "palette analyses a repository live and opens the account",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "G then E goes to /engage",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "G then P goes to /prove",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "G then C goes to /convert",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "G then F goes to /founder",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "G then O goes to /",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "engage: three task kinds per active account, all To do",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "asking a question moves the task to In progress",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "outreach is an editable draft that cannot be sent",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "logging a real conversation completes outreach and adds a follow-up",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "the logged conversation moved Fleet to Engaged on the pipeline",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "prove: evaluations grouped by real status",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "an evaluation opens the lab with its criteria",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "lab finding is labelled simulated and the panel stays short",
+   "pass": true,
+   "detail": "128 words"
+  },
+  {
+   "name": "convert: the simulated case sits at its real stage and needs the founder",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a case opens pricing, ROI and proposal",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live convert invents no deals",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a decision opens its recommendation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "approving moves it to Resolved",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "live workspace still holds no simulated record",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no send endpoint exists",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors across the run",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -11,16 +11,16 @@ import { TOUR } from "@/lib/tour";
 type Dest = { id: string; label: string; icon: IconName; href: string; key: string; kids: { href: string; label: string }[] };
 export const DESTS: Dest[] = [
   { id: "overview", label: "Overview", icon: "overview", href: "/", key: "o", kids: [] },
-  { id: "discover", label: "Discover", icon: "discover", href: "/discover", key: "d", kids: [{ href: "/discover", label: "Accounts" }, { href: "/thesis", label: "Market thesis" }] },
-  { id: "engage", label: "Engage", icon: "engage", href: "/missions", key: "e", kids: [{ href: "/missions", label: "Missions" }] },
-  { id: "prove", label: "Prove", icon: "prove", href: "/prove", key: "p", kids: [{ href: "/prove", label: "Evaluation lab" }, { href: "/clinic", label: "Integration clinic" }, { href: "/rooms", label: "Decision rooms" }, { href: "/trust", label: "Trust center" }] },
-  { id: "convert", label: "Convert", icon: "convert", href: "/desk", key: "c", kids: [{ href: "/desk", label: "Commercial desk" }, { href: "/adoption", label: "Adoption" }, { href: "/loop", label: "Feedback loop" }] },
-  { id: "founder", label: "Founder", icon: "founder", href: "/founder", key: "f", kids: [{ href: "/founder", label: "Decisions" }, { href: "/playbook", label: "Roadmap" }, { href: "/experiments", label: "Experiments" }, { href: "/sources", label: "Sources" }] },
+  { id: "discover", label: "Discover", icon: "discover", href: "/discover", key: "d", kids: [{ href: "/discover", label: "Companies" }, { href: "/thesis", label: "Market thesis" }] },
+  { id: "engage", label: "Engage", icon: "engage", href: "/engage", key: "e", kids: [{ href: "/engage", label: "Tasks" }, { href: "/missions", label: "Account workspaces" }] },
+  { id: "prove", label: "Prove", icon: "prove", href: "/prove", key: "p", kids: [{ href: "/prove", label: "Evaluations" }, { href: "/prove/lab", label: "Evaluation lab" }, { href: "/clinic", label: "Integration clinic" }, { href: "/rooms", label: "Decision rooms" }, { href: "/trust", label: "Trust center" }] },
+  { id: "convert", label: "Convert", icon: "convert", href: "/convert", key: "c", kids: [{ href: "/convert", label: "Pipeline" }, { href: "/desk", label: "Commercial desk" }, { href: "/adoption", label: "Adoption" }, { href: "/loop", label: "Feedback loop" }] },
+  { id: "founder", label: "Founder", icon: "founder", href: "/founder", key: "f", kids: [{ href: "/founder", label: "Decisions" }, { href: "/playbook", label: "Roadmap" }, { href: "/founder/brief", label: "Weekly brief" }, { href: "/experiments", label: "Experiments" }, { href: "/sources", label: "Sources" }] },
 ];
-const FULL = ["/", "/discover", "/prove"]; // screens in the new system manage their own panels
-const OWN_BAR = ["/", "/discover"]; // and these draw their own top bar
+const FULL = ["/", "/discover", "/engage", "/prove", "/prove/lab", "/convert", "/founder"]; // screens in the new system manage their own panels
+const OWN_BAR = ["/", "/discover", "/engage", "/prove", "/convert", "/founder"]; // and these draw their own top bar
 const match = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
-export const destOf = (path: string) => DESTS.find((d) => d.kids.some((k) => match(path, k.href)) || match(path, d.href)) ?? (path.startsWith("/lab") ? DESTS[3] : DESTS[0]);
+export const destOf = (path: string) => DESTS.find((d) => d.kids.some((k) => k.href !== "/" && match(path, k.href)) || (d.href !== "/" && match(path, d.href))) ?? (path.startsWith("/lab") ? DESTS[3] : DESTS[0]);
 const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? "now" : m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
 const NOUN: Record<string, string> = { labRuns: "a simulation", missions: "an account", rooms: "an evaluation", deals: "a commercial case", cases: "a clinic case", orgs: "an organisation", decisions: "a founder decision", weekly: "the weekly log", feedback: "feedback", clusters: "a product priority", experiments: "an experiment", segments: "a segment verdict", milestones: "a milestone", secQuestions: "a security question" };
 /** An audit entry in plain words: "Ran a simulation", "Updated an evaluation". */
@@ -45,7 +45,7 @@ function Inner({ children }: { children: React.ReactNode }) {
   const [key, setKey] = useState(""); const [keyError, setKeyError] = useState("");
   const g = useRef(0);
   const dest = destOf(path);
-  const kid = dest.kids.find((k) => match(path, k.href));
+  const kid = dest.kids.find((k) => k.href === path) ?? [...dest.kids].sort((a, b) => b.href.length - a.href.length).find((k) => match(path, k.href));
 
   useEffect(() => { setMobile(false); setMenu(false); setAct(false); }, [path]);
   useEffect(() => { try { setCollapsed(localStorage.getItem("reveng.side") === "1"); setTheme(localStorage.getItem("reveng.theme") === "light" ? "light" : "dark"); const s = localStorage.getItem("reveng.tour"); setStep(s === null || s === "off" ? null : Number(s)); } catch { /* storage unavailable */ } }, []);
@@ -95,7 +95,7 @@ function Inner({ children }: { children: React.ReactNode }) {
             <Link href={d.href} title={wide ? undefined : d.label} aria-current={on && !kid ? "page" : undefined} className={`group flex h-8 items-center gap-2 rounded-[6px] px-1.5 transition-colors duration-100 ${on ? "bg-active text-fg" : "text-fg2 hover:bg-hover hover:text-fg"}`}>
               <span className="flex w-5 justify-center"><Ico /></span>{wide && <><span className="font-[450]">{d.label}</span><span className="ml-auto hidden gap-0.5 group-hover:flex"><span className="kbd">G</span><span className="kbd">{d.key.toUpperCase()}</span></span></>}
             </Link>
-            {wide && on && d.kids.length > 1 && <div className="my-0.5 ml-[18px] border-l border-line pl-2">{d.kids.map((k) => <Link key={k.href} href={k.href} aria-current={match(path, k.href) ? "page" : undefined} className={`flex h-7 items-center rounded-[6px] px-2 text-[12.5px] ${match(path, k.href) ? "text-fg" : "text-fg3 hover:bg-hover hover:text-fg"}`}>{k.label}</Link>)}</div>}
+            {wide && on && d.kids.length > 1 && <div className="my-0.5 ml-[18px] border-l border-line pl-2">{d.kids.map((k) => <Link key={k.href} href={k.href} aria-current={kid?.href === k.href ? "page" : undefined} className={`flex h-7 items-center rounded-[6px] px-2 text-[12.5px] ${kid?.href === k.href ? "text-fg" : "text-fg3 hover:bg-hover hover:text-fg"}`}>{k.label}</Link>)}</div>}
           </div>); })}
       </nav>
       <div className="relative px-2 pb-2">
@@ -107,12 +107,12 @@ function Inner({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-panel">
-      <aside className={`no-print hidden shrink-0 border-r border-line bg-bg transition-[width] duration-150 lg:block ${collapsed ? "w-[52px]" : "w-[224px]"}`}>{nav(!collapsed)}</aside>
+    <div className="flex h-dvh overflow-hidden bg-bg">
+      <aside className={`no-print hidden shrink-0 transition-[width] duration-150 lg:block ${collapsed ? "w-[52px]" : "w-[228px]"}`}>{nav(!collapsed)}</aside>
       {mobile && <div className="no-print fixed inset-0 z-50 lg:hidden"><button aria-label="Close menu" className="fade absolute inset-0" style={{ background: "var(--overlay)" }} onClick={() => setMobile(false)} /><aside className="drawer-in relative h-full w-[260px] bg-bg" style={{ boxShadow: "var(--shadow)" }}>{nav(true)}</aside></div>}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-line bg-panel lg:rounded-[10px] lg:border">
           <header className={`no-print h-11 shrink-0 items-center gap-2 border-b border-line px-3 ${OWN_BAR.includes(path) ? "hidden" : "flex"}`}>
             <button onClick={() => window.dispatchEvent(new Event("reveng:menu"))} aria-label="Menu" aria-controls="nav" title="Toggle sidebar  [" className="flex h-7 w-7 items-center justify-center rounded-[6px] text-fg2 hover:bg-hover hover:text-fg"><span className="lg:hidden"><I.menu /></span><span className="hidden lg:block"><I.panel /></span></button>
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">

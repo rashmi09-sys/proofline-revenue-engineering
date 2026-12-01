@@ -2,6 +2,25 @@
 
 Version 3, built 1 December 2026 by a candidate for Proofline's Founding GTM Lead role. Not a Proofline product; not reviewed or endorsed by Proofline.
 
+## Version 4: Linear and Raycast direction
+
+The whole application now runs in a dark-first shell with six destinations. Each destination opens on a board of compact cards; detail appears only when a record is clicked.
+
+| Destination | Primary screen | Opens |
+|---|---|---|
+| Overview | Pipeline board, Research to Adopted. Stage is derived from recorded facts and cannot be set by hand | Account drawer |
+| Discover | Compact company records: researched and not yet analysed | Account drawer, live analysis |
+| Engage | Task board derived from each account: decision owner, outreach, discovery, follow-up | Editable outreach draft, question checklist, committee |
+| Prove | Evaluations by status | The evaluation lab |
+| Convert | Commercial cases by deal stage | The commercial desk |
+| Founder | Decisions: pending, in progress, resolved | Recommendation, approve, defer, reject |
+
+Also new: a command palette (Ctrl or ⌘ K) with thirteen working commands, contextual actions and in-palette drafts; keyboard navigation (`G` then a letter, `[`, `/`, `X` to select); light mode; streamed progress while a repository is analysed.
+
+**Still in their earlier layouts**, restyled: clinic, decision room, trust, commercial desk, adoption, feedback loop, roadmap, thesis, experiments, sources, account workspace.
+
+**Not built:** the measured competitive-evaluation workspace (findings accepted, fixed, dismissed). It needs imported evidence; the lab's Compare tab shows only what Proofline's own pages attribute to each reviewer and says so.
+
 ## Added after version 3: automatic account research
 
 Missions are no longer limited to three hand-built accounts. Paste any public GitHub repository and the server reads it and builds the mission: topology, delivery path, recent infrastructure changes, a rule-based fit verdict, potential risks, proposed use case and next action. The Discover tab ranks 23 already-scanned repositories and builds any of them in one click. Details and limits are in the README.

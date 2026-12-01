@@ -9,7 +9,7 @@ Read `docs/status.md` first: it lists what is complete, simulated and blocked, a
 ```bash
 npm install
 npm run dev      # http://localhost:3000, opens on a three-minute walkthrough
-npm test         # 70 app tests and 7 contribution tests
+npm test         # 73 app tests and 7 contribution tests
 cp .env.example .env.local   # optional: every variable has a safe default
 npm run build && npm start
 ```
@@ -89,7 +89,11 @@ The **Discover** tab ranks the 23 dataset repositories that have no mission yet 
 
 ## Interface
 
-A console layout: left sidebar grouped Operate, Understand, Prove, Convert; Ctrl or ⌘ K opens a command palette over workspaces, accounts, lab scenarios, clinic cases and product priorities. Each page has one line of purpose and one primary action. Detail lives in drawers, tabs and tooltips; every statement keeps its basis label and source link there.
+Dark-first, with a light mode. Six destinations in a collapsible sidebar: Overview, Discover, Engage, Prove, Convert, Founder. Each opens on a board or list of compact records; clicking a record opens its detail in a drawer or a dedicated view.
+
+- **Command palette:** Ctrl or ⌘ K. Paste `owner/name` to analyse a repository; Tab on a company for its actions.
+- **Keyboard:** `G` then `O D E P C F` to move; `[` collapses the sidebar; `/` opens the palette; `X` selects a card; Ctrl or ⌘ Enter runs the lab.
+- **Pipeline stage** is derived (`stageOf` in `src/lib/intel.ts`): a draft evaluation moves nothing.
 
 ## Deploying
 
