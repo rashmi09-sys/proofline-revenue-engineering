@@ -407,5 +407,5 @@
    "note": ""
   }
  ],
- "judged": "Only one thing is judged so far: whether a finding names the defect the maintainers later fixed. The other findings have not been checked, so no count of valid findings or false positives is given."
+ "judged": "Two things, on different footing. Whether a finding names the defect the maintainers later fixed is checked against their fix. Every other finding has an AI-assisted verdict from reading the cited code; none of those has been confirmed by a human engineer or a maintainer."
 }

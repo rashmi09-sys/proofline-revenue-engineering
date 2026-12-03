@@ -33,7 +33,7 @@ tested = {r["reviewer"] for r in results if r["outcome"] != "none"}
 for r in B["reviewers"]:
     if r["id"] in tested: r["status"] = "tested"; r["why"] = "Installed on the three forks through its free route and run on the same pull requests, default settings"
 B["reviewers"][2]["why"] = "Its GitHub App is installed on the three forks, but set-up inside Greptile's own dashboard was never finished (it still asks to connect a code provider), so it reviewed nothing"
-B["judged"] = "Only one thing is judged so far: whether a finding names the defect the maintainers later fixed. The other findings have not been checked, so no count of valid findings or false positives is given."
+B["judged"] = "Two things, on different footing. Whether a finding names the defect the maintainers later fixed is checked against their fix. Every other finding has an AI-assisted verdict from reading the cited code; none of those has been confirmed by a human engineer or a maintainer."
 for c in B["cases"]:
     c["pullRequest"] = next(json.load(open(f))["pullRequest"] for f in glob.glob("data/benchmark/raw/*.json") if json.load(open(f))["case"] == c["id"])
     if c["id"] == "onyx-18125":
