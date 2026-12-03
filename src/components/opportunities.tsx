@@ -26,18 +26,18 @@ function Inner({ mode }: { mode: "why" | "convert" }) {
     <div className="flex h-full flex-col">
       <PageBar title={mode === "why" ? "Opportunities" : "Conversion plans"} count={list.length}
         left={<div role="tablist" aria-label="Fit" className="flex gap-1">{[["today", `Compatible today · ${data.items.filter((o) => o.group === "today").length}`], ["future", `Future market · ${data.items.filter((o) => o.group === "future").length}`]].map(([k, l]) => <button key={k} role="tab" aria-selected={tier === k} onClick={() => setTier(k)} className={`h-7 shrink-0 rounded-[6px] px-2.5 text-[12.5px] ${tier === k ? "bg-active text-fg" : "text-fg2 hover:bg-hover"}`}>{l}</button>)}</div>}
-        right={<span className="hidden text-[12px] text-fg3 sm:inline">Researched {data.builtAt} · public sources</span>} />
+        right={<span className="hidden text-[12px] text-fg3 sm:inline">Public sources · {data.builtAt}</span>} />
       <ul className="min-h-0 flex-1 overflow-y-auto pb-24" aria-label="Opportunities">
         {list.map((o, i) => (
           <li key={o.id}><button onClick={() => router.replace(`${base}?o=${o.id}`)} aria-label={o.company} className="flex w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left hover:bg-hover sm:px-6">
             <span className="num w-5 shrink-0 text-[12px] text-fg3">{i + 1}</span><Logo name={o.company} repo={o.repo} size={20} />
             <span className="w-[120px] shrink-0 truncate font-[450] sm:w-[150px]">{o.company}</span>
             <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-fg2 sm:w-[150px]"><span className={`h-1.5 w-1.5 rounded-full ${TIER[o.tier].dot}`} /><span className="hidden sm:inline">{TIER[o.tier].label}</span></span>
-            <span className="hidden min-w-0 flex-1 truncate text-[12.5px] text-fg2 md:block">{o.group === "future" ? o.unlock : mode === "why" ? o.whyNow[0] : o.convert.split(" 3. ")[1] ?? o.convert}</span>
-            <span className="ml-auto hidden shrink-0 gap-1.5 lg:flex">{o.facts.reverts > 0 && <Tag>{o.facts.reverts} reverts</Tag>}{o.facts.infraCommits > 0 && <Tag>{o.facts.infraCommits} infra commits</Tag>}</span>
+            <span className="hidden min-w-0 flex-1 truncate text-[12.5px] text-fg2 md:block">{o.group === "future" ? (o.tier === "C" ? "Needs EKS support" : "Needs a runtime other than ECS") : mode === "why" ? o.signal : o.convert.match(/propose ([^)]+\))/)?.[1] ?? ""}</span>
+            <span className="ml-auto hidden shrink-0 gap-1.5 lg:flex">{o.facts.reverts > 0 && <Tag>{o.facts.reverts} {o.facts.reverts === 1 ? "revert" : "reverts"}</Tag>}{o.facts.infraCommits > 0 && <Tag>{o.facts.infraCommits} infra {o.facts.infraCommits === 1 ? "commit" : "commits"}</Tag>}</span>
             <I.chevron size={13} className="shrink-0 text-fg3" />
           </button></li>))}
-        <li className="px-4 py-3 text-[12px] text-fg3 sm:px-6">{tier === "future" ? "Not pursued today: each needs something Proofline does not offer yet. Open one to see what would unlock it. " : ""}Ranked by a fixed rule: {data.scoreRule}. No one here has been contacted.</li>
+        <li className="px-4 py-3 text-[12px] text-fg3 sm:px-6" title={data.scoreRule}>{tier === "future" ? "Parked until Proofline supports their set-up. " : "Ranked by ECS fit, infrastructure activity and reverts. "}No one has been contacted.</li>
       </ul>
       {cur && (
         <Side title={cur.company} kicker={<><span className={`h-1.5 w-1.5 rounded-full ${TIER[cur.tier].dot}`} />{cur.fit}</>} onClose={() => router.replace(base)}

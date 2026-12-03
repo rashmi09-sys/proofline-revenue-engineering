@@ -12,6 +12,7 @@
    "tier": "A",
    "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
    "score": 100,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 83,
     "ecs": 14,
@@ -105,6 +106,7 @@
    "tier": "B",
    "fit": "No AWS in this repository's Terraform: code review only",
    "score": 80,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 14,
     "ecs": 0,
@@ -174,6 +176,7 @@
    "tier": "A",
    "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
    "score": 74,
+   "signal": "Infrastructure changing fast",
    "facts": {
     "tfFiles": 268,
     "ecs": 19,
@@ -257,6 +260,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 70,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 49,
     "ecs": 0,
@@ -333,6 +337,7 @@
    "tier": "A",
    "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
    "score": 65,
+   "signal": "Infrastructure changing fast",
    "facts": {
     "tfFiles": 124,
     "ecs": 4,
@@ -416,6 +421,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 65,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 93,
     "ecs": 0,
@@ -485,6 +491,7 @@
    "tier": "B",
    "fit": "No AWS in this repository's Terraform: code review only",
    "score": 64,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 20,
     "ecs": 0,
@@ -561,6 +568,7 @@
    "tier": "A",
    "fit": "ECS on AWS; no Terraform workflow seen in this repository",
    "score": 64,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 11,
     "ecs": 14,
@@ -653,6 +661,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 59,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 119,
     "ecs": 0,
@@ -730,6 +739,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 59,
+   "signal": "Infrastructure changing fast",
    "facts": {
     "tfFiles": 24,
     "ecs": 0,
@@ -799,6 +809,7 @@
    "tier": "A",
    "fit": "ECS on AWS; no Terraform workflow seen in this repository",
    "score": 49,
+   "signal": "One recent revert",
    "facts": {
     "tfFiles": 9,
     "ecs": 6,
@@ -883,6 +894,7 @@
    "tier": "A",
    "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
    "score": 42,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 35,
     "ecs": 3,
@@ -963,6 +975,7 @@
    "tier": "A",
    "fit": "ECS on AWS; no Terraform workflow seen in this repository",
    "score": 40,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 7,
     "ecs": 4,
@@ -1039,6 +1052,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 35,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 9,
     "ecs": 0,
@@ -1112,6 +1126,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 31,
+   "signal": "Changes are being reverted",
    "facts": {
     "tfFiles": 21,
     "ecs": 0,
@@ -1176,6 +1191,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 26,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 17,
     "ecs": 0,
@@ -1239,6 +1255,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 24,
+   "signal": "One recent revert",
    "facts": {
     "tfFiles": 111,
     "ecs": 0,
@@ -1306,6 +1323,7 @@
    "tier": "B",
    "fit": "AWS, other runtime: code review today, environment checks unproven",
    "score": 23,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 469,
     "ecs": 0,
@@ -1369,6 +1387,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 20,
+   "signal": "Infrastructure changing fast",
    "facts": {
     "tfFiles": 21,
     "ecs": 0,
@@ -1432,6 +1451,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 19,
+   "signal": "One recent revert",
    "facts": {
     "tfFiles": 301,
     "ecs": 0,
@@ -1499,6 +1519,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 18,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 79,
     "ecs": 0,
@@ -1559,6 +1580,7 @@
    "tier": "C",
    "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
    "score": 11,
+   "signal": "No recent trigger",
    "facts": {
     "tfFiles": 252,
     "ecs": 0,

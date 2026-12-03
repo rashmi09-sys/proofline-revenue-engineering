@@ -86,7 +86,8 @@
     "base": "bench/langfuse-15160-base",
     "head": "bench/langfuse-15160-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8d47da12d..44a3fe1d4   # what the reviewer sees\ngit show 110a22bef   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8d47da12d..44a3fe1d4   # what the reviewer sees\ngit show 110a22bef   # the maintainers' fix",
+   "short": "Keyboard shortcut crashes on some key events"
   },
   {
    "id": "langfuse-15124",
@@ -113,7 +114,8 @@
     "base": "bench/langfuse-15124-base",
     "head": "bench/langfuse-15124-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 4cee6dafd..5ab8d48e7   # what the reviewer sees\ngit show a67660029   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 4cee6dafd..5ab8d48e7   # what the reviewer sees\ngit show a67660029   # the maintainers' fix",
+   "short": "API response change breaks open clients"
   },
   {
    "id": "langfuse-14717",
@@ -140,7 +142,8 @@
     "base": "bench/langfuse-14717-base",
     "head": "bench/langfuse-14717-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8f31d9f33..5a44dcf67   # what the reviewer sees\ngit show 32299eff8   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8f31d9f33..5a44dcf67   # what the reviewer sees\ngit show 32299eff8   # the maintainers' fix",
+   "short": "Access check hides newly written traces"
   },
   {
    "id": "fleet-55651",
@@ -167,7 +170,8 @@
     "base": "bench/fleet-55651-base",
     "head": "bench/fleet-55651-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff 0e33f36aa..935c9262f   # what the reviewer sees\ngit show a7e0745a6   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff 0e33f36aa..935c9262f   # what the reviewer sees\ngit show a7e0745a6   # the maintainers' fix",
+   "short": "Login handler signs users out during MFA"
   },
   {
    "id": "fleet-57039",
@@ -194,7 +198,8 @@
     "base": "bench/fleet-57039-base",
     "head": "bench/fleet-57039-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff d4fe802b0..3116fc74e   # what the reviewer sees\ngit show 25f8bf0e6   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff d4fe802b0..3116fc74e   # what the reviewer sees\ngit show 25f8bf0e6   # the maintainers' fix",
+   "short": "Removed Android apps are not uninstalled"
   },
   {
    "id": "onyx-18305",
@@ -221,7 +226,8 @@
     "base": "bench/onyx-18305-base",
     "head": "bench/onyx-18305-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff ee5f3bfc1..4e74b27cf   # what the reviewer sees\ngit show 2130ee854   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff ee5f3bfc1..4e74b27cf   # what the reviewer sees\ngit show 2130ee854   # the maintainers' fix",
+   "short": "Chat naming uses the wrong model"
   },
   {
    "id": "onyx-18125",
@@ -248,7 +254,8 @@
     "base": "bench/onyx-18125-base",
     "head": "bench/onyx-18125-head"
    },
-   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff be3c6d090..38b05bfb4   # what the reviewer sees\ngit show dfc7c98ed   # the maintainers' fix"
+   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff be3c6d090..38b05bfb4   # what the reviewer sees\ngit show dfc7c98ed   # the maintainers' fix",
+   "short": "Tool call returned as the final answer"
   }
  ],
  "results": [

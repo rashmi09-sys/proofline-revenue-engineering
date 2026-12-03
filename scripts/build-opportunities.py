@@ -56,8 +56,9 @@ for pid, s in S.items():
                     "Suggested criteria: (1) at least one finding the team fixes that their current review missed; (2) fewer than one in five findings dismissed as noise; (3) first review inside a day of installing.",
                     "Week 2 to 3: export what each reviewer found and what the team fixed, and import it under Prove → Imported results.",
                     "Week 4: review against the criteria with the budget holder. A criterion that is blocked stays blocked in the report."]
+    signal = "Changes are being reverted" if s["reverts"] >= 2 else "Infrastructure changing fast" if hc >= 15 else "One recent revert" if s["reverts"] else "No recent trigger"
     score = (40 if tier == "A" else 20 if tier == "B" else 5) + min(30, s["humanInfraCommits"]) + min(15, s["reverts"] * 3) + (15 if p["commits90d"] >= 1000 else 5 if p["commits90d"] >= 100 else 0)
-    out.append({"id": pid, "company": p["company"], "website": p["website"], "segment": p["segment"], "repo": repo, "repoUrl": url, "tier": tier, "fit": fit, "score": score,
+    out.append({"id": pid, "company": p["company"], "website": p["website"], "segment": p["segment"], "repo": repo, "repoUrl": url, "tier": tier, "fit": fit, "score": score, "signal": signal,
         "facts": {"tfFiles": p["tfFiles"], "ecs": ecs, "eks": eks, "applyWorkflows": applies, "commits90d": p["commits90d"], "authors90d": p["authors90d"], "infraCommits": s["humanInfraCommits"], "infraAuthors": s["humanInfraAuthors"], "botInfraCommits": s["botInfraCommits"], "reverts": s["reverts"], "scannedAt": p["observedAt"], "logReadAt": s["readAt"], "headSha": s["head"]},
         "why": need, "whyNow": now, "roles": roles, "group": "today" if tier == "A" else "future", "unlock": unlock, "strategy": strategy, "outreach": outreach, "evalPlan": evalPlan,
         "demo": demo, "demoChange": {"subject": ch["subject"], "url": chUrl} if ch else None, "convert": conv,

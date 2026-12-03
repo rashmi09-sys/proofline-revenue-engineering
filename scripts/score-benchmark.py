@@ -34,7 +34,9 @@ for r in B["reviewers"]:
     if r["id"] in tested: r["status"] = "tested"; r["why"] = "Installed on the three forks through its free route and run on the same pull requests, default settings"
 B["reviewers"][2]["why"] = "Its GitHub App is installed on the three forks, but set-up inside Greptile's own dashboard was never finished (it still asks to connect a code provider), so it reviewed nothing"
 B["judged"] = "Two things, on different footing. Whether a finding names the defect the maintainers later fixed is checked against their fix. Every other finding has an AI-assisted verdict from reading the cited code; none of those has been confirmed by a human engineer or a maintainer."
+SHORT = {"langfuse-15160": "Keyboard shortcut crashes on some key events", "langfuse-15124": "API response change breaks open clients", "langfuse-14717": "Access check hides newly written traces", "fleet-55651": "Login handler signs users out during MFA", "fleet-57039": "Removed Android apps are not uninstalled", "onyx-18305": "Chat naming uses the wrong model", "onyx-18125": "Tool call returned as the final answer"}
 for c in B["cases"]:
+    c["short"] = SHORT[c["id"]]
     c["pullRequest"] = next(json.load(open(f))["pullRequest"] for f in glob.glob("data/benchmark/raw/*.json") if json.load(open(f))["case"] == c["id"])
     if c["id"] == "onyx-18125":
         c["defect"] = "Providers that cannot take tool_choice=none get auto on the last step, but decoding still treats it as none: a tool call written as text becomes the final answer and the tool never runs."

@@ -26,37 +26,42 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => <
 
 function Inner() {
   const router = useRouter();
-  const id = useSearchParams().get("case");
+  const sp = useSearchParams();
+  const id = sp.get("case"), method = sp.get("method") === "1";
   const cur = data.cases.find((c) => c.id === id);
-  const cell = (caseId: string, reviewer: string) => { const r = results.find((x) => x.caseId === caseId && x.reviewer === reviewer); return !r ? <span className="text-fg3">Not tested</span> : r.outcome === "none" ? <span className="text-fg3">No review</span> : <span title={r.note}><span className={r.outcome === "hit" ? "font-medium text-ok" : "text-fg"}>{r.outcome === "hit" ? "Found it" : "Missed"}</span><span className="text-fg3"> · {r.findings} findings</span></span>; };
-  const tally = (rid: string) => { const rs = results.filter((r) => r.reviewer === rid && r.outcome !== "none"); return rs.length ? `${rs.filter((r) => r.outcome === "hit").length} of ${rs.length} found · ${rs.reduce((n, r) => n + r.findings, 0)} findings` : "Not tested"; };
+  const tested = data.reviewers.filter((r) => r.status === "tested"), untested = data.reviewers.filter((r) => r.status !== "tested");
+  const cell = (caseId: string, reviewer: string) => { const r = results.find((x) => x.caseId === caseId && x.reviewer === reviewer); return !r || r.outcome === "none" ? <span className="text-fg3">No review</span> : <span title={r.note}><span className={`inline-flex items-center gap-1.5 ${r.outcome === "hit" ? "font-medium text-ok" : "text-fg2"}`}><span className={`h-1.5 w-1.5 rounded-full ${r.outcome === "hit" ? "bg-ok" : "bg-fg3"}`} />{r.outcome === "hit" ? "Found" : "Missed"}</span></span>; };
   return (
     <div className="flex h-full flex-col">
-      <PageBar title="Reviewer benchmark" count={data.cases.length} right={<span className="hidden text-[12px] text-fg3 sm:inline">Measured {data.updatedAt} · raw output stored</span>} />
+      <PageBar title="Reviewer benchmark" count={data.cases.length} right={<button className={sideBtn} onClick={() => router.replace("/prove?method=1")}><I.doc size={12} />Method and limits</button>} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-5 sm:px-6">
-        <div className="mx-auto max-w-[1040px]">
-          <p className="max-w-[720px] text-fg2">Seven real defects from public projects. Each is a merged change that the maintainers later fixed, naming the change that caused it. Every reviewer sees the same pull request; the maintainers&apos; fix is the answer key. “Found it” means a finding named that defect.</p>
+        <div className="mx-auto max-w-[860px]">
+          <p className="text-fg2">Seven real bugs that maintainers later fixed. Each reviewer saw the same pull request.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">{tested.map((r) => { const x = RATES[r.id]; return (
+            <section key={r.id} aria-label={r.name} className="rounded-[10px] bg-raised/60 p-4 ring-1 ring-line"><h2 className="text-[13px] font-medium">{r.name}</h2>
+              <p className="mt-3 flex items-baseline gap-2"><span className="num text-[30px] font-medium leading-none">{x.knownDefectsFound}<span className="text-fg3"> / {x.casesReviewed}</span></span><span className="text-[12px] text-fg2">known bugs found</span></p>
+              <p className="mt-3 text-[12px] text-fg2">{x.findings} findings · {x.knownDefect + x.actionable} actionable · {x.falsePositive} false positive</p></section>); })}</div>
           <div className="mt-4 overflow-x-auto rounded-[10px] ring-1 ring-line">
-            <table className="w-full min-w-[760px] text-[13px]">
-              <thead><tr className="text-left text-[11.5px] text-fg3"><th className="px-4 py-2.5 font-normal">Case</th>{data.reviewers.map((r) => <th key={r.id} className="px-3 py-2.5 font-normal" title={r.why}>{r.name}</th>)}</tr></thead>
+            <table className="w-full text-[13px]">
+              <thead><tr className="text-left text-[11.5px] text-fg3"><th className="px-4 py-2.5 font-normal">Bug</th>{tested.map((r) => <th key={r.id} className="px-3 py-2.5 font-normal">{r.name}</th>)}</tr></thead>
               <tbody>{data.cases.map((c) => <tr key={c.id} className="cursor-pointer border-t border-line hover:bg-hover" onClick={() => router.replace(`/prove?case=${c.id}`)}>
-                <td className="px-4 py-2.5"><button className="text-left" aria-label={c.id}><span className="block font-[450]">{c.defect}</span><span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-fg3">{c.repo} #{c.introducing.pr}{c.kind === "cross-file" && <Tag>interaction</Tag>}</span></button></td>
-                {data.reviewers.map((r) => <td key={r.id} className="whitespace-nowrap px-3 py-2.5 text-[12.5px]">{cell(c.id, r.id)}</td>)}</tr>)}<tr className="border-t border-line2 text-[12.5px]"><td className="px-4 py-2.5 text-fg2">Known defects found</td>{data.reviewers.map((r) => <td key={r.id} className="whitespace-nowrap px-3 py-2.5">{tally(r.id)}</td>)}</tr></tbody>
+                <td className="px-4 py-2.5"><button className="text-left" aria-label={c.id}><span className="font-[450]">{c.short}</span><span className="ml-2 text-[11.5px] text-fg3">{c.repo.split("/")[1]} #{c.introducing.pr}</span></button></td>
+                {tested.map((r) => <td key={r.id} className="whitespace-nowrap px-3 py-2.5 text-[12.5px]">{cell(c.id, r.id)}</td>)}</tr>)}</tbody>
             </table>
           </div>
-          <h2 className="mt-7 text-[14px] font-medium">Audit of all {audit.items.length} findings</h2>
-          <p className="mt-1 max-w-[720px] text-[12.5px] text-warn">{audit.basis}</p>
-          <div className="mt-3 overflow-x-auto rounded-[10px] ring-1 ring-line">
-            <table className="w-full min-w-[560px] text-[13px]"><thead><tr className="text-left text-[11.5px] text-fg3"><th className="px-4 py-2.5 font-normal">Measure</th><th className="px-3 py-2.5 font-normal">Proofline</th><th className="px-3 py-2.5 font-normal">CodeRabbit</th></tr></thead>
-              <tbody>{AROWS.map(([label, hint, get]) => <tr key={label} className="border-t border-line" title={hint}><td className="px-4 py-2.5"><span className="block">{label}</span><span className="block text-[11.5px] text-fg3">{hint}</span></td><td className="num whitespace-nowrap px-3 py-2.5 align-top">{get(RATES.proofline)}</td><td className="num whitespace-nowrap px-3 py-2.5 align-top">{get(RATES.coderabbit)}</td></tr>)}</tbody></table>
-          </div>
-          <p className="mt-2 text-[12px] text-fg3">Open a case to read every finding, its verdict and the reason. Seven cases and two reviewers are too few to rank anyone.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <section className="rounded-[10px] p-4 ring-1 ring-line"><h2 className="text-[13px] font-medium">Reviewer status</h2><ul className="mt-2 space-y-2">{data.reviewers.map((r) => <li key={r.id} className="text-[12.5px]"><span className="font-[450]">{r.name}</span> <span className="text-fg3">· {r.status}</span><span className="block text-fg2">{r.why}. <A href={r.source}>{r.access}</A></span></li>)}</ul></section>
-            <section className="rounded-[10px] p-4 ring-1 ring-line"><h2 className="text-[13px] font-medium">How cases were chosen</h2><p className="mt-2 text-[12.5px] text-fg2">{data.selection}</p><h2 className="mt-4 text-[13px] font-medium">What is judged</h2><p className="mt-2 text-[12.5px] text-fg2">{data.judged}</p><h2 className="mt-4 text-[13px] font-medium">Limits</h2><ul className="mt-2 list-disc space-y-1 pl-4 text-[12.5px] text-fg2">{data.limits.map((l) => <li key={l}>{l}</li>)}</ul></section>
-          </div>
+          <p className="mt-3 text-[12px] text-fg3">Too few cases to rank anyone. Not tested: {untested.map((r) => r.name).join(", ")}. Verdicts on findings are AI-assisted.</p>
         </div>
       </div>
+      {method && (
+        <Side title="Method and limits" kicker={<>Measured {data.updatedAt} · raw output stored</>} onClose={() => router.replace("/prove")}>
+          <h3 className="text-[12px] text-fg3">How cases were chosen</h3><p className="mt-1 leading-relaxed">{data.selection}</p>
+          <h3 className="mt-4 text-[12px] text-fg3">What is judged</h3><p className="mt-1 leading-relaxed">{data.judged}</p>
+          <h3 className="mt-4 text-[12px] text-fg3">Audit of all {audit.items.length} findings</h3><p className="mt-1 text-[12.5px] text-warn">{audit.basis}</p>
+          <table className="mt-1 w-full text-[12.5px]"><thead><tr className="text-left text-fg3"><th className="py-1.5 font-normal">Measure</th><th className="py-1.5 font-normal">Proofline</th><th className="py-1.5 font-normal">CodeRabbit</th></tr></thead>
+            <tbody>{AROWS.map(([label, hint, get]) => <tr key={label} className="border-t border-line" title={hint}><td className="py-1.5 pr-2">{label}</td><td className="num whitespace-nowrap py-1.5 pr-2">{get(RATES.proofline)}</td><td className="num whitespace-nowrap py-1.5">{get(RATES.coderabbit)}</td></tr>)}</tbody></table>
+          <h3 className="mt-4 text-[12px] text-fg3">Limits</h3><ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">{data.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+          <h3 className="mt-4 text-[12px] text-fg3">Reviewer status</h3><ul className="mt-1 space-y-2">{data.reviewers.map((r) => <li key={r.id}><span className="font-[450]">{r.name}</span> <span className="text-fg3">· {r.status}</span><span className="block text-[12.5px] text-fg2">{r.why}. <A href={r.source}>{r.access}</A></span></li>)}</ul>
+        </Side>)}
       {cur && (
         <Side title={cur.defect} kicker={<>{cur.repo} · validated {cur.validated}</>} onClose={() => router.replace("/prove")}
           actions={<><a className={sideBtn} href={gh(cur.repo, cur.introducing.pr)} target="_blank" rel="noreferrer noopener"><I.external size={12} />Change #{cur.introducing.pr}</a><a className={sideBtn} href={gh(cur.repo, cur.fix.pr)} target="_blank" rel="noreferrer noopener"><I.check size={12} />Fix #{cur.fix.pr}</a></>}>
