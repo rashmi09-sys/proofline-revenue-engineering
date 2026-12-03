@@ -1,0 +1,255 @@
+{
+ "updatedAt": "2026-12-03",
+ "selection": "Every commit since 1 June 2026 in three public repositories whose description names the earlier change that caused the defect it fixes, where that earlier change is one merged commit. Chosen before any reviewer was run. Cases are never removed after results exist.",
+ "repos": [
+  "langfuse/langfuse",
+  "fleetdm/fleet",
+  "onyx-dot-app/onyx"
+ ],
+ "reviewers": [
+  {
+   "id": "proofline",
+   "name": "Proofline",
+   "status": "not tested",
+   "why": "Awaiting sign-up for the free month and GitHub App install on the three forks",
+   "access": "Free calendar month for eligible new organisations",
+   "source": "https://proofline.sh"
+  },
+  {
+   "id": "coderabbit",
+   "name": "CodeRabbit",
+   "status": "not tested",
+   "why": "Awaiting GitHub sign-in and install on the three forks",
+   "access": "Free on public repositories",
+   "source": "https://docs.coderabbit.ai/management/plans"
+  },
+  {
+   "id": "greptile",
+   "name": "Greptile",
+   "status": "not tested",
+   "why": "Awaiting sign-up for the free Starter plan",
+   "access": "Free Starter plan, 50 credits a month",
+   "source": "https://www.greptile.com/pricing"
+  },
+  {
+   "id": "bugbot",
+   "name": "Cursor Bugbot",
+   "status": "not tested",
+   "why": "Paid product. No purchases are made for this work",
+   "access": "Paid",
+   "source": "https://cursor.com/docs/account/pricing"
+  },
+  {
+   "id": "claude",
+   "name": "Claude Code Review",
+   "status": "not tested",
+   "why": "Team and Enterprise plans only, billed per review. No purchases are made for this work",
+   "access": "Paid plans only",
+   "source": "https://code.claude.com/docs/en/code-review"
+  }
+ ],
+ "scoring": [
+  "Hit: the finding names the defect the maintainers later fixed",
+  "Other valid finding: a real problem that is not the known defect",
+  "False positive: not a problem, judged against the code",
+  "Duplicate: repeats another finding in the same review",
+  "Miss: no hit on the case"
+ ],
+ "limits": [
+  "The fixes are public, so a reviewer with web access or recent training data could know them",
+  "Two cases are defects in how two changes interact; they are harder by nature and are marked",
+  "Seven cases can show what each reviewer catches. They cannot rank reviewers with confidence"
+ ],
+ "cases": [
+  {
+   "id": "langfuse-15160",
+   "repo": "langfuse/langfuse",
+   "introducing": {
+    "pr": 15160,
+    "commit": "44a3fe1d4",
+    "date": "2026-07-17",
+    "title": "feat(agent): Move main assistant entrypoint to from side-nav to top-nav"
+   },
+   "fix": {
+    "pr": 15235,
+    "commit": "110a22bef",
+    "date": "2026-07-21"
+   },
+   "defect": "Shortcut handler reads event.key without a guard; keydown events with no key throw a TypeError.",
+   "kind": "same-file",
+   "validated": "2026-12-03",
+   "validation": "The unguarded line was added by the introducing change and is the line the fix replaces.",
+   "base": "8d47da12d",
+   "fork": "rashmi09-sys/langfuse",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/langfuse-15160-base",
+    "head": "bench/langfuse-15160-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8d47da12d..44a3fe1d4   # what the reviewer sees\ngit show 110a22bef   # the maintainers' fix"
+  },
+  {
+   "id": "langfuse-15124",
+   "repo": "langfuse/langfuse",
+   "introducing": {
+    "pr": 15124,
+    "commit": "5ab8d48e7",
+    "date": "2026-07-15",
+    "title": "fix(sessions): bound trace-card I/O in the session detail view"
+   },
+   "fix": {
+    "pr": 15133,
+    "commit": "a67660029",
+    "date": "2026-07-16"
+   },
+   "defect": "An API procedure's return changed from an array to an object; client bundles built before the change crash during rollout.",
+   "kind": "same-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change wrapped the procedure's return in an object; the fix restores the bare array and says why.",
+   "base": "4cee6dafd",
+   "fork": "rashmi09-sys/langfuse",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/langfuse-15124-base",
+    "head": "bench/langfuse-15124-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 4cee6dafd..5ab8d48e7   # what the reviewer sees\ngit show a67660029   # the maintainers' fix"
+  },
+  {
+   "id": "langfuse-14717",
+   "repo": "langfuse/langfuse",
+   "introducing": {
+    "pr": 14717,
+    "commit": "5a44dcf67",
+    "date": "2026-07-02",
+    "title": "fix(web): allow public trace access in v4 events routes"
+   },
+   "fix": {
+    "pr": 15045,
+    "commit": "32299eff8",
+    "date": "2026-07-13"
+   },
+   "defect": "Detail endpoints routed through an access check that resolves traces from the legacy table; traces written only to the new tables return NOT_FOUND.",
+   "kind": "cross-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change moved three endpoints onto a trace-access procedure; the fix makes that access check fall back to the events table. The defect is in how the two interact.",
+   "base": "8f31d9f33",
+   "fork": "rashmi09-sys/langfuse",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/langfuse-14717-base",
+    "head": "bench/langfuse-14717-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/langfuse/langfuse && cd langfuse && git diff 8f31d9f33..5a44dcf67   # what the reviewer sees\ngit show 32299eff8   # the maintainers' fix"
+  },
+  {
+   "id": "fleet-55651",
+   "repo": "fleetdm/fleet",
+   "introducing": {
+    "pr": 55651,
+    "commit": "935c9262f",
+    "date": "2026-10-23",
+    "title": "Fleet UI: Redirect to login when the session expires"
+   },
+   "fix": {
+    "pr": 58520,
+    "commit": "a7e0745a6",
+    "date": "2026-11-12"
+   },
+   "defect": "A global 401 handler treats a rejected replay of a single-use MFA token as an expired session and signs the user out.",
+   "kind": "cross-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change added the 401 handling. The duplicate token submission existed before it; this change turned it into a sign-out. A reviewer could only catch it by knowing the MFA page.",
+   "base": "0e33f36aa",
+   "fork": "rashmi09-sys/fleet",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/fleet-55651-base",
+    "head": "bench/fleet-55651-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff 0e33f36aa..935c9262f   # what the reviewer sees\ngit show a7e0745a6   # the maintainers' fix"
+  },
+  {
+   "id": "fleet-57039",
+   "repo": "fleetdm/fleet",
+   "introducing": {
+    "pr": 57039,
+    "commit": "3116fc74e",
+    "date": "2026-11-02",
+    "title": "Android app reconciliation in cron job"
+   },
+   "fix": {
+    "pr": 57752,
+    "commit": "25f8bf0e6",
+    "date": "2026-11-09"
+   },
+   "defect": "Removed Android apps are only made unavailable, not uninstalled from the device.",
+   "kind": "same-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change created the reconciler and marks removals with the ordinary send flag; the fix adds a separate removal step. Large change: 41 files.",
+   "base": "d4fe802b0",
+   "fork": "rashmi09-sys/fleet",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/fleet-57039-base",
+    "head": "bench/fleet-57039-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/fleetdm/fleet && cd fleet && git diff d4fe802b0..3116fc74e   # what the reviewer sees\ngit show 25f8bf0e6   # the maintainers' fix"
+  },
+  {
+   "id": "onyx-18305",
+   "repo": "onyx-dot-app/onyx",
+   "introducing": {
+    "pr": 18305,
+    "commit": "4e74b27cf",
+    "date": "2026-11-21",
+    "title": "feat(chat): name a new chat in parallel with its first answer"
+   },
+   "fix": {
+    "pr": 18317,
+    "commit": "2130ee854",
+    "date": "2026-11-21"
+   },
+   "defect": "Chat naming uses the workspace default model instead of the model the user chose for the turn, so content can go to a different provider.",
+   "kind": "same-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change builds the naming model from the saved session override; the fix passes in the model chosen for the turn.",
+   "base": "ee5f3bfc1",
+   "fork": "rashmi09-sys/onyx",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/onyx-18305-base",
+    "head": "bench/onyx-18305-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff ee5f3bfc1..4e74b27cf   # what the reviewer sees\ngit show 2130ee854   # the maintainers' fix"
+  },
+  {
+   "id": "onyx-18125",
+   "repo": "onyx-dot-app/onyx",
+   "introducing": {
+    "pr": 18125,
+    "commit": "38b05bfb4",
+    "date": "2026-11-18",
+    "title": "fix(llm): keep tool definitions on the final step"
+   },
+   "fix": {
+    "pr": 18141,
+    "commit": "dfc7c98ed",
+    "date": "2026-11-19"
+   },
+   "defect": "Providers that cannot take tool_choice=none get auto on the last step; a tool call written as text is denied and costs an extra step.",
+   "kind": "same-file",
+   "validated": "2026-12-03",
+   "validation": "The introducing change keeps tools on the last step and sends auto to providers without none; the fix recovers tool calls written as text on that step.",
+   "base": "be3c6d090",
+   "fork": "rashmi09-sys/onyx",
+   "pullRequest": null,
+   "branches": {
+    "base": "bench/onyx-18125-base",
+    "head": "bench/onyx-18125-head"
+   },
+   "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff be3c6d090..38b05bfb4   # what the reviewer sees\ngit show dfc7c98ed   # the maintainers' fix"
+  }
+ ],
+ "results": []
+}

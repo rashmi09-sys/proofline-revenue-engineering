@@ -8,7 +8,7 @@ import { Card, Drawer, Frame, Ring, Tip } from "@/components/kit";
 import { CRITERION_STATES, PERSONAS, ROOM_STATUS, type CriterionState, type Room } from "@/lib/types";
 import { readiness, roomSummary } from "@/lib/rules";
 import { evaluationReport } from "@/lib/reports";
-import { CASES } from "@/lib/clinic";
+const CASES: { id: string; title: string }[] = [];
 import { uid } from "@/lib/reducer";
 
 const TILE: Record<CriterionState, string> = { unverified: "border-line bg-surface", passed: "border-go/50 bg-add/60", failed: "border-risk/50 bg-risk-soft/70", blocked: "border-risk/50 bg-risk-soft/40 hatch" };
@@ -91,7 +91,7 @@ export default function RoomPage() {
       </Drawer>
       <Drawer open={drawer === "blockers"} onClose={() => setDrawer(null)} title="Setup blockers" kicker={`${openB} open`}>
         {r.blockers.length === 0 && <p className="text-muted">None recorded.</p>}
-        <ul className="space-y-2">{r.blockers.map((b) => <li key={b.id} className="flex items-start gap-2"><input aria-label={`Resolved: ${b.text}`} type="checkbox" className="mt-1 accent-[#5e6ad2]" checked={b.resolved} onChange={(e) => sub("blockers", b.id, { resolved: e.target.checked }, e.target.checked ? "Blocker resolved" : "Blocker reopened")} /><span className={b.resolved ? "text-muted line-through" : ""}>{b.text}{b.caseId && <> · <Link href={`/clinic?c=${b.caseId}`} className="text-go underline decoration-go/30 underline-offset-2">clinic case</Link></>}</span></li>)}</ul>
+        <ul className="space-y-2">{r.blockers.map((b) => <li key={b.id} className="flex items-start gap-2"><input aria-label={`Resolved: ${b.text}`} type="checkbox" className="mt-1 accent-[#5e6ad2]" checked={b.resolved} onChange={(e) => sub("blockers", b.id, { resolved: e.target.checked }, e.target.checked ? "Blocker resolved" : "Blocker reopened")} /><span className={b.resolved ? "text-muted line-through" : ""}>{b.text}{b.caseId && <> · <Link href={"/trust"} className="text-go underline decoration-go/30 underline-offset-2">clinic case</Link></>}</span></li>)}</ul>
         <form className="no-print space-y-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const t = (f.elements.namedItem("bt") as HTMLInputElement), c = (f.elements.namedItem("bc") as HTMLSelectElement); if (!t.value.trim()) return; void add("blockers", { id: uid("b"), text: t.value.trim(), caseId: c.value, resolved: false }, "Blocker recorded"); t.value = ""; }}>
           <input name="bt" aria-label="New blocker" className={field} placeholder="What is stopping the evaluation" /><select name="bc" aria-label="Related clinic case" className={field}><option value="">No clinic case</option>{CASES.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select><Btn type="submit">Add blocker</Btn>
         </form>
@@ -103,7 +103,6 @@ export default function RoomPage() {
       <Drawer open={drawer === "evidence"} onClose={() => setDrawer(null)} title="Evidence collected" kicker={`${r.evidence.length} entries`} wide>
         <ol className="space-y-2.5 border-l border-line pl-3">{r.evidence.map((e) => <li key={e.id}><span className="mono text-[11px] text-muted">{day(e.at)}</span> <BasisTag basis={e.basis} /> {e.text}</li>)}</ol>
         <form className="no-print flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = e.currentTarget.elements.namedItem("evi") as HTMLInputElement; if (!t.value.trim()) return; void add("evidence", { id: uid("e"), at: new Date().toISOString(), text: t.value.trim(), basis: env === "demo" ? "simulated" : "customer" }, "Evidence recorded"); t.value = ""; }}><input name="evi" aria-label="New evidence" className={field} placeholder="What the customer saw or said" /><Btn type="submit">Add</Btn></form>
-        <p className="text-[12px] text-muted">Runs from the <Link href="/lab" className="text-go underline decoration-go/30 underline-offset-2">proof-of-value lab</Link> can be attached here. They are filed as simulated and never change a criterion.</p>
       </Drawer>
       <Drawer open={drawer === "report"} onClose={() => setDrawer(null)} title="Customer-ready report" kicker={s.verdict} wide>
         <div className="no-print flex gap-1.5"><Copy text={report} /><Download text={report} name={`evaluation-${r.id}.md`} /></div>

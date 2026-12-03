@@ -48,18 +48,6 @@ describe("reviewer comparison", () => {
     expect(new Set(many.findings.map((f) => f.reviewer)).size).toBe(LIMITS.reviewers);
     expect(parseImport(`pr,reviewer,outcome,file,title\n1,A,fixed,x,${"t".repeat(900)}`).findings[0].title).toHaveLength(LIMITS.field);
   });
-  it("keeps simulated comparisons out of the live workspace and labels them wherever they are quoted", () => {
-    const db = buildSeed(Date.parse("2026-12-03T00:00:00Z"));
-    expect(db.live.comparisons).toEqual([]);
-    const sim = db.demo.comparisons[0];
-    expect(sim.basis).toBe("simulated"); expect(sim.name + sim.source).toMatch(/Sample account|Invented/);
-    expect(new Set(sim.findings.map((f) => f.reviewer))).toEqual(new Set(["Proofline (simulated rows)", "Existing reviewer (simulated rows)"]));
-    expect(summaryText(sim)).toMatch(/^.*\nSIMULATED EXAMPLE\. Invented rows, not a measurement\./);
-    expect(checkComparison(sim as unknown as Record<string, unknown>)).toBeNull();
-    expect(() => applyMutation(db, { type: "add", env: "live", collection: "comparisons", item: { ...sim, id: "x" } as never })).toThrow(/Simulated records belong in the demo/);
-    // both reviewers have dismissed and uniquely fixed findings: the example is not one-sided
-    for (const r of summarise(sim).reviewers) { expect(r.dismissed).toBeGreaterThan(0); expect(r.uniqueFixed).toBeGreaterThan(0); }
-  });
   it("stores only well-formed comparisons and never lets imported rows be edited", () => {
     const db = buildSeed();
     const good: Comparison = { id: "c1", name: "n", source: "s", importedAt: "2026-12-03T00:00:00Z", basis: "customer", ...(({ findings, timings }) => ({ findings, timings }))(parseImport(CSV)) };

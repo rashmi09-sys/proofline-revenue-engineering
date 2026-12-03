@@ -33,7 +33,7 @@ const ROWS: { label: string; hint: string; get: (r: ReviewerStats) => string; st
 ];
 
 function Inner() {
-  const { ws, env, setEnv, adopt, mutate, notify } = useDb();
+  const { ws, env, adopt, mutate, notify } = useDb();
   const router = useRouter();
   const want = useSearchParams().get("c");
   const [importing, setImporting] = useState(false);
@@ -74,7 +74,7 @@ function Inner() {
           <div className="mx-auto mt-[12vh] max-w-[440px] text-center">
             <p className="text-[15px] font-medium">No measured comparison yet</p>
             <p className="mt-1.5 text-fg2">Run Proofline and the customer&apos;s current reviewer on the same pull requests, export what each found and what the team did with it, and import it here.</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2"><button className={`${sideBtn} !border-transparent bg-accent !text-white`} onClick={() => setImporting(true)}><I.plus size={13} />Import results</button>{env === "live" && <button className={sideBtn} onClick={() => setEnv("demo")}>See a simulated example</button>}</div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2"><button className={`${sideBtn} !border-transparent bg-accent !text-white`} onClick={() => setImporting(true)}><I.plus size={13} />Import results</button><a className={sideBtn} href="/prove">See the benchmark cases</a></div>
             <p className="mt-4 text-[12px] text-fg3">Nothing is shown here until real results are imported.</p>
           </div>
         ) : (

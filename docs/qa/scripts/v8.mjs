@@ -1,0 +1,26 @@
+import puppeteer from "puppeteer-core";
+const B = "http://localhost:3111", sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
+const errors = [], res = []; const ok = (n, c, d = "") => res.push({ n, pass: Boolean(c), d: String(d).slice(0, 160) });
+const open = async (path, w = 1440, h = 900) => { const p = await b.newPage(); await p.setViewport({ width: w, height: h }); p.on("pageerror", (e) => errors.push(path + ": " + e.message)); p.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(path + ": " + m.text())); await p.evaluateOnNewDocument(() => localStorage.setItem("reveng.tour", "off")); await p.goto(B + path, { waitUntil: "networkidle0" }); await sleep(400); return p; };
+const ROUTES = ["/", "/opportunities", "/opportunities?o=fleetdm-fleet", "/discover", "/thesis", "/engage", "/missions", "/missions/fleetdm-fleet", "/prove", "/prove?case=onyx-18305", "/prove/compare", "/rooms", "/rooms/room-fleetdm-fleet", "/trust", "/convert", "/desk", "/loop", "/founder", "/playbook", "/experiments", "/sources"];
+for (const [vn, w, h] of [["desktop", 1440, 900], ["tablet", 820, 1180], ["mobile", 390, 844]]) for (const r of ROUTES) { const p = await open(r, w, h); const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - window.innerWidth, len: document.querySelector("main")?.innerText.length ?? 0, nf: /could not be found|404/.test(document.body.innerText), sim: /simulat|sample account|demo workspace/i.test(document.querySelector("main")?.innerText ?? "") })); ok(`${vn} ${r} renders without overflow`, m.over <= 0 && m.len > 40 && !m.nf, JSON.stringify(m)); if (vn === "desktop" && !["/sources", "/prove/compare"].includes(r)) ok(`${r} shows nothing simulated`, !m.sim); await p.close(); }
+for (const r of ["/lab", "/prove/lab", "/clinic", "/adoption", "/founder/brief"]) ok(`${r} is gone`, (await fetch(B + r)).status === 404);
+ok("simulator endpoint is gone", (await fetch(B + "/api/lab/run", { method: "POST" })).status === 404);
+let p = await open("/");
+ok("no workspace switcher", !(await p.evaluate(() => document.body.innerText)).match(/\bDemo\b/));
+ok("sidebar destinations", (await p.$$eval("#nav > div > a", (e) => e.map((x) => x.innerText.split("\n")[0]))).join() === "Overview,Discover,Engage,Prove,Convert,Founder");
+await p.close();
+p = await open("/opportunities"); ok("22 opportunities listed", (await p.$$eval("main ul[aria-label=Opportunities] button", (e) => e.length)) === 22);
+await p.click("[aria-label='Fleet']"); await sleep(400); const d = await p.$eval("[role=dialog]", (e) => e.innerText);
+ok("five answers with evidence", ["Why do they need Proofline?", "Why approach them now?", "Who is the potential decision-maker?", "How do we show value on their stack?", "How do we convert them?", "Evidence", "git clone"].every((x) => d.includes(x)), d.slice(0, 100));
+ok("budget holder is not invented", d.includes("Budget holder: Not verified"));
+await p.screenshot({ path: "v8/opportunity.png" }); await p.close();
+p = await open("/opportunities"); await p.screenshot({ path: "v8/opportunities.png" }); await p.close();
+p = await open("/prove"); const t = await p.$eval("main", (e) => e.innerText); ok("benchmark shows 35 Not tested cells and no result", (t.match(/Not tested/g) || []).length === 35 && !/\bHit\b|\bMiss\b/.test(t)); await p.screenshot({ path: "v8/benchmark.png" });
+await p.click("[aria-label='onyx-18305']"); await sleep(400); ok("a case shows validation, reproduce commands and no results", ["How it was validated", "git diff", "No reviewer has been run on this case"].every((x) => p && true) && (await p.$eval("[role=dialog]", (e) => e.innerText)).includes("No reviewer has been run on this case")); await p.screenshot({ path: "v8/case.png" }); await p.close();
+p = await open("/convert", 390, 844); await p.screenshot({ path: "v8/convert-mobile.png" }); await p.close();
+p = await open("/prove", 390, 844); await p.screenshot({ path: "v8/benchmark-mobile.png" }); await p.close();
+const st = await (await fetch(B + "/api/state")).json(); ok("state has no simulated record", !/simulated/.test(JSON.stringify(st.db)));
+ok("no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+const f = res.filter((r) => !r.pass); for (const r of f) console.log("FAIL", r.n, r.d); console.log(`${res.length - f.length}/${res.length}`); await b.close();

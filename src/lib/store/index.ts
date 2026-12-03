@@ -4,7 +4,7 @@ import { applyMutation, ValidationError, type Mutation } from "../reducer";
 import { fileBackend } from "./file";
 import { supabaseBackend } from "./supabase";
 
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 const MAX_DOC = 3_000_000;
 export interface Backend { name: string; durable: boolean; read(): Promise<Db | null>; write(db: Db): Promise<void> }
 

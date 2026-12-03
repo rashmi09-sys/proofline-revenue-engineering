@@ -1,0 +1,640 @@
+{
+ "fleetdm-fleet": {
+  "repo": "fleetdm/fleet",
+  "head": "1f8459cc6791de02e2c1858b9472c185f1d9bc33",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Luke Heath",
+    "commits": 9
+   },
+   {
+    "name": "George Karr",
+    "commits": 7
+   }
+  ],
+  "commitsInWindow": 3767,
+  "reverts": 9,
+  "revertExamples": [
+   {
+    "sha": "d781cf6c5",
+    "date": "2026-12-02",
+    "subject": "Revert lukeheath as it-and-security code owner and maintainer (#60610)"
+   },
+   {
+    "sha": "c56b4d166",
+    "date": "2026-12-02",
+    "subject": "Revert \"Delete policy membership in batches\""
+   },
+   {
+    "sha": "c6f9ae111",
+    "date": "2026-11-19",
+    "subject": "Revert \"Run gitops workflows from main on pull requests (#53059)\" (#59290)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 33,
+  "humanInfraAuthors": 10,
+  "botInfraCommits": 0
+ },
+ "onyx-dot-app-onyx": {
+  "repo": "onyx-dot-app/onyx",
+  "head": "bff7edc850e197284f9777b4c1b4c94a240c12ff",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Justin Tahara",
+    "commits": 33
+   },
+   {
+    "name": "roshan",
+    "commits": 6
+   }
+  ],
+  "commitsInWindow": 2571,
+  "reverts": 3,
+  "revertExamples": [
+   {
+    "sha": "73b7a808c",
+    "date": "2026-11-19",
+    "subject": "revert: \"feat(chat): one scroll controller for chat and Craft (#18166)\" (#18184)"
+   },
+   {
+    "sha": "c4f16cbcc",
+    "date": "2026-11-13",
+    "subject": "revert: widen answer tables and add a table copy button (#17623) (#17744)"
+   },
+   {
+    "sha": "f2cc303f5",
+    "date": "2026-09-21",
+    "subject": "revert: remove experimental search receipts from internal search responses (#14849) (#14938)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 51,
+  "humanInfraAuthors": 8,
+  "botInfraCommits": 2
+ },
+ "mattermost-mattermost-cloud-monitoring": {
+  "repo": "mattermost/mattermost-cloud-monitoring",
+  "head": "ee7e8e715de7ee9f1a0d565334a476c85aaff31f",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Angelos Kyratzakos",
+    "commits": 2
+   },
+   {
+    "name": "Andre Leite",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 4,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 3,
+  "humanInfraAuthors": 2,
+  "botInfraCommits": 0
+ },
+ "dfds-infrastructure-modules": {
+  "repo": "dfds/infrastructure-modules",
+  "head": "808c2b71af5a471b068c15af3c3df1b52eae0727",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Willi Carlsen",
+    "commits": 8
+   },
+   {
+    "name": "rifisdfds",
+    "commits": 2
+   }
+  ],
+  "commitsInWindow": 36,
+  "reverts": 1,
+  "revertExamples": [
+   {
+    "sha": "3e2025b",
+    "date": "2026-10-12",
+    "subject": "Revert \"Increase system reserved memory from 200Mi -> 400Mi (#2484)\" (#2485)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 11,
+  "humanInfraAuthors": 3,
+  "botInfraCommits": 5
+ },
+ "pbs-terraform-aws-ecs-service-module": {
+  "repo": "pbs/terraform-aws-ecs-service-module",
+  "head": "894fe1ffa9b02e97be313eaddba5ab1c2484f1ab",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Eduard Hirsch",
+    "commits": 10
+   },
+   {
+    "name": "mircea.mogos",
+    "commits": 8
+   }
+  ],
+  "commitsInWindow": 71,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 25,
+  "humanInfraAuthors": 5,
+  "botInfraCommits": 4
+ },
+ "camunda-camunda-deployment-references": {
+  "repo": "camunda/camunda-deployment-references",
+  "head": "1a8009d3dddcd3e2b7c5dfb492ca7bb377d7329c",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Leo",
+    "commits": 21
+   },
+   {
+    "name": "Marcel Dias",
+    "commits": 5
+   }
+  ],
+  "commitsInWindow": 212,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 29,
+  "humanInfraAuthors": 4,
+  "botInfraCommits": 21
+ },
+ "langfuse-langfuse-terraform-aws": {
+  "repo": "langfuse/langfuse-terraform-aws",
+  "head": "ed94c1446bfdf420ac710073a3aec842edcbbc2e",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Steffen Schmitz",
+    "commits": 5
+   },
+   {
+    "name": "Arvid Borglund",
+    "commits": 3
+   }
+  ],
+  "commitsInWindow": 38,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 15,
+  "humanInfraAuthors": 8,
+  "botInfraCommits": 15
+ },
+ "coder-coder": {
+  "repo": "coder/coder",
+  "head": "94f40c3a732eda3059ace9dcc981c18ab8f22c55",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Garrett Delfosse",
+    "commits": 2
+   },
+   {
+    "name": "Jakub Domeracki",
+    "commits": 2
+   }
+  ],
+  "commitsInWindow": 2222,
+  "reverts": 5,
+  "revertExamples": [
+   {
+    "sha": "255a9884",
+    "date": "2026-11-24",
+    "subject": "Revert \"docs: update Agent Relay docs for GA and v0.17.0\" (#32708)"
+   },
+   {
+    "sha": "6c6b6fef",
+    "date": "2026-09-29",
+    "subject": "revert(site/src/pages/AISettingsPage/SpendPage): restore provider, model, and client dropdowns (#30128)"
+   },
+   {
+    "sha": "d5fcd992",
+    "date": "2026-09-11",
+    "subject": "revert(coderd/database): purge identified terraform modules via dbpurge (#29234)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 15,
+  "humanInfraAuthors": 12,
+  "botInfraCommits": 4
+ },
+ "e2b-dev-infra": {
+  "repo": "e2b-dev/infra",
+  "head": "1ea8f44e736cfce0dd71f0502a3e561cb50467ee",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Shan Valleru",
+    "commits": 5
+   },
+   {
+    "name": "Joe Lombrozo",
+    "commits": 3
+   }
+  ],
+  "commitsInWindow": 1163,
+  "reverts": 1,
+  "revertExamples": [
+   {
+    "sha": "7e7168e",
+    "date": "2026-09-15",
+    "subject": "Revert \"fix(db): consolidate dashboard schema migrations\""
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 21,
+  "humanInfraAuthors": 9,
+  "botInfraCommits": 1
+ },
+ "qovery-engine": {
+  "repo": "qovery/engine",
+  "head": "77770f0ddc0d4e8be33024b34ec78cc6c47f49b3",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Pierre Gerbelot",
+    "commits": 4
+   },
+   {
+    "name": "Guillaume Dubroeucq",
+    "commits": 2
+   }
+  ],
+  "commitsInWindow": 148,
+  "reverts": 1,
+  "revertExamples": [
+   {
+    "sha": "cbc42de",
+    "date": "2026-09-23",
+    "subject": "Revert \"fix(QOV-2290): preserve Envoy compression on routes\""
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 11,
+  "humanInfraAuthors": 6,
+  "botInfraCommits": 0
+ },
+ "thoughtbot-flightdeck": {
+  "repo": "thoughtbot/flightdeck",
+  "head": "aa87efb0eb7e4c848056f5adbbc670fedfdea2b0",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Benjamin Valiente",
+    "commits": 3
+   },
+   {
+    "name": "Sabarish R",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 9,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 6,
+  "humanInfraAuthors": 4,
+  "botInfraCommits": 0
+ },
+ "2i2c-org-infrastructure": {
+  "repo": "2i2c-org/infrastructure",
+  "head": "815c674063241af7e67d8426a9105ee450005ab0",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Sean Morris",
+    "commits": 32
+   },
+   {
+    "name": "Georgiana Dolocan",
+    "commits": 22
+   }
+  ],
+  "commitsInWindow": 880,
+  "reverts": 15,
+  "revertExamples": [
+   {
+    "sha": "482a88e",
+    "date": "2026-11-30",
+    "subject": "Revert \"chore: update dev flake\""
+   },
+   {
+    "sha": "dbb77fc",
+    "date": "2026-11-23",
+    "subject": "Revert \"Pass --verbose to health checks in CI (#9532)\" (#9537)"
+   },
+   {
+    "sha": "192eaec",
+    "date": "2026-11-20",
+    "subject": "Revert \"feat: allow user more storage (#9506)\" (#9531)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 109,
+  "humanInfraAuthors": 11,
+  "botInfraCommits": 7
+ },
+ "giantswarm-giantswarm-aws-account-prerequisites": {
+  "repo": "giantswarm/giantswarm-aws-account-prerequisites",
+  "head": "df55049a61115c6ac544357d39eda0e87f6f1c07",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Andreas Sommer",
+    "commits": 5
+   },
+   {
+    "name": "Timo Derstappen",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 43,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 6,
+  "humanInfraAuthors": 2,
+  "botInfraCommits": 0
+ },
+ "materializeinc-materialize": {
+  "repo": "MaterializeInc/materialize",
+  "head": "55272e9b81789b25d39b38d56697ef4f467b24b6",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Dennis Felsing",
+    "commits": 5
+   },
+   {
+    "name": "G\u00e1bor E. G\u00e9vay",
+    "commits": 3
+   }
+  ],
+  "commitsInWindow": 1987,
+  "reverts": 5,
+  "revertExamples": [
+   {
+    "sha": "38bdfed3",
+    "date": "2026-12-02",
+    "subject": "Revert \"CLO-477: frontegg-auth: reject tokens lacking a required permission (#41084)\" (#41320)"
+   },
+   {
+    "sha": "0400fa08",
+    "date": "2026-10-26",
+    "subject": "Revert \"console: Pass org ID to the support page\" (#40039)"
+   },
+   {
+    "sha": "5c8c79f7",
+    "date": "2026-10-21",
+    "subject": "Revert \"environmentd: restart halts within the container (#40029)\" (#40061)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 14,
+  "humanInfraAuthors": 6,
+  "botInfraCommits": 150
+ },
+ "windmill-labs-windmill": {
+  "repo": "windmill-labs/windmill",
+  "head": "9eda2e1c0c44fb92dd1bcede4d225ae69a6ef96c",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Ruben Fiszel",
+    "commits": 2
+   },
+   {
+    "name": "Alexander Petric",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 1594,
+  "reverts": 2,
+  "revertExamples": [
+   {
+    "sha": "3936191f",
+    "date": "2026-09-29",
+    "subject": "Revert \"feat: add pull_batch to claim jobs for many waiting workers at once (\u2026\" (#11412)"
+   },
+   {
+    "sha": "787b7a6b",
+    "date": "2026-09-21",
+    "subject": "Revert \"feat(auth): 2 h login links and a click-to-sign-in page for emailed ones (#11203)\" (#11267)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 3,
+  "humanInfraAuthors": 2,
+  "botInfraCommits": 0
+ },
+ "nsbno-terraform-aws-ecs-service": {
+  "repo": "nsbno/terraform-aws-ecs-service",
+  "head": "90ac2174c1754ee41328a0d707cc0d909ecedc99",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Alizamin Jafarli",
+    "commits": 1
+   },
+   {
+    "name": "Isabelle Galleberg",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 2,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 2,
+  "humanInfraAuthors": 2,
+  "botInfraCommits": 0
+ },
+ "posthog-posthog": {
+  "repo": "PostHog/posthog",
+  "head": "476dbd9999788eff148672f1ffb3b7612b733815",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Frank Hamand",
+    "commits": 26
+   },
+   {
+    "name": "Rory Shanks",
+    "commits": 11
+   }
+  ],
+  "commitsInWindow": 24121,
+  "reverts": 12,
+  "revertExamples": [
+   {
+    "sha": "07741623a9",
+    "date": "2026-12-03",
+    "subject": "revert(cdp): remove message category support from code-sent emails (#146360)"
+   },
+   {
+    "sha": "42ceea3b51",
+    "date": "2026-12-02",
+    "subject": "revert(messaging): remove message category support from code-sent emails (#146365)"
+   },
+   {
+    "sha": "df5cb57278",
+    "date": "2026-11-19",
+    "subject": "revert: \"feat(data-warehouse): expose warehouse table ids on query_log\" (#138760)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 132,
+  "humanInfraAuthors": 36,
+  "botInfraCommits": 1
+ },
+ "dagster-io-dagster": {
+  "repo": "dagster-io/dagster",
+  "head": "c60ce26e7224f716d371c303826aa536f48d5a7f",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Dragos Pop",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 399,
+  "reverts": 1,
+  "revertExamples": [
+   {
+    "sha": "d21ac06",
+    "date": "2026-10-22",
+    "subject": "Revert \"Stop loading every materialization on the step stats query (DAG-299) (#27199)\" (#27407)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 1,
+  "humanInfraAuthors": 1,
+  "botInfraCommits": 0
+ },
+ "quickwit-oss-quickwit": {
+  "repo": "quickwit-oss/quickwit",
+  "head": "d9bd56ebeb9199d3e4d58f8d70d13209bdb2d5ea",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [],
+  "commitsInWindow": 166,
+  "reverts": 2,
+  "revertExamples": [
+   {
+    "sha": "aa68bff",
+    "date": "2026-11-24",
+    "subject": "Revert \"Revert \"Use Feuer Disk-Cache (#6962)\" (#7045)\" (#7053)"
+   },
+   {
+    "sha": "a434ece",
+    "date": "2026-11-19",
+    "subject": "Revert \"Use Feuer Disk-Cache (#6962)\" (#7045)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 0,
+  "humanInfraAuthors": 0,
+  "botInfraCommits": 1
+ },
+ "prefecthq-terraform-prefect-ecs-worker": {
+  "repo": "PrefectHQ/terraform-prefect-ecs-worker",
+  "head": "7ea4d468893138d6ae45cfa75564a6c16b771eae",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [],
+  "commitsInWindow": 4,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 0,
+  "humanInfraAuthors": 0,
+  "botInfraCommits": 1
+ },
+ "aptos-labs-aptos-core": {
+  "repo": "aptos-labs/aptos-core",
+  "head": "db5cfdcf6a248d6869e53c4ca973f62c8023f496",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "wqfish",
+    "commits": 5
+   },
+   {
+    "name": "Jon",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 456,
+  "reverts": 0,
+  "revertExamples": [],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 8,
+  "humanInfraAuthors": 4,
+  "botInfraCommits": 0
+ },
+ "lightdash-lightdash": {
+  "repo": "lightdash/lightdash",
+  "head": "25fcd63e11f5b0e4039d10d0f62dc47565632ded",
+  "readAt": "2026-12-03",
+  "window": "2026-08-25..2026-12-03",
+  "infraAuthors": [
+   {
+    "name": "Tatiana Inama",
+    "commits": 1
+   }
+  ],
+  "commitsInWindow": 6077,
+  "reverts": 6,
+  "revertExamples": [
+   {
+    "sha": "c1911af04",
+    "date": "2026-11-21",
+    "subject": "revert: restore the request path on the fetch analytics event (#33143)"
+   },
+   {
+    "sha": "52b857b1e",
+    "date": "2026-11-20",
+    "subject": "revert: embed rendered chart image in XLSX exports (#33044)"
+   },
+   {
+    "sha": "89d5eb7f1",
+    "date": "2026-11-13",
+    "subject": "Revert \"feat(explorer): redesign the explorer layout, field tree and loading states (#32518)\" (#32564)"
+   }
+  ],
+  "method": "git log --since=2026-08-25; reverts = commit subjects starting with 'Revert'; infraAuthors = human authors of commits touching *.tf, *.tfvars, *.hcl",
+  "humanInfraCommits": 0,
+  "humanInfraAuthors": 0,
+  "botInfraCommits": 0
+ }
+}

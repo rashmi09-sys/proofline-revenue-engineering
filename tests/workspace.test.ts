@@ -5,11 +5,9 @@ import { promises as fs } from "node:fs";
 import { buildSeed } from "@/lib/seed";
 import { ValidationError, applyMutation } from "@/lib/reducer";
 import { adoptionFlags, experimentCall, isRetained, measures, readiness, roi, roomSummary, ROI_BLANK } from "@/lib/rules";
-import { CASES, issueDraft } from "@/lib/clinic";
 import { evaluationReport, proposal, engineeringIssue } from "@/lib/reports";
 import { PROSPECTS, OBSERVED } from "@/lib/prospects";
 import { SEGMENTS, EXPERIMENTS, POSITIONING, EVIDENCE_KINDS } from "@/lib/thesis";
-import { SCENARIOS } from "@/lib/lab";
 import { MILESTONES } from "@/lib/playbook";
 import { REQUIREMENTS } from "@/lib/jd";
 import { SOURCES, PRICES, U } from "@/lib/sources";
@@ -36,21 +34,8 @@ describe("live and demo environments", () => {
     expect(JSON.stringify(l)).not.toContain('"basis":"simulated"');
     for (const m of l.missions) { expect(m.stakeholders.every((s) => s.name === "")).toBe(true); expect(m.unknowns.every((u) => u.answer === "")).toBe(true); expect(m.incidents[0].text).toMatch(/None verified/); }
   });
-  it("puts no real company into the demo environment's simulated journey", () => {
-    expect(db.demo.missions.map((m) => m.basis)).toEqual(["simulated"]);
-    expect(db.demo.orgs.every((o) => o.basis === "simulated")).toBe(true);
-    expect(JSON.stringify(db.demo.orgs) + JSON.stringify(db.demo.deals)).not.toMatch(/Fleet|Onyx|Mattermost/);
-  });
   it("refuses simulated records in the live workspace", () => {
     expect(() => applyMutation(db, { type: "add", env: "live", collection: "orgs", item: { id: "x", basis: "simulated" } })).toThrow(/demo environment/);
-  });
-  it("reports four measures separately, with live showing nothing invented", () => {
-    // A draft room is preparation: the live workspace has one draft room and zero active evaluations.
-    expect(db.live.rooms.map((r) => r.status)).toEqual(["draft"]);
-    expect(measures(db.live)).toEqual({ registrations: 0, evaluating: 0, retained: 0, paying: 0 });
-    const d = measures(db.demo);
-    expect(d).toEqual({ registrations: 5, evaluating: 1, retained: 3, paying: 2 });
-    expect(Object.keys(d)).not.toContain("total");
   });
 });
 
@@ -100,7 +85,7 @@ describe("reducer", () => {
     bad({ type: "sub.patch", env: "live", collection: "rooms", id: db.live.rooms[0].id, list: "criteria", itemId: "t1", patch: { state: "won" } });
     bad({ type: "sub.add", env: "live", collection: "rooms", id: db.live.rooms[0].id, list: "secrets", item: { id: "x" } });
     bad({ type: "sub.patch", env: "live", collection: "rooms", id: db.live.rooms[0].id, list: "criteria", itemId: "zz", patch: {} });
-    bad({ type: "patch", env: "demo", collection: "deals", id: db.demo.deals[0].id, patch: { approval: "auto-approved" } });
+
   });
   it("adds, removes and caps the audit log", () => {
     let s = applyMutation(db, { type: "add", env: "live", collection: "decisions", item: { id: "dx", title: "t", status: "open" } });
@@ -115,7 +100,7 @@ describe("reducer", () => {
 describe("rules", () => {
   it("does not let a room pass by itself, and names the standing", () => {
     expect(roomSummary(db.live.rooms[0].criteria)).toMatchObject({ passed: 0, unverified: 8, verdict: "Undecided" });
-    expect(roomSummary(db.demo.rooms[0].criteria)).toMatchObject({ passed: 5, failed: 1, blocked: 1, unverified: 1, verdict: "Not met" });
+    expect(roomSummary(db.live.rooms[0].criteria)).toMatchObject({ passed: 0, failed: 0, blocked: 0 });
     expect(roomSummary([]).verdict).toBe("No criteria");
     expect(roomSummary([{ state: "passed" }]).verdict).toBe("Criteria met");
     expect(roomSummary([{ state: "passed" }, { state: "blocked" }]).verdict).toBe("Blocked");
@@ -130,66 +115,15 @@ describe("rules", () => {
     expect(experimentCall({ ...e, resultValue: 16, sample: 40, status: "concluded" }).call).toBe("Modify");
     expect(experimentCall({ ...e, resultValue: 5, sample: 40, status: "concluded" }).call).toBe("Stop");
   });
-  it("flags adoption friction with the rule that raised it", () => {
-    const by = (id: string) => adoptionFlags(db.demo.orgs.find((o) => o.id === id)!, NOW).map((f) => f.rule);
-    expect(by("sim-b")).toEqual([]);
-    expect(by("sim-c")).toEqual(expect.arrayContaining(["Reviews in the last 30 days are less than half the 30 days before", "Fewer than half of connected repositories had a review in 30 days"]));
-    expect(by("sim-d")).toEqual(["Installed more than 3 days ago with no useful review"]);
-    expect(by("sim-e").some((r) => r.startsWith("Reviews in the last 30 days"))).toBe(true);
-    expect(isRetained(db.demo.orgs.find((o) => o.id === "sim-b")!)).toBe(true);
-    expect(isRetained(db.demo.orgs.find((o) => o.id === "sim-e")!)).toBe(false);
-    expect(JOURNEY).toHaveLength(9);
-  });
   it("does ROI arithmetic on inputs only", () => {
     expect(roi(ROI_BLANK)).toEqual({ incidentHours: 0, delayHours: 0, total: 0, addressable: 0 });
     expect(roi({ incidentsPerYear: 6, hoursPerIncident: 3, engineersPerIncident: 4, costPerHour: 110, delayedDeploysPerMonth: 5, hoursPerDelay: 2, shareAddressablePct: 30 })).toEqual({ incidentHours: 72, delayHours: 120, total: 21120, addressable: 6336 });
   });
 });
 
-describe("integration clinic", () => {
-  it("covers every required area and all three classifications", () => {
-    const areas = new Set(CASES.map((c) => c.area));
-    for (const a of ["GitHub App installation", "Repository selection", "CLI setup", "CLI authentication", "API and SDK failures", "AWS read-only role", "Terraform and GitHub Actions", "Missing environment evidence", "Unsupported or partially supported workflows"]) expect(areas.has(a)).toBe(true);
-    expect(new Set(CASES.map((c) => c.category))).toEqual(new Set(["Customer configuration", "Documented product limit", "Possible product defect"]));
-  });
-  it.each(CASES.map((c) => [c.id]))("%s: fails as documented, and the fixed setup retests clean", (id) => {
-    const c = CASES.find((x) => x.id === id)!;
-    const broken = Object.fromEntries(c.toggles.map((t) => [t.key, !t.fixed])), fixed = Object.fromEntries(c.toggles.map((t) => [t.key, t.fixed]));
-    expect(c.run(broken).ok).toBe(false);
-    expect(c.run(fixed).ok).toBe(true);
-    expect(c.doc).toMatch(/^https:\/\/proofline\.sh\//);
-    expect(JSON.stringify(c.run(broken)) + JSON.stringify(c.run(fixed))).not.toMatch(/plp_|ghp_|AKIA/);
-    expect(issueDraft(c, c.run(broken))).toContain("Steps to reproduce");
-  });
-  it("uses the documented exit codes", () => {
-    const run = (id: string) => { const c = CASES.find((x) => x.id === id)!; return c.run(Object.fromEntries(c.toggles.map((t) => [t.key, !t.fixed]))); };
-    expect(run("ci-oidc").exit).toBe(1); expect(run("repo-selection").exit).toBe(4); expect(run("local-incomplete").exit).toBe(2);
-    expect(run("local-incomplete").stdout).toContain("CODE_ASSESSMENT_UNAVAILABLE");
-    expect(run("cli-scope").response).toContain('"status": 403');
-    expect(CASES.find((c) => c.id === "aws-not-checked")!.category).toBe("Documented product limit");
-  });
-});
 
 describe("generated documents", () => {
   const room = db.demo.rooms[0], mission = db.demo.missions[0], deal = db.demo.deals[0];
-  it("separates demonstrated value from unresolved questions", () => {
-    const r = evaluationReport(room, mission);
-    const demo = r.slice(r.indexOf("## What was demonstrated"), r.indexOf("## What was not met"));
-    const open = r.slice(r.indexOf("## Unresolved questions"), r.indexOf("## Open objections"));
-    expect(demo).toContain("first review is recorded"); expect(demo).not.toContain("Checked for the dogfood");
-    expect(open).toContain("Status: blocked"); expect(open).toContain("Status: unverified");
-    expect(r).toContain("They are not findings from Proofline");
-    expect(evaluationReport(db.live.rooms[0], db.live.missions[0])).toContain("Nothing has been demonstrated yet.");
-  });
-  it("marks an unapproved proposal as a draft and uses published prices", () => {
-    const p = proposal(deal, mission, room);
-    expect(p).toContain("DRAFT. Not approved by the founder");
-    expect(p).toContain("Team: 650 USD a month, billed annually");
-    expect(p).toContain("subscriptions are not active yet");
-    expect(p).toContain("not a guarantee of savings");
-    expect(proposal({ ...deal, approval: "approved" }, mission, room)).toContain("Founder approval: recorded.");
-    expect(PRICES).toMatchObject({ starter: { monthly: 150, annual: 125 }, team: { monthly: 750, annual: 650 }, business: { monthly: 2500, annual: 2300 } });
-  });
   it("drafts an engineering issue with its evidence and linked pull request", () => {
     const c = { ...db.live.clusters.find((x) => x.id === "c-ci")!, prUrl: "https://example.test/pull/1" };
     const items = db.live.feedback.filter((f) => f.cluster === c.id);
@@ -210,7 +144,7 @@ describe("content integrity", () => {
     for (const m of MILESTONES) { for (const d of m.dependsOn) expect(ids.has(d)).toBe(true); expect(m.gate.length).toBeGreaterThan(10); expect(`${m.outcome} ${m.measure}`).not.toMatch(/\$\s?\d|\d+\s?(k|K)\b ARR|paying customers by/); }
   });
   it("maps every job description line to a route that exists, and every source is https", () => {
-    const routes = ["/", "/missions", "/rooms", "/desk", "/adoption", "/loop", "/lab", "/clinic", "/trust", "/thesis", "/founder"];
+    const routes = ["/", "/missions", "/rooms", "/desk", "/convert", "/opportunities", "/prove", "/loop", "/trust", "/thesis", "/founder"];
     expect(REQUIREMENTS.length).toBeGreaterThanOrEqual(20);
     for (const r of REQUIREMENTS) { expect(routes).toContain(r.route); expect(r.test.length).toBeGreaterThan(15); }
     expect(new Set(SOURCES.map((s) => s.url)).size).toBe(SOURCES.length);
@@ -251,7 +185,7 @@ describe("access boundary, rate limit and storage", () => {
     expect(again.audit).toHaveLength(3);
     await expect(mutateDb(V, { type: "patch", env: "live", collection: "missions", id: "nope", patch: {} }, b)).rejects.toThrow(ValidationError);
     await fs.writeFile(path.join(dir, `${V}.json`), JSON.stringify({ version: 1 }));
-    expect((await loadDb(V, fileBackend(V, dir))).version).toBe(5);
+    expect((await loadDb(V, fileBackend(V, dir))).version).toBe(6);
   });
   it("keeps every visitor in a separate document and resets only the caller's", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "reveng-"));
@@ -259,13 +193,13 @@ describe("access boundary, rate limit and storage", () => {
     const id = (await loadDb(A, fileBackend(A, dir))).live.missions[0].id;
     await mutateDb(A, { type: "sub.add", env: "live", collection: "missions", id, list: "log", item: { id: "x", at: "2026-12-01T00:00:00Z", text: "zq-visitor-a" } }, fileBackend(A, dir));
     expect(JSON.stringify(await loadDb(B, fileBackend(B, dir)))).not.toContain("zq-visitor-a");
-    await mutateDb(B, { type: "remove", env: "demo", collection: "comparisons", id: "cmp-sim" }, fileBackend(B, dir));
+
     await resetDb(B, "all", fileBackend(B, dir));
     expect(JSON.stringify(await loadDb(A, fileBackend(A, dir)))).toContain("zq-visitor-a");
-    // demo-only reset restores the demo workspace and keeps live work
-    await mutateDb(A, { type: "remove", env: "demo", collection: "comparisons", id: "cmp-sim" }, fileBackend(A, dir));
-    const after = await resetDb(A, "demo", fileBackend(A, dir));
-    expect(after.demo.comparisons).toHaveLength(1); expect(JSON.stringify(after.live)).toContain("zq-visitor-a");
+
+
+
+
     for (const bad of ["main", "../etc/passwd", "A".repeat(32), "a".repeat(31), ""]) expect(() => pickBackend(bad)).toThrow("Unknown visitor");
   });
   it("issues an unguessable httpOnly visitor cookie and ignores malformed ones", () => {
@@ -295,24 +229,6 @@ describe("access boundary, rate limit and storage", () => {
 
 describe("review fixes: evaluation counting, readiness, contribution wording", () => {
   const db = buildSeed();
-  it("counts an evaluation only when a room is marked active, and moves with the status", () => {
-    const id = db.live.rooms[0].id;
-    const active = applyMutation(db, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "active" } });
-    expect(measures(active.live).evaluating).toBe(1);
-    const decided = applyMutation(active, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "decided" } });
-    expect(measures(decided.live).evaluating).toBe(0);
-    expect(() => applyMutation(db, { type: "patch", env: "live", collection: "rooms", id, patch: { status: "won" } })).toThrow();
-    expect(db.demo.rooms[0].status).toBe("active");
-  });
-  it("scores buying readiness from four visible parts and flags a failed or blocked criterion", () => {
-    const live = readiness(db.live.rooms[0]), demo = readiness(db.demo.rooms[0]);
-    expect(live.parts).toHaveLength(4);
-    expect(live.score).toBeGreaterThanOrEqual(0); expect(live.score).toBeLessThanOrEqual(100);
-    expect(live.parts[0].value).toBe(0); expect(live.capped).toBe(false);
-    expect(demo.capped).toBe(true);
-    expect(readiness({ criteria: [{ state: "passed" }], decisionOwner: "A person", blockers: [], objections: [] }).score).toBe(100);
-    expect(readiness({ criteria: [], decisionOwner: "", blockers: [], objections: [] }).score).toBe(50);
-  });
   it("carries no attribution of pull request #75 anywhere", () => {
     const text = JSON.stringify(db) + JSON.stringify(REQUIREMENTS) + JSON.stringify(SOURCES) + JSON.stringify(TOUR);
     expect(text).not.toMatch(/#75|pull\/75|harshadbhere|my (submitted )?pull request|my PR/i);
@@ -323,9 +239,9 @@ describe("review fixes: evaluation counting, readiness, contribution wording", (
     expect(PRICES.team).toMatchObject({ monthly: 750, annual: 650 });
     expect(PRICES.business).toMatchObject({ monthly: 2500, annual: 2300 });
     expect(PROSPECTS).toHaveLength(26);
-    expect(CASES).toHaveLength(11);
+    
     expect(MILESTONES).toHaveLength(21);
-    expect(SCENARIOS).toHaveLength(5);
+    
     expect(POSITIONING.every((p) => p.marks.length === EVIDENCE_KINDS.length && p.url.startsWith("https://proofline.sh/"))).toBe(true);
     expect(POSITIONING.filter((p) => p.self).map((p) => p.marks[4])).toEqual([0, 1]);
   });

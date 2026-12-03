@@ -104,12 +104,6 @@ describe("automatic repository scan", () => {
     await expect(scanRepo("acme/shop", github(ECS, { status: 403, message: "API rate limit exceeded" }).f, "", NOW)).rejects.toThrow(/rate limit/);
     await expect(scanRepo("acme/shop", github(ECS, { status: 403, message: "blocked" }).f, "", NOW)).rejects.toThrow(/refused to serve/);
   });
-  it("gives every seeded mission a stored scan, and none to the simulated account", () => {
-    const db = buildSeed();
-    expect(db.live.missions.every((m) => m.scan?.source === "dataset" && m.scan.tfFiles > 0)).toBe(true);
-    expect(db.demo.missions.find((m) => m.id === "sim-orders")!.scan).toBeUndefined();
-    expect(db.live.missions.map((m) => fit(m.scan!).label)).toEqual(["Documented path", "EKS: not read today", "EKS: not read today"]);
-  });
 });
 
 describe("pipeline stage is derived from recorded facts, never set by hand", () => {
@@ -127,11 +121,5 @@ describe("pipeline stage is derived from recorded facts, never set by hand", () 
     const active = applyMutation(talked, { type: "patch", env: "live", collection: "rooms", id: db.live.rooms[0].id, patch: { status: "active" } });
     expect(stage(active.live, id)).toBe("Evaluating");
     expect(STAGES).toEqual(["Research", "Qualified", "Engaged", "Evaluating", "Commercial decision", "Adopted"]);
-  });
-  it("puts the simulated account at the stage its simulated deal has reached, and gives every card one signal", () => {
-    const sim = db.demo.missions.find((m) => m.id === "sim-orders")!;
-    expect(["Commercial decision", "Adopted"]).toContain(stageOf(sim, db.demo));
-    expect(headline(db.live.missions[0]).label).toMatch(/^ECS · \d+$/);
-    expect(headline(sim).label).toBe("Simulated");
   });
 });

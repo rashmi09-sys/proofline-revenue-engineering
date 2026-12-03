@@ -1,0 +1,1406 @@
+{
+ "builtAt": "2026-12-03",
+ "scoreRule": "40 if ECS on AWS (20 other AWS or none, 5 EKS) + human-authored infrastructure commits since 25 August (max 30) + 3 per revert (max 15) + 15 if over 1,000 commits in 90 days (5 if over 100)",
+ "items": [
+  {
+   "id": "fleetdm-fleet",
+   "company": "Fleet",
+   "website": "https://fleetdm.com",
+   "segment": "Software (device management)",
+   "repo": "fleetdm/fleet",
+   "repoUrl": "https://github.com/fleetdm/fleet",
+   "tier": "A",
+   "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
+   "score": 100,
+   "facts": {
+    "tfFiles": 83,
+    "ecs": 14,
+    "eks": 0,
+    "applyWorkflows": 6,
+    "commits90d": 3352,
+    "authors90d": 170,
+    "infraCommits": 33,
+    "infraAuthors": 10,
+    "botInfraCommits": 0,
+    "reverts": 9,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "1f8459cc6791de02e2c1858b9472c185f1d9bc33"
+   },
+   "why": "83 Terraform files with 14 ECS resources, and 6 workflows that run Terraform. 33 infrastructure commits by 10 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "9 reverts merged since 25 August, most recently \u201cRevert lukeheath as it-and-security code owner and maintainer (#60610)\u201d on 2026-12-02: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 33 human-authored commits since 25 August.",
+    "3,352 commits by 170 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Luke Heath",
+     "evidence": "9 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/fleetdm/fleet/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "George Karr",
+     "evidence": "7 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/fleetdm/fleet/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cStop SigNoz teardowns orphaning their EBS volumes (#58921)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": {
+    "subject": "Stop SigNoz teardowns orphaning their EBS volumes (#58921)",
+    "url": "https://github.com/fleetdm/fleet/pull/58921"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Business ($2,500 a month) at list price, sized on 170 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/fleetdm/fleet"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/fleetdm/fleet/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert d781cf6c5",
+     "url": "https://github.com/fleetdm/fleet/commit/d781cf6c5"
+    },
+    {
+     "label": "Revert c56b4d166",
+     "url": "https://github.com/fleetdm/fleet/commit/c56b4d166"
+    },
+    {
+     "label": "Revert c6f9ae111",
+     "url": "https://github.com/fleetdm/fleet/commit/c6f9ae111"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/fleetdm/fleet && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "posthog-posthog",
+   "company": "PostHog",
+   "website": "https://posthog.com",
+   "segment": "Software (product analytics)",
+   "repo": "PostHog/posthog",
+   "repoUrl": "https://github.com/PostHog/posthog",
+   "tier": "B",
+   "fit": "No AWS in this repository's Terraform: code review only",
+   "score": 80,
+   "facts": {
+    "tfFiles": 14,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 2,
+    "commits90d": 21752,
+    "authors90d": 207,
+    "infraCommits": 132,
+    "infraAuthors": 36,
+    "botInfraCommits": 1,
+    "reverts": 12,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "476dbd9999788eff148672f1ffb3b7612b733815"
+   },
+   "why": "14 Terraform files. 132 infrastructure commits by 36 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "12 reverts merged since 25 August, most recently \u201crevert(cdp): remove message category support from code-sent emails (#146360)\u201d on 2026-12-03: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 132 human-authored commits since 25 August.",
+    "21,752 commits by 207 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Frank Hamand",
+     "evidence": "26 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/PostHog/posthog/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Rory Shanks",
+     "evidence": "11 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/PostHog/posthog/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfeat(billing): send workflow repair alerts to Slack (#138009)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "feat(billing): send workflow repair alerts to Slack (#138009)",
+    "url": "https://github.com/PostHog/posthog/pull/138009"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Business ($2,500 a month) at list price, sized on 207 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/PostHog/posthog"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/PostHog/posthog/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 07741623a9",
+     "url": "https://github.com/PostHog/posthog/commit/07741623a9"
+    },
+    {
+     "label": "Revert 42ceea3b51",
+     "url": "https://github.com/PostHog/posthog/commit/42ceea3b51"
+    },
+    {
+     "label": "Revert df5cb57278",
+     "url": "https://github.com/PostHog/posthog/commit/df5cb57278"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/PostHog/posthog && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "camunda-camunda-deployment-references",
+   "company": "Camunda",
+   "website": "https://camunda.com",
+   "segment": "Software (process orchestration)",
+   "repo": "camunda/camunda-deployment-references",
+   "repoUrl": "https://github.com/camunda/camunda-deployment-references",
+   "tier": "A",
+   "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
+   "score": 74,
+   "facts": {
+    "tfFiles": 268,
+    "ecs": 19,
+    "eks": 0,
+    "applyWorkflows": 44,
+    "commits90d": 190,
+    "authors90d": 8,
+    "infraCommits": 29,
+    "infraAuthors": 4,
+    "botInfraCommits": 21,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "1a8009d3dddcd3e2b7c5dfb492ca7bb377d7329c"
+   },
+   "why": "268 Terraform files with 19 ECS resources, and 44 workflows that run Terraform. 29 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "Infrastructure is changing fast: 29 human-authored commits since 25 August."
+   ],
+   "champions": [
+    {
+     "name": "Leo",
+     "evidence": "21 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/camunda/camunda-deployment-references/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Marcel Dias",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/camunda/camunda-deployment-references/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfix(deps): update minor-grouped (main) (#4007)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": {
+    "subject": "fix(deps): update minor-grouped (main) (#4007)",
+    "url": "https://github.com/camunda/camunda-deployment-references/pull/4007"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 8 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/camunda/camunda-deployment-references"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/camunda/camunda-deployment-references/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/camunda/camunda-deployment-references && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "2i2c-org-infrastructure",
+   "company": "2i2c",
+   "website": "https://2i2c.org",
+   "segment": "Non-profit (research infrastructure)",
+   "repo": "2i2c-org/infrastructure",
+   "repoUrl": "https://github.com/2i2c-org/infrastructure",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 70,
+   "facts": {
+    "tfFiles": 49,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 4,
+    "commits90d": 740,
+    "authors90d": 32,
+    "infraCommits": 109,
+    "infraAuthors": 11,
+    "botInfraCommits": 7,
+    "reverts": 15,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "815c674063241af7e67d8426a9105ee450005ab0"
+   },
+   "why": "49 Terraform files. 109 infrastructure commits by 11 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "15 reverts merged since 25 August, most recently \u201cRevert \"chore: update dev flake\"\u201d on 2026-11-30: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 109 human-authored commits since 25 August."
+   ],
+   "champions": [
+    {
+     "name": "Sean Morris",
+     "evidence": "32 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/2i2c-org/infrastructure/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Georgiana Dolocan",
+     "evidence": "22 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/2i2c-org/infrastructure/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cTurn the log-based alert into a metric, then alert on the metric\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "Turn the log-based alert into a metric, then alert on the metric",
+    "url": "https://github.com/2i2c-org/infrastructure/commit/ae1fb730d6ca10c0b2b8cb658dc8f2f558a7c0da"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 32 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/2i2c-org/infrastructure"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/2i2c-org/infrastructure/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 482a88e",
+     "url": "https://github.com/2i2c-org/infrastructure/commit/482a88e"
+    },
+    {
+     "label": "Revert dbb77fc",
+     "url": "https://github.com/2i2c-org/infrastructure/commit/dbb77fc"
+    },
+    {
+     "label": "Revert 192eaec",
+     "url": "https://github.com/2i2c-org/infrastructure/commit/192eaec"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/2i2c-org/infrastructure && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "pbs-terraform-aws-ecs-service-module",
+   "company": "PBS",
+   "website": "https://www.pbs.org",
+   "segment": "Media",
+   "repo": "pbs/terraform-aws-ecs-service-module",
+   "repoUrl": "https://github.com/pbs/terraform-aws-ecs-service-module",
+   "tier": "A",
+   "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
+   "score": 65,
+   "facts": {
+    "tfFiles": 124,
+    "ecs": 4,
+    "eks": 0,
+    "applyWorkflows": 3,
+    "commits90d": 69,
+    "authors90d": 8,
+    "infraCommits": 25,
+    "infraAuthors": 5,
+    "botInfraCommits": 4,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "894fe1ffa9b02e97be313eaddba5ab1c2484f1ab"
+   },
+   "why": "124 Terraform files with 4 ECS resources, and 3 workflows that run Terraform. 25 infrastructure commits by 5 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "Infrastructure is changing fast: 25 human-authored commits since 25 August."
+   ],
+   "champions": [
+    {
+     "name": "Eduard Hirsch",
+     "evidence": "10 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/pbs/terraform-aws-ecs-service-module/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "mircea.mogos",
+     "evidence": "8 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/pbs/terraform-aws-ecs-service-module/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cCAT-26855 Add alarm tuning examples\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": {
+    "subject": "CAT-26855 Add alarm tuning examples",
+    "url": "https://github.com/pbs/terraform-aws-ecs-service-module/commit/93805f1765f8439136027245e674173ffbcab71c"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 8 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/pbs/terraform-aws-ecs-service-module"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/pbs/terraform-aws-ecs-service-module/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/pbs/terraform-aws-ecs-service-module && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "coder-coder",
+   "company": "Coder",
+   "website": "https://coder.com",
+   "segment": "Software (developer environments)",
+   "repo": "coder/coder",
+   "repoUrl": "https://github.com/coder/coder",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 65,
+   "facts": {
+    "tfFiles": 93,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 7,
+    "commits90d": 2028,
+    "authors90d": 77,
+    "infraCommits": 15,
+    "infraAuthors": 12,
+    "botInfraCommits": 4,
+    "reverts": 5,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "94f40c3a732eda3059ace9dcc981c18ab8f22c55"
+   },
+   "why": "93 Terraform files. 15 infrastructure commits by 12 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "5 reverts merged since 25 August, most recently \u201cRevert \"docs: update Agent Relay docs for GA and v0.17.0\" (#32708)\u201d on 2026-11-24: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 15 human-authored commits since 25 August.",
+    "2,028 commits by 77 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Garrett Delfosse",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/coder/coder/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Jakub Domeracki",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/coder/coder/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfix(examples/templates/kubernetes-envbox): use patched enterprise-base inner ima\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "fix(examples/templates/kubernetes-envbox): use patched enterprise-base inner image (#31800)",
+    "url": "https://github.com/coder/coder/pull/31800"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 77 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/coder/coder"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/coder/coder/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 255a9884",
+     "url": "https://github.com/coder/coder/commit/255a9884"
+    },
+    {
+     "label": "Revert 6c6b6fef",
+     "url": "https://github.com/coder/coder/commit/6c6b6fef"
+    },
+    {
+     "label": "Revert d5fcd992",
+     "url": "https://github.com/coder/coder/commit/d5fcd992"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/coder/coder && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "materializeinc-materialize",
+   "company": "Materialize",
+   "website": "https://materialize.com",
+   "segment": "Software (streaming database)",
+   "repo": "MaterializeInc/materialize",
+   "repoUrl": "https://github.com/MaterializeInc/materialize",
+   "tier": "B",
+   "fit": "No AWS in this repository's Terraform: code review only",
+   "score": 64,
+   "facts": {
+    "tfFiles": 20,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 1834,
+    "authors90d": 43,
+    "infraCommits": 14,
+    "infraAuthors": 6,
+    "botInfraCommits": 150,
+    "reverts": 5,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "55272e9b81789b25d39b38d56697ef4f467b24b6"
+   },
+   "why": "20 Terraform files. 14 infrastructure commits by 6 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "5 reverts merged since 25 August, most recently \u201cRevert \"CLO-477: frontegg-auth: reject tokens lacking a required permission (#41084)\" (#41\u201d on 2026-12-02: changes are passing review and being undone.",
+    "1,834 commits by 43 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Dennis Felsing",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/MaterializeInc/materialize/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "G\u00e1bor E. G\u00e9vay",
+     "evidence": "3 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/MaterializeInc/materialize/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cchore(deps): update terraform github.com/materializeinc/materialize-terraform-se\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "chore(deps): update terraform github.com/materializeinc/materialize-terraform-self-managed to v19.3.0 (#41209)",
+    "url": "https://github.com/MaterializeInc/materialize/pull/41209"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 43 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/MaterializeInc/materialize"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/MaterializeInc/materialize/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 38bdfed3",
+     "url": "https://github.com/MaterializeInc/materialize/commit/38bdfed3"
+    },
+    {
+     "label": "Revert 0400fa08",
+     "url": "https://github.com/MaterializeInc/materialize/commit/0400fa08"
+    },
+    {
+     "label": "Revert 5c8c79f7",
+     "url": "https://github.com/MaterializeInc/materialize/commit/5c8c79f7"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/MaterializeInc/materialize && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "windmill-labs-windmill",
+   "company": "Windmill",
+   "website": "https://www.windmill.dev",
+   "segment": "Software (workflow engine)",
+   "repo": "windmill-labs/windmill",
+   "repoUrl": "https://github.com/windmill-labs/windmill",
+   "tier": "A",
+   "fit": "ECS on AWS; no Terraform workflow seen in this repository",
+   "score": 64,
+   "facts": {
+    "tfFiles": 11,
+    "ecs": 14,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 1500,
+    "authors90d": 23,
+    "infraCommits": 3,
+    "infraAuthors": 2,
+    "botInfraCommits": 0,
+    "reverts": 2,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "9eda2e1c0c44fb92dd1bcede4d225ae69a6ef96c"
+   },
+   "why": "11 Terraform files with 14 ECS resources, and 0 workflows that run Terraform. 3 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "2 reverts merged since 25 August, most recently \u201cRevert \"feat: add pull_batch to claim jobs for many waiting workers at once (\u2026\" (#11412)\u201d on 2026-09-29: changes are passing review and being undone.",
+    "1,500 commits by 23 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Ruben Fiszel",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/windmill-labs/windmill/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Alexander Petric",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/windmill-labs/windmill/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cchore: retire the standalone lsp and multiplayer images from examples, drop lsp/\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": {
+    "subject": "chore: retire the standalone lsp and multiplayer images from examples, drop lsp/Dockerfile (#11341)",
+    "url": "https://github.com/windmill-labs/windmill/pull/11341"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 23 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/windmill-labs/windmill"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/windmill-labs/windmill/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 3936191f",
+     "url": "https://github.com/windmill-labs/windmill/commit/3936191f"
+    },
+    {
+     "label": "Revert 787b7a6b",
+     "url": "https://github.com/windmill-labs/windmill/commit/787b7a6b"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/windmill-labs/windmill && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "onyx-dot-app-onyx",
+   "company": "Onyx",
+   "website": "https://www.onyx.app",
+   "segment": "Software (AI search)",
+   "repo": "onyx-dot-app/onyx",
+   "repoUrl": "https://github.com/onyx-dot-app/onyx",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 59,
+   "facts": {
+    "tfFiles": 119,
+    "ecs": 0,
+    "eks": 1,
+    "applyWorkflows": 4,
+    "commits90d": 2367,
+    "authors90d": 21,
+    "infraCommits": 51,
+    "infraAuthors": 8,
+    "botInfraCommits": 2,
+    "reverts": 3,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "bff7edc850e197284f9777b4c1b4c94a240c12ff"
+   },
+   "why": "119 Terraform files with 1 EKS resources. 51 infrastructure commits by 8 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "3 reverts merged since 25 August, most recently \u201crevert: \"feat(chat): one scroll controller for chat and Craft (#18166)\" (#18184)\u201d on 2026-11-19: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 51 human-authored commits since 25 August.",
+    "2,367 commits by 21 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Justin Tahara",
+     "evidence": "33 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/onyx-dot-app/onyx/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "roshan",
+     "evidence": "6 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/onyx-dot-app/onyx/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfeat(terraform): add onyx_integration resource and deprecate legacy MCP and cust\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "feat(terraform): add onyx_integration resource and deprecate legacy MCP and custom tool routes (#18685)",
+    "url": "https://github.com/onyx-dot-app/onyx/pull/18685"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 21 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/onyx-dot-app/onyx"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/onyx-dot-app/onyx/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 73b7a808c",
+     "url": "https://github.com/onyx-dot-app/onyx/commit/73b7a808c"
+    },
+    {
+     "label": "Revert c4f16cbcc",
+     "url": "https://github.com/onyx-dot-app/onyx/commit/c4f16cbcc"
+    },
+    {
+     "label": "Revert f2cc303f5",
+     "url": "https://github.com/onyx-dot-app/onyx/commit/f2cc303f5"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/onyx-dot-app/onyx && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "e2b-dev-infra",
+   "company": "E2B",
+   "website": "https://e2b.dev",
+   "segment": "Software (AI sandboxes)",
+   "repo": "e2b-dev/infra",
+   "repoUrl": "https://github.com/e2b-dev/infra",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 59,
+   "facts": {
+    "tfFiles": 24,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 1094,
+    "authors90d": 40,
+    "infraCommits": 21,
+    "infraAuthors": 9,
+    "botInfraCommits": 1,
+    "reverts": 1,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "1ea8f44e736cfce0dd71f0502a3e561cb50467ee"
+   },
+   "why": "24 Terraform files. 21 infrastructure commits by 9 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "1 revert merged since 25 August, most recently \u201cRevert \"fix(db): consolidate dashboard schema migrations\"\u201d on 2026-09-15: changes are passing review and being undone.",
+    "Infrastructure is changing fast: 21 human-authored commits since 25 August.",
+    "1,094 commits by 40 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Shan Valleru",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/e2b-dev/infra/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Joe Lombrozo",
+     "evidence": "3 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/e2b-dev/infra/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfeat(embed): run the dashboard on the api alone, without dashboard-api\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "feat(embed): run the dashboard on the api alone, without dashboard-api",
+    "url": "https://github.com/e2b-dev/infra/commit/791fb4c52475e85186accc472c30fb017a1466b7"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 40 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/e2b-dev/infra"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/e2b-dev/infra/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 7e7168e",
+     "url": "https://github.com/e2b-dev/infra/commit/7e7168e"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/e2b-dev/infra && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "dagster-io-dagster",
+   "company": "Dagster Labs",
+   "website": "https://dagster.io",
+   "segment": "Software (data orchestration)",
+   "repo": "dagster-io/dagster",
+   "repoUrl": "https://github.com/dagster-io/dagster",
+   "tier": "A",
+   "fit": "ECS on AWS; no Terraform workflow seen in this repository",
+   "score": 49,
+   "facts": {
+    "tfFiles": 9,
+    "ecs": 6,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 350,
+    "authors90d": 29,
+    "infraCommits": 1,
+    "infraAuthors": 1,
+    "botInfraCommits": 0,
+    "reverts": 1,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "c60ce26e7224f716d371c303826aa536f48d5a7f"
+   },
+   "why": "9 Terraform files with 6 ECS resources, and 0 workflows that run Terraform. 1 infrastructure commits by 1 person since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "1 revert merged since 25 August, most recently \u201cRevert \"Stop loading every materialization on the step stats query (DAG-299) (#27199)\" (#2\u201d on 2026-10-22: changes are passing review and being undone."
+   ],
+   "champions": [
+    {
+     "name": "Dragos Pop",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/dagster-io/dagster/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 29 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/dagster-io/dagster"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/dagster-io/dagster/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert d21ac06",
+     "url": "https://github.com/dagster-io/dagster/commit/d21ac06"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/dagster-io/dagster && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "nsbno-terraform-aws-ecs-service",
+   "company": "Vy",
+   "website": "https://www.vy.no",
+   "segment": "Enterprise (rail operator)",
+   "repo": "nsbno/terraform-aws-ecs-service",
+   "repoUrl": "https://github.com/nsbno/terraform-aws-ecs-service",
+   "tier": "A",
+   "fit": "Documented path: ECS on AWS, Terraform run from GitHub Actions",
+   "score": 42,
+   "facts": {
+    "tfFiles": 35,
+    "ecs": 3,
+    "eks": 0,
+    "applyWorkflows": 1,
+    "commits90d": 0,
+    "authors90d": 0,
+    "infraCommits": 2,
+    "infraAuthors": 2,
+    "botInfraCommits": 0,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "90ac2174c1754ee41328a0d707cc0d909ecedc99"
+   },
+   "why": "35 Terraform files with 3 ECS resources, and 1 workflow that run Terraform. 2 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [
+    {
+     "name": "Alizamin Jafarli",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/nsbno/terraform-aws-ecs-service/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Isabelle Galleberg",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/nsbno/terraform-aws-ecs-service/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 0 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/nsbno/terraform-aws-ecs-service"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/nsbno/terraform-aws-ecs-service/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/nsbno/terraform-aws-ecs-service && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "prefecthq-terraform-prefect-ecs-worker",
+   "company": "Prefect",
+   "website": "https://www.prefect.io",
+   "segment": "Software (workflow orchestration)",
+   "repo": "PrefectHQ/terraform-prefect-ecs-worker",
+   "repoUrl": "https://github.com/PrefectHQ/terraform-prefect-ecs-worker",
+   "tier": "A",
+   "fit": "ECS on AWS; no Terraform workflow seen in this repository",
+   "score": 40,
+   "facts": {
+    "tfFiles": 7,
+    "ecs": 4,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 3,
+    "authors90d": 2,
+    "infraCommits": 0,
+    "infraAuthors": 0,
+    "botInfraCommits": 1,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "7ea4d468893138d6ae45cfa75564a6c16b771eae"
+   },
+   "why": "7 Terraform files with 4 ECS resources, and 0 workflows that run Terraform. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed. Environment-aware checks are off for new workspaces, so showing the full product needs the founder to accept them as a design partner.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 2 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/PrefectHQ/terraform-prefect-ecs-worker"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/PrefectHQ/terraform-prefect-ecs-worker/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/PrefectHQ/terraform-prefect-ecs-worker && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "lightdash-lightdash",
+   "company": "Lightdash",
+   "website": "https://www.lightdash.com",
+   "segment": "Software (BI)",
+   "repo": "lightdash/lightdash",
+   "repoUrl": "https://github.com/lightdash/lightdash",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 35,
+   "facts": {
+    "tfFiles": 9,
+    "ecs": 0,
+    "eks": 1,
+    "applyWorkflows": 0,
+    "commits90d": 5450,
+    "authors90d": 26,
+    "infraCommits": 0,
+    "infraAuthors": 0,
+    "botInfraCommits": 0,
+    "reverts": 6,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "25fcd63e11f5b0e4039d10d0f62dc47565632ded"
+   },
+   "why": "9 Terraform files with 1 EKS resources. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "6 reverts merged since 25 August, most recently \u201crevert: restore the request path on the fetch analytics event (#33143)\u201d on 2026-11-21: changes are passing review and being undone.",
+    "5,450 commits by 26 authors in 90 days: review is a bottleneck at this volume."
+   ],
+   "champions": [
+    {
+     "name": "Tatiana Inama",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/lightdash/lightdash/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 26 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/lightdash/lightdash"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/lightdash/lightdash/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert c1911af04",
+     "url": "https://github.com/lightdash/lightdash/commit/c1911af04"
+    },
+    {
+     "label": "Revert 52b857b1e",
+     "url": "https://github.com/lightdash/lightdash/commit/52b857b1e"
+    },
+    {
+     "label": "Revert 89d5eb7f1",
+     "url": "https://github.com/lightdash/lightdash/commit/89d5eb7f1"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/lightdash/lightdash && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "quickwit-oss-quickwit",
+   "company": "Quickwit",
+   "website": "https://quickwit.io",
+   "segment": "Software (search)",
+   "repo": "quickwit-oss/quickwit",
+   "repoUrl": "https://github.com/quickwit-oss/quickwit",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 31,
+   "facts": {
+    "tfFiles": 21,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 0,
+    "commits90d": 144,
+    "authors90d": 19,
+    "infraCommits": 0,
+    "infraAuthors": 0,
+    "botInfraCommits": 1,
+    "reverts": 2,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "d9bd56ebeb9199d3e4d58f8d70d13209bdb2d5ea"
+   },
+   "why": "21 Terraform files. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk.",
+   "whyNow": [
+    "2 reverts merged since 25 August, most recently \u201cRevert \"Revert \"Use Feuer Disk-Cache (#6962)\" (#7045)\" (#7053)\u201d on 2026-11-24: changes are passing review and being undone."
+   ],
+   "champions": [],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 19 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/quickwit-oss/quickwit"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/quickwit-oss/quickwit/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert aa68bff",
+     "url": "https://github.com/quickwit-oss/quickwit/commit/aa68bff"
+    },
+    {
+     "label": "Revert a434ece",
+     "url": "https://github.com/quickwit-oss/quickwit/commit/a434ece"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/quickwit-oss/quickwit && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "giantswarm-giantswarm-aws-account-prerequisites",
+   "company": "Giant Swarm",
+   "website": "https://www.giantswarm.io",
+   "segment": "Software (managed Kubernetes)",
+   "repo": "giantswarm/giantswarm-aws-account-prerequisites",
+   "repoUrl": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 26,
+   "facts": {
+    "tfFiles": 17,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 1,
+    "commits90d": 42,
+    "authors90d": 8,
+    "infraCommits": 6,
+    "infraAuthors": 2,
+    "botInfraCommits": 0,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "df55049a61115c6ac544357d39eda0e87f6f1c07"
+   },
+   "why": "17 Terraform files. 6 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [
+    {
+     "name": "Andreas Sommer",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Timo Derstappen",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfix: never request service quotas below the current value (#273)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "fix: never request service quotas below the current value (#273)",
+    "url": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites/pull/273"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 8 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/giantswarm/giantswarm-aws-account-prerequisites/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/giantswarm/giantswarm-aws-account-prerequisites && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "qovery-engine",
+   "company": "Qovery",
+   "website": "https://www.qovery.com",
+   "segment": "Software (deployment platform)",
+   "repo": "qovery/engine",
+   "repoUrl": "https://github.com/qovery/engine",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 24,
+   "facts": {
+    "tfFiles": 111,
+    "ecs": 0,
+    "eks": 14,
+    "applyWorkflows": 0,
+    "commits90d": 137,
+    "authors90d": 14,
+    "infraCommits": 11,
+    "infraAuthors": 6,
+    "botInfraCommits": 0,
+    "reverts": 1,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "77770f0ddc0d4e8be33024b34ec78cc6c47f49b3"
+   },
+   "why": "111 Terraform files with 14 EKS resources. 11 infrastructure commits by 6 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "1 revert merged since 25 August, most recently \u201cRevert \"fix(QOV-2290): preserve Envoy compression on routes\"\u201d on 2026-09-23: changes are passing review and being undone."
+   ],
+   "champions": [
+    {
+     "name": "Pierre Gerbelot",
+     "evidence": "4 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/qovery/engine/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Guillaume Dubroeucq",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/qovery/engine/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfix(aws): take the managed database tfstate backend auth from the kubeconfig\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "fix(aws): take the managed database tfstate backend auth from the kubeconfig",
+    "url": "https://github.com/qovery/engine/commit/944e895eb15bb4830b0bb38e63a68dac0c207600"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 14 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/qovery/engine"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/qovery/engine/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert cbc42de",
+     "url": "https://github.com/qovery/engine/commit/cbc42de"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/qovery/engine && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "mattermost-mattermost-cloud-monitoring",
+   "company": "Mattermost",
+   "website": "https://mattermost.com",
+   "segment": "Software (collaboration)",
+   "repo": "mattermost/mattermost-cloud-monitoring",
+   "repoUrl": "https://github.com/mattermost/mattermost-cloud-monitoring",
+   "tier": "B",
+   "fit": "AWS, other runtime: code review today, environment checks unproven",
+   "score": 23,
+   "facts": {
+    "tfFiles": 469,
+    "ecs": 0,
+    "eks": 0,
+    "applyWorkflows": 1,
+    "commits90d": 3,
+    "authors90d": 2,
+    "infraCommits": 3,
+    "infraAuthors": 2,
+    "botInfraCommits": 0,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "ee7e8e715de7ee9f1a0d565334a476c85aaff31f"
+   },
+   "why": "469 Terraform files. 3 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [
+    {
+     "name": "Angelos Kyratzakos",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/mattermost/mattermost-cloud-monitoring/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Andre Leite",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/mattermost/mattermost-cloud-monitoring/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cUpdate utility policies to include app-livekit secrets (#921)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "Update utility policies to include app-livekit secrets (#921)",
+    "url": "https://github.com/mattermost/mattermost-cloud-monitoring/pull/921"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 2 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/mattermost/mattermost-cloud-monitoring"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/mattermost/mattermost-cloud-monitoring/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/mattermost/mattermost-cloud-monitoring && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "langfuse-langfuse-terraform-aws",
+   "company": "Langfuse",
+   "website": "https://langfuse.com",
+   "segment": "Software (LLM engineering)",
+   "repo": "langfuse/langfuse-terraform-aws",
+   "repoUrl": "https://github.com/langfuse/langfuse-terraform-aws",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 20,
+   "facts": {
+    "tfFiles": 21,
+    "ecs": 0,
+    "eks": 3,
+    "applyWorkflows": 1,
+    "commits90d": 19,
+    "authors90d": 5,
+    "infraCommits": 15,
+    "infraAuthors": 8,
+    "botInfraCommits": 15,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "ed94c1446bfdf420ac710073a3aec842edcbbc2e"
+   },
+   "why": "21 Terraform files with 3 EKS resources. 15 infrastructure commits by 8 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "Infrastructure is changing fast: 15 human-authored commits since 25 August."
+   ],
+   "champions": [
+    {
+     "name": "Steffen Schmitz",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/langfuse/langfuse-terraform-aws/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Arvid Borglund",
+     "evidence": "3 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/langfuse/langfuse-terraform-aws/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cchore: update Langfuse versions (#99)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "chore: update Langfuse versions (#99)",
+    "url": "https://github.com/langfuse/langfuse-terraform-aws/pull/99"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 5 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/langfuse/langfuse-terraform-aws"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/langfuse/langfuse-terraform-aws/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/langfuse/langfuse-terraform-aws && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "dfds-infrastructure-modules",
+   "company": "DFDS",
+   "website": "https://www.dfds.com",
+   "segment": "Enterprise (shipping and logistics)",
+   "repo": "dfds/infrastructure-modules",
+   "repoUrl": "https://github.com/dfds/infrastructure-modules",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 19,
+   "facts": {
+    "tfFiles": 301,
+    "ecs": 0,
+    "eks": 8,
+    "applyWorkflows": 2,
+    "commits90d": 30,
+    "authors90d": 5,
+    "infraCommits": 11,
+    "infraAuthors": 3,
+    "botInfraCommits": 5,
+    "reverts": 1,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "808c2b71af5a471b068c15af3c3df1b52eae0727"
+   },
+   "why": "301 Terraform files with 8 EKS resources. 11 infrastructure commits by 3 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "1 revert merged since 25 August, most recently \u201cRevert \"Increase system reserved memory from 200Mi -> 400Mi (#2484)\" (#2485)\u201d on 2026-10-12: changes are passing review and being undone."
+   ],
+   "champions": [
+    {
+     "name": "Willi Carlsen",
+     "evidence": "8 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/dfds/infrastructure-modules/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "rifisdfds",
+     "evidence": "2 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/dfds/infrastructure-modules/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cUpdate Terraform terraform-aws-modules/eks/aws to v21.29.0 (#2480)\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "Update Terraform terraform-aws-modules/eks/aws to v21.29.0 (#2480)",
+    "url": "https://github.com/dfds/infrastructure-modules/pull/2480"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 5 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/dfds/infrastructure-modules"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/dfds/infrastructure-modules/commits?since=2026-08-25"
+    },
+    {
+     "label": "Revert 3e2025b",
+     "url": "https://github.com/dfds/infrastructure-modules/commit/3e2025b"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/dfds/infrastructure-modules && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "aptos-labs-aptos-core",
+   "company": "Aptos Labs",
+   "website": "https://aptoslabs.com",
+   "segment": "Software (blockchain)",
+   "repo": "aptos-labs/aptos-core",
+   "repoUrl": "https://github.com/aptos-labs/aptos-core",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 18,
+   "facts": {
+    "tfFiles": 79,
+    "ecs": 0,
+    "eks": 6,
+    "applyWorkflows": 2,
+    "commits90d": 430,
+    "authors90d": 28,
+    "infraCommits": 8,
+    "infraAuthors": 4,
+    "botInfraCommits": 0,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "db5cfdcf6a248d6869e53c4ca973f62c8023f496"
+   },
+   "why": "79 Terraform files with 6 EKS resources. 8 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [
+    {
+     "name": "wqfish",
+     "evidence": "5 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/aptos-labs/aptos-core/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Jon",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/aptos-labs/aptos-core/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate one of their recent merged pull requests in our own fork and run Proofline on it in shadow mode. No access is needed.",
+   "demoChange": null,
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Team ($750 a month) at list price, sized on 28 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/aptos-labs/aptos-core"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/aptos-labs/aptos-core/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/aptos-labs/aptos-core && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  },
+  {
+   "id": "thoughtbot-flightdeck",
+   "company": "thoughtbot",
+   "website": "https://thoughtbot.com",
+   "segment": "Consultancy",
+   "repo": "thoughtbot/flightdeck",
+   "repoUrl": "https://github.com/thoughtbot/flightdeck",
+   "tier": "C",
+   "fit": "AWS on EKS: cluster workloads are not read by Proofline today",
+   "score": 11,
+   "facts": {
+    "tfFiles": 252,
+    "ecs": 0,
+    "eks": 2,
+    "applyWorkflows": 4,
+    "commits90d": 8,
+    "authors90d": 4,
+    "infraCommits": 6,
+    "infraAuthors": 4,
+    "botInfraCommits": 0,
+    "reverts": 0,
+    "scannedAt": "2026-11-29",
+    "logReadAt": "2026-12-03",
+    "headSha": "aa87efb0eb7e4c848056f5adbbc670fedfdea2b0"
+   },
+   "why": "252 Terraform files with 2 EKS resources. 6 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
+   "whyNow": [
+    "No dated trigger found in the repository. Lower priority until one appears."
+   ],
+   "champions": [
+    {
+     "name": "Benjamin Valiente",
+     "evidence": "3 infrastructure commits since 25 August 2026",
+     "url": "https://github.com/thoughtbot/flightdeck/commits?author=&since=2026-08-25"
+    },
+    {
+     "name": "Sabarish R",
+     "evidence": "1 infrastructure commit since 25 August 2026",
+     "url": "https://github.com/thoughtbot/flightdeck/commits?author=&since=2026-08-25"
+    }
+   ],
+   "buyer": "Not verified. The person who signs for engineering tools has not been identified; ask the infrastructure owner.",
+   "demo": "Recreate their latest infrastructure change in our own fork (\u201cfix(istio): update repository URLs for Istio charts to the new blob storage as t\u201d) and run Proofline on it in shadow mode. Their repository is public, so this needs no access and nothing is opened against their project.",
+   "demoChange": {
+    "subject": "fix(istio): update repository URLs for Istio charts to the new blob storage as they retired old ones (#279)",
+    "url": "https://github.com/thoughtbot/flightdeck/pull/279"
+   },
+   "convert": "1. Free month on one repository, with three written success criteria agreed first. 2. Compare findings their team fixed against their current reviewer. 3. If the criteria are met, propose Starter ($150 a month) at list price, sized on 4 active authors. Workspace subscriptions are not active yet, so the first purchase is credits; anything off the price list needs the founder.",
+   "evidence": [
+    {
+     "label": "Repository",
+     "url": "https://github.com/thoughtbot/flightdeck"
+    },
+    {
+     "label": "Commit history since 25 Aug",
+     "url": "https://github.com/thoughtbot/flightdeck/commits?since=2026-08-25"
+    }
+   ],
+   "reproduce": "git clone --filter=blob:none --shallow-since=2026-08-25 https://github.com/thoughtbot/flightdeck && git log --since=2026-08-25 --pretty='%an' -- '*.tf' '*.tfvars' '*.hcl' | sort | uniq -c | sort -rn"
+  }
+ ]
+}

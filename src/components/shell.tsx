@@ -11,14 +11,14 @@ import { TOUR } from "@/lib/tour";
 type Dest = { id: string; label: string; icon: IconName; href: string; key: string; kids: { href: string; label: string }[] };
 export const DESTS: Dest[] = [
   { id: "overview", label: "Overview", icon: "overview", href: "/", key: "o", kids: [] },
-  { id: "discover", label: "Discover", icon: "discover", href: "/discover", key: "d", kids: [{ href: "/discover", label: "Companies" }, { href: "/thesis", label: "Market thesis" }] },
+  { id: "discover", label: "Discover", icon: "discover", href: "/opportunities", key: "d", kids: [{ href: "/opportunities", label: "Opportunities" }, { href: "/discover", label: "Technical profiles" }, { href: "/thesis", label: "Market thesis" }] },
   { id: "engage", label: "Engage", icon: "engage", href: "/engage", key: "e", kids: [{ href: "/engage", label: "Tasks" }, { href: "/missions", label: "Account workspaces" }] },
-  { id: "prove", label: "Prove", icon: "prove", href: "/prove", key: "p", kids: [{ href: "/prove", label: "Evaluations" }, { href: "/prove/lab", label: "Evaluation lab" }, { href: "/prove/compare", label: "Reviewer comparison" }, { href: "/clinic", label: "Integration clinic" }, { href: "/rooms", label: "Decision rooms" }, { href: "/trust", label: "Trust center" }] },
-  { id: "convert", label: "Convert", icon: "convert", href: "/convert", key: "c", kids: [{ href: "/convert", label: "Pipeline" }, { href: "/desk", label: "Commercial desk" }, { href: "/adoption", label: "Adoption" }, { href: "/loop", label: "Feedback loop" }] },
-  { id: "founder", label: "Founder", icon: "founder", href: "/founder", key: "f", kids: [{ href: "/founder", label: "Decisions" }, { href: "/playbook", label: "Roadmap" }, { href: "/founder/brief", label: "Weekly brief" }, { href: "/experiments", label: "Experiments" }, { href: "/sources", label: "Sources" }] },
+  { id: "prove", label: "Prove", icon: "prove", href: "/prove", key: "p", kids: [{ href: "/prove", label: "Reviewer benchmark" }, { href: "/prove/compare", label: "Imported results" }, { href: "/rooms", label: "Evaluation rooms" }, { href: "/trust", label: "Trust center" }] },
+  { id: "convert", label: "Convert", icon: "convert", href: "/convert", key: "c", kids: [{ href: "/convert", label: "Conversion plans" }, { href: "/desk", label: "Commercial desk" }, { href: "/loop", label: "Feedback loop" }] },
+  { id: "founder", label: "Founder", icon: "founder", href: "/founder", key: "f", kids: [{ href: "/founder", label: "Decisions" }, { href: "/playbook", label: "Roadmap" }, { href: "/experiments", label: "Experiments" }, { href: "/sources", label: "Sources" }] },
 ];
-const FULL = ["/", "/discover", "/engage", "/prove", "/prove/lab", "/prove/compare", "/convert", "/founder"]; // screens in the new system manage their own panels
-const OWN_BAR = ["/", "/discover", "/engage", "/prove", "/prove/compare", "/convert", "/founder"]; // and these draw their own top bar
+const FULL = ["/", "/opportunities", "/discover", "/engage", "/prove", "/prove/compare", "/convert", "/founder"]; // screens in the new system manage their own panels
+const OWN_BAR = ["/", "/opportunities", "/discover", "/engage", "/prove", "/prove/compare", "/convert", "/founder"]; // and these draw their own top bar
 const match = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 export const destOf = (path: string) => DESTS.find((d) => d.kids.some((k) => k.href !== "/" && match(path, k.href)) || (d.href !== "/" && match(path, d.href))) ?? (path.startsWith("/lab") ? DESTS[3] : DESTS[0]);
 const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? "now" : m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
@@ -76,17 +76,13 @@ function Inner({ children }: { children: React.ReactNode }) {
       <div className="relative px-2 pt-2">
         <button onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label="Workspace" className="flex h-8 w-full items-center gap-2 rounded-[6px] px-1.5 hover:bg-hover">
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-accent text-[11px] font-semibold text-white">R</span>
-          {wide && <><span className="truncate font-medium">Revenue Engineering</span>{env === "demo" && <span className="rounded-[4px] bg-warnsoft px-1 text-[10px] uppercase tracking-wide text-warn">demo</span>}<I.chevron size={12} className="ml-auto text-fg3" /></>}
+          {wide && <><span className="truncate font-medium">Revenue Engineering</span><I.chevron size={12} className="ml-auto text-fg3" /></>}
         </button>
         {menu && (
           <div role="menu" className="pop absolute left-2 top-11 z-40 w-[244px] rounded-[10px] bg-raised p-1" style={{ boxShadow: "var(--shadow)" }}>
-            <p className="px-2 pb-1 pt-1.5 text-[11px] text-fg3">Workspaces</p>
-            {(["live", "demo"] as const).map((e) => <button key={e} role="menuitemradio" aria-checked={env === e} onClick={() => { setEnv(e); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left hover:bg-hover"><span className={`h-1.5 w-1.5 rounded-full ${e === "live" ? "bg-ok" : "bg-warn"}`} /><span className="flex-1">{e === "live" ? "Live" : "Demo"}<span className="block text-[11.5px] text-fg3">{e === "live" ? "Real, sourced information only" : "One simulated customer journey"}</span></span>{env === e && <I.check size={13} className="text-accentfg" />}</button>)}
-            <div className="my-1 h-px bg-line" />
             <button role="menuitem" onClick={() => { flip(); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left hover:bg-hover">{theme === "dark" ? <I.sun size={14} className="text-fg2" /> : <I.moon size={14} className="text-fg2" />}{theme === "dark" ? "Light mode" : "Dark mode"}</button>
             <button role="menuitem" onClick={() => { go(0); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left hover:bg-hover"><I.play size={14} className="text-fg2" />Three-minute walkthrough</button>
-            <button role="menuitem" onClick={() => { void reset("demo"); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-fg2 hover:bg-hover"><I.clock size={14} />Reset the demo workspace</button>
-            <button role="menuitem" onClick={() => { void reset("all"); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-fg2 hover:bg-hover"><I.x size={14} />Reset everything</button>
+            <button role="menuitem" onClick={() => { void reset("all"); setMenu(false); }} className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-fg2 hover:bg-hover"><I.x size={14} />Reset my workspace</button>
             <p className="px-2 pb-1.5 pt-1 text-[11px] leading-snug text-fg3">This workspace is yours alone. Other visitors cannot see or change it.</p>
           </div>)}
         <button onClick={() => cmd.open()} aria-label="Search" className="mt-1 flex h-8 w-full items-center gap-2 rounded-[6px] px-1.5 text-fg2 hover:bg-hover hover:text-fg"><span className="flex w-5 justify-center"><I.search /></span>{wide && <><span>Search</span><span className="ml-auto flex gap-0.5"><span className="kbd">{MOD}</span><span className="kbd">K</span></span></>}</button>
@@ -121,7 +117,7 @@ function Inner({ children }: { children: React.ReactNode }) {
               <Link href={dest.href} className={kid && dest.kids.length > 1 ? "text-fg2 hover:text-fg" : "font-medium"}>{dest.label}</Link>
               {kid && dest.kids.length > 1 && <><I.right size={11} className="text-fg3" /><span className="truncate font-medium">{kid.label}</span></>}
             </nav>
-            {env === "demo" && <span className="ml-1 rounded-[5px] bg-warnsoft px-1.5 py-0.5 text-[11px] text-warn">Demo · everything here is simulated</span>}
+            
             <div className="ml-auto flex items-center gap-1">
               <button onClick={() => cmd.open()} className="hidden h-7 items-center gap-2 rounded-[6px] border border-line px-2 text-[12px] text-fg2 hover:border-line2 hover:text-fg sm:flex"><I.search size={13} />Command<span className="flex gap-0.5"><span className="kbd">{MOD}</span><span className="kbd">K</span></span></button>
               <button onClick={() => cmd.open()} aria-label="Search" className="flex h-7 w-7 items-center justify-center rounded-[6px] text-fg2 hover:bg-hover sm:hidden"><I.search /></button>
@@ -172,7 +168,7 @@ export function PageBar({ title, count, left, right }: { title: string; count?: 
       <button onClick={() => window.dispatchEvent(new Event("reveng:menu"))} aria-label="Menu" className="-ml-1 flex h-7 w-7 items-center justify-center rounded-[6px] text-fg3 hover:bg-hover hover:text-fg"><span className="lg:hidden"><I.menu /></span><span className="hidden lg:block"><I.panel /></span></button>
       <h1 className="text-[13.5px] font-medium">{title}</h1>
       {count !== undefined && <span className="num text-[12.5px] text-fg3">{count}</span>}
-      {env === "demo" && <span className="rounded-[5px] bg-warnsoft px-1.5 py-0.5 text-[11px] text-warn">Simulated</span>}
+      
       {left}
       <div className="ml-auto flex items-center gap-1.5">{right}</div>
     </header>

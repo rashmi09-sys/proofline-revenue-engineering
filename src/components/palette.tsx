@@ -4,8 +4,6 @@ import { useRouter } from "next/navigation";
 import { useDb } from "./db";
 import { I, type IconName } from "./icons";
 import { PROSPECTS } from "@/lib/prospects";
-import { SCENARIOS } from "@/lib/lab";
-import { CASES } from "@/lib/clinic";
 import { PERSONAS, type Mission } from "@/lib/types";
 import { ROI_BLANK } from "@/lib/rules";
 import { fit, parseRepo } from "@/lib/scan";
@@ -99,7 +97,8 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
       cmd("profile", "Open a customer profile", "Technical intelligence for one account", "discover", () => pick("Open a customer profile", (m) => go(`/discover?c=${m.id}`)), "", true),
       cmd("questions", "Prepare discovery questions", "By buying-committee role", "users", () => pick("Prepare discovery questions for", questions), "", true),
       cmd("evaluation", "Create an evaluation", "Draft a decision room with success criteria", "target", () => pick("Create an evaluation for", (m) => void evaluation(m)), "room", true),
-      cmd("simulate", "Run a technical simulation", "Local simulator, clearly labelled", "play", () => go("/prove/lab?run=1"), "lab prove debug"),
+      cmd("benchmark", "Open the reviewer benchmark", "Seven real defects, every reviewer on the same pull request", "play", () => go("/prove"), "lab prove evaluation test"),
+      cmd("opportunities", "Review opportunities", "Researched companies, ranked, with five answers each", "target", () => go("/opportunities"), "prospects accounts leads"),
       cmd("compare", "Compare code reviewers", "Import a side-by-side evaluation and count what was fixed", "scale", () => go("/prove/compare"), "competitors positioning import proof value measured"),
       cmd("outreach", "Prepare outreach", "Draft from observed evidence. Never sent", "mail", () => pick("Prepare outreach for", outreach), "email message", true),
       cmd("proposal", "Generate a commercial proposal", "List prices, founder approval required", "doc", () => pick("Generate a proposal for", (m) => void proposal(m)), "pricing deal", true),
@@ -109,13 +108,10 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
     ];
     for (const m of ws.missions) { const v = m.scan ? fit(m.scan) : null; out.push({ id: `m:${m.id}`, title: m.company, sub: [m.repo, v?.label].filter(Boolean).join(" · "), icon: "repo", kind: m.basis === "simulated" ? "Simulated" : "Account", section: "Accounts", verb: "Open profile", run: () => go(`/discover?c=${m.id}`), actions: companyActs(m) }); }
     for (const p of PROSPECTS) if (!live?.missions.some((m) => m.repo.toLowerCase() === p.repo.toLowerCase())) out.push({ id: `p:${p.id}`, title: p.company, sub: p.repo, icon: "bolt", kind: "Prospect", section: "Prospects, not yet analysed", verb: "Analyse", run: () => analyse(p.repo), keep: true });
-    for (const s of SCENARIOS) out.push({ id: `s:${s.id}`, title: s.title, sub: s.family, icon: "play", kind: "Simulation", section: "Simulations", verb: "Run", run: () => go(`/prove/lab?s=${s.id}&run=1`) });
     for (const r of ws.rooms) out.push({ id: `r:${r.id}`, title: `${ws.missions.find((m) => m.id === r.missionId)?.company ?? r.id} evaluation`, sub: r.status, icon: "target", kind: "Evaluation", section: "Evaluations", verb: "Open", run: () => go(`/rooms/${r.id}`) });
     for (const d of ws.decisions.filter((x) => x.status === "open")) out.push({ id: `d:${d.id}`, title: d.title, sub: d.kind, icon: "founder", kind: "Decision", section: "Founder decisions", verb: "Open", run: () => go(`/founder#${d.id}`) });
-    for (const c of CASES) out.push({ id: `c:${c.id}`, title: c.title, sub: c.category, icon: "terminal", kind: "Clinic case", section: "Integration cases", verb: "Open", run: () => go(`/clinic?c=${c.id}`) });
-    const nav: [string, string, IconName, string][] = [["/", "Overview", "overview", "home"], ["/discover", "Discover", "discover", "accounts intelligence"], ["/engage", "Engage", "engage", "tasks outreach"], ["/prove", "Prove", "prove", "evaluations"], ["/prove/lab", "Evaluation lab", "play", "simulator debugger"], ["/convert", "Convert", "convert", "commercial pipeline"], ["/desk", "Commercial desk", "doc", "pricing roi"], ["/founder", "Founder", "founder", "decisions"], ["/founder/brief", "Weekly brief", "doc", "founder log"], ["/missions", "Account workspaces", "users", "missions committee"], ["/thesis", "Market thesis", "scale", "segments"], ["/clinic", "Integration clinic", "terminal", ""], ["/rooms", "Decision rooms", "target", "evaluations"], ["/trust", "Trust center", "shield", "security"], ["/adoption", "Adoption", "convert", "retention"], ["/loop", "Feedback loop", "flag", "product"], ["/experiments", "Revenue experiments", "bolt", ""], ["/sources", "Sources and coverage", "doc", "evidence"]];
+    const nav: [string, string, IconName, string][] = [["/", "Overview", "overview", "home"], ["/opportunities", "Opportunities", "target", "prospects research"], ["/discover", "Technical profiles", "discover", "accounts intelligence"], ["/engage", "Engage", "engage", "tasks outreach"], ["/prove", "Prove", "prove", "evaluations"], ["/convert", "Convert", "convert", "commercial pipeline"], ["/desk", "Commercial desk", "doc", "pricing roi"], ["/founder", "Founder", "founder", "decisions"], ["/missions", "Account workspaces", "users", "missions committee"], ["/thesis", "Market thesis", "scale", "segments"], ["/rooms", "Decision rooms", "target", "evaluations"], ["/trust", "Trust center", "shield", "security"], ["/loop", "Feedback loop", "flag", "product"], ["/experiments", "Revenue experiments", "bolt", ""], ["/sources", "Sources and coverage", "doc", "evidence"]];
     for (const [href, title, icon, keys] of nav) out.push({ id: `n:${href}`, title, icon, kind: "Go to", section: "Navigation", keys, verb: "Go", run: () => go(href) });
-    out.push({ id: "a:env", title: `Switch to the ${env === "live" ? "demo" : "live"} workspace`, sub: env === "live" ? "Simulated account and history" : "Real, sourced information only", icon: "branch", kind: "Action", section: "Workspace", run: () => { setEnv(env === "live" ? "demo" : "live"); close(); } });
     out.push({ id: "a:theme", title: "Toggle light and dark", icon: "sun", kind: "Action", section: "Workspace", keys: "theme appearance mode", run: () => { window.dispatchEvent(new Event("reveng:theme")); close(); } });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

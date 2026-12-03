@@ -7,7 +7,6 @@ import { MILESTONES } from "./playbook";
 import { OPEN_QUESTIONS } from "./trust";
 import { ROI_BLANK } from "./rules";
 import { U } from "./sources";
-import { LAB_REPO } from "./lab";
 
 const DAY = 86400000;
 
@@ -75,86 +74,13 @@ function live(): Workspace {
   };
 }
 
-function demo(now: number): Workspace {
-  const at = (d: number) => new Date(now - d * DAY).toISOString();
-  const base = live();
-  const sim: Mission = {
-    ...base.missions[0], scan: undefined, id: "sim-orders", company: "Sample account (simulated)", website: "", repo: LAB_REPO, repoUrl: "", headSha: "a3f9c12", basis: "simulated", status: "deciding", segment: "ecs-terraform",
-    thesis: "A simulated 60-engineer product company on ECS with Terraform in GitHub Actions. Everything about this account is invented to show how a mission looks once conversations have happened.",
-    environment: [{ text: "Two ECS services (api, worker), one RDS Postgres instance, one load balancer. Mirrors the lab's fixture repository.", basis: "simulated" }],
-    workflow: [{ text: "Terraform applied by a deploy workflow on merge to main; migrations run before the service update.", basis: "simulated" }],
-    changes: [], incidents: [{ text: "A rollout stalled for 40 minutes in October when new tasks could not get database connections. Told to us on the discovery call.", basis: "simulated" }],
-    risks: [{ text: "Scaling changes interact with the database connection limit.", basis: "simulated" }], tools: [{ text: "A general AI code reviewer on every pull request; Terraform plan posted as a comment.", basis: "simulated" }],
-    unknowns: [{ id: "u1", question: "Who owns the buying decision?", answer: "VP Engineering, with the staff engineer's recommendation." }, { id: "u2", question: "Can a read-only role be created in production?", answer: "Yes, after security review of the policy. Took six days." }, { id: "u3", question: "Is anything on EKS?", answer: "" }],
-    stakeholders: base.missions[0].stakeholders.map((s, i) => ({ ...s, name: i < 3 ? `Simulated contact ${i + 1}` : "" })),
-    questions: base.missions[0].questions.map((q, i) => ({ ...q, asked: i % 2 === 0 })),
-    useCase: [{ text: "Change checks on the orders platform repository against orders-prod.", basis: "simulated" }],
-    assumptions: [{ id: "a1", text: "The October stall was caused by connection limits.", status: "confirmed", note: "Confirmed by their postmortem, shared on the second call." }, { id: "a2", text: "Security review will take under a week.", status: "refuted", note: "Took six working days and needed the model provider list." }, { id: "a3", text: "The staff engineer is the champion.", status: "unvalidated", note: "" }],
-    decisionCriteria: ["Findings on ten merged pull requests judged useful by their reviewers", "Security sign-off on the role", "A price the VP Engineering can approve without procurement"],
-    adoptionRisks: [{ text: "Only one team deploys through the reviewed path; two others do not.", basis: "simulated" }],
-    nextAction: "Send the evaluation report and proposal after founder approval.", nextDue: new Date(now + 2 * DAY).toISOString().slice(0, 10), nextEvidence: "Five of eight criteria passed; one is blocked on environment checks.",
-    log: [{ id: "l2", at: at(3), text: "Second call: reviewed findings on eight pull requests with two of their reviewers." }, { id: "l1", at: at(16), text: "Discovery call with staff engineer and platform engineer." }],
-  };
-  const room: Room = {
-    ...draftRoom(sim), id: "room-sim-orders", missionId: "sim-orders", status: "active", repo: LAB_REPO,
-    problem: "A rollout stalled in October because new tasks could not get database connections. Nobody reviewing the scaling change knew the limit.",
-    path: "infra/ecs and infra/iam, applied by .github/workflows/deploy.yml to orders-prod", participants: "Staff engineer (champion), platform engineer, security reviewer, VP Engineering (decision owner)", timeline: "Started 16 days ago; decision meeting in 2 days", decisionOwner: "VP Engineering", nextSteps: "Proposal after founder approval of the packaging request.",
-    criteria: draftRoom(sim).criteria.map((c) => ({ ...c, ...({ t1: { state: "passed", note: "First review on day one." }, t2: { state: "blocked", note: "Environment shows Not checked: AWS environment reviews are off. Raised with the founder." }, t3: { state: "passed", note: "8 of 10 rated useful, 1 correct but known, 1 noise." }, t4: { state: "unverified", note: "Depends on t2." }, s1: { state: "passed", note: "Approved unchanged after six days." }, s2: { state: "passed", note: "Accepted with their own model key." }, b1: { state: "passed", note: "" }, b2: { state: "failed", note: "They would not put a number on it. The business case rests on engineering time only." } } as Record<string, { state: Room["criteria"][number]["state"]; note: string }>)[c.id] })),
-    evidence: [{ id: "e3", at: at(3), text: "Reviewers rated findings on ten merged pull requests: 8 useful, 1 already known, 1 noise.", basis: "simulated" }, { id: "e2", at: at(9), text: "Lab scenario 'Scaling the API exhausts database connections' walked through with the staff engineer, who said it matched October.", basis: "simulated" }, { id: "e1", at: at(15), text: "GitHub App installed; first review recorded the same day.", basis: "simulated" }],
-    objections: [{ id: "o1", text: "We already pay for a code reviewer.", answer: "Agreed to judge on findings their current reviewer did not raise. Three of the eight useful findings were new to them." }, { id: "o2", text: "The environment says Not checked. Isn't that the whole point?", answer: "" }],
-    blockers: [{ id: "b1", text: "AWS environment shows Not checked", caseId: "aws-not-checked", resolved: false }, { id: "b2", text: "CI check failed to sign in", caseId: "ci-oidc", resolved: true }],
-  };
-  const ev = (...idx: number[]) => Object.fromEntries(idx.map((i, n) => [JOURNEY[i], at(60 - n * 6)]));
-  const org = (id: string, name: string, paying: boolean, evaluating: boolean, plan: string, events: Record<string, string>, reviews30: number, reviewsPrev30: number, repos: number, reposActive: number, expansion = ""): Org => ({ id, name, basis: "simulated", paying, evaluating, plan, events, reviews30, reviewsPrev30, repos, reposActive, interventions: [], expansion });
-  const orgs: Org[] = [
-    org("sim-orders", "Sample account (simulated)", false, true, "Evaluation", { [JOURNEY[0]]: at(15), [JOURNEY[1]]: at(15), [JOURNEY[2]]: at(14) }, 46, 0, 1, 1),
-    org("sim-b", "Sample organisation B", true, false, "Credits against Starter", ev(0, 1, 2, 3, 5), 120, 110, 3, 3, "Second team has asked for access."),
-    org("sim-c", "Sample organisation C", true, false, "Credits against Starter", ev(0, 1, 2), 9, 64, 4, 1),
-    org("sim-d", "Sample organisation D", false, false, "Free month", { [JOURNEY[0]]: at(9), [JOURNEY[1]]: at(9) }, 0, 0, 1, 0),
-    org("sim-e", "Sample organisation E", false, false, "Free month ended", ev(0, 1, 2), 0, 31, 2, 0),
-  ];
-  return {
-    ...base,
-    missions: [sim], rooms: [room],
-    deals: [{ id: "deal-sim-orders", missionId: "sim-orders", plan: "team", billing: "annual", stage: "proposal", stallReason: "Waiting on founder approval for a packaging request.", roi: { incidentsPerYear: 6, hoursPerIncident: 3, engineersPerIncident: 4, costPerHour: 110, delayedDeploysPerMonth: 5, hoursPerDelay: 2, shareAddressablePct: 30 }, roiSource: "Figures given by the simulated customer's staff engineer on the second call.", alignment: { "Staff engineer": "supportive", "Platform engineer": "supportive", CTO: "unknown", "VP Engineering": "neutral", "Security reviewer": "supportive" }, history: [{ id: "h2", at: at(2), text: "VP Engineering asked whether Starter with Slack investigations added is possible." }, { id: "h1", at: at(4), text: "Shared list prices. No discount requested." }], objections: [{ id: "x1", text: "Team is five times Starter for one feature we cannot use yet.", answer: "" }], packagingAsk: "Starter price with alarm investigations when they become available, for the first year.", approval: "requested" }],
-    orgs,
-    experiments: base.experiments.map((e) => e.id === "x4" ? { ...e, status: "concluded" as const, resultValue: 75, sample: 12, resultNote: "Simulated result.", basis: "simulated" as const } : e.id === "x7" ? { ...e, status: "concluded" as const, resultValue: 1, sample: 10, resultNote: "Simulated result.", basis: "simulated" as const } : e.id === "x1" ? { ...e, status: "running" as const } : e),
-    feedback: [fb("fs1", "Failed evaluation", "Evaluation criterion blocked: environment shows Not checked after a correct AWS setup.", "c-env", "/rooms", "simulated", "Sample account (simulated)"), fb("fs2", "Technical objection", "Asked why the Team plan costs five times Starter when the added feature is not available.", "c-pay", "/desk", "simulated", "Sample account (simulated)"), fb("fs3", "Onboarding friction", "Their CI job failed to sign in until id-token: write was added at job level.", "c-ci", "/clinic", "simulated", "Sample account (simulated)"), ...base.feedback],
-    decisions: [{ id: "d0", title: "Offer Sample account a design-partner evaluation", kind: "product", context: "Simulated.", recommendation: "Yes, with written criteria.", status: "approved", decidedAt: at(17).slice(0, 10), outcome: "Evaluation ran. Five of eight criteria passed; environment checks stayed blocked.", reviewOn: at(-14).slice(0, 10) }, ...base.decisions],
-    weekly: [{ id: "w1", at: at(1), happened: "One evaluation reached its review meeting. Two free-month organisations went quiet.", learned: "The security review took six days and turned on the model provider list, not the AWS role.", uncertain: "Whether the blocked environment criterion will stop the purchase." }],
-    comparisons: [simulatedComparison(at)],
-    labRuns: [{ id: "lr1", scenarioId: "connections", variant: "head", at: at(9), outcome: "FINDING", findings: ["Connections run out before new tasks are healthy"] }],
-    cases: [{ id: "ci-oidc", setup: { idToken: true }, runs: [{ id: "r2", at: at(12), exit: 0, ok: true }, { id: "r1", at: at(12), exit: 1, ok: false }], status: "resolved" }],
-  };
+/** The second workspace slot is kept for stored documents but is empty and unreachable: nothing invented is seeded. */
+function empty(): Workspace {
+  return { missions: [], rooms: [], labRuns: [], cases: [], deals: [], orgs: [], experiments: [], feedback: [], clusters: [], decisions: [], milestones: [], secQuestions: [], weekly: [], segments: [], comparisons: [] };
 }
 
 export function buildSeed(now: number = Date.now()): Db {
-  return { version: 5, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
+  return { version: 6, seededAt: new Date(now).toISOString(), live: live(), demo: empty(), audit: [] };
 }
 export const blankRoi = ROI_BLANK;
 
-/** Invented rows for the demo workspace only. Deliberately mixed: each reviewer has fixed findings the other missed, and each has dismissed ones. */
-function simulatedComparison(at: (d: number) => string): Comparison {
-  const A = "Proofline (simulated rows)", B = "Existing reviewer (simulated rows)";
-  const f = (pr: string, reviewer: string, file: string, line: number, title: string, outcome: Comparison["findings"][number]["outcome"]) => ({ pr, reviewer, file, line, title, outcome });
-  const findings = [
-    f("412", A, "infra/ecs/api.tf", 38, "Desired count of 24 exceeds the database connection limit", "fixed"),
-    f("412", B, "infra/ecs/variables.tf", 4, "Variable has no description", "dismissed"),
-    f("415", A, "infra/iam/deploy.tf", 12, "Deploy role loses a permission the workflow still uses", "fixed"),
-    f("415", B, "src/orders/retry.ts", 51, "Retry loop has no upper bound", "fixed"),
-    f("415", A, "src/orders/retry.ts", 52, "Unbounded retry on a failing dependency", "fixed"),
-    f("419", B, "src/orders/total.ts", 17, "Rounding applied before tax", "fixed"),
-    f("419", B, "src/orders/total.ts", 30, "Prefer const over let", "dismissed"),
-    f("423", A, "db/migrations/0042_rename.sql", 3, "Running version still reads the renamed column", "fixed"),
-    f("423", B, "db/migrations/0042_rename.sql", 3, "Column rename is not backwards compatible", "open"),
-    f("427", A, "infra/ecs/worker.tf", 71, "Health check grace period shorter than start-up time", "dismissed"),
-    f("427", B, "src/worker/queue.ts", 9, "Unused import", "fixed"),
-    f("431", A, "infra/ecs/api.tf", 88, "Target group deregistration delay removed", "fixed"),
-    f("431", B, "src/api/auth.ts", 64, "Token compared with ==", "fixed"),
-    f("431", B, "src/api/auth.ts", 120, "Function is too long", "dismissed"),
-  ];
-  const prs: [string, number, number, number][] = [["412", 9, 5.5, 6.0], ["415", 8, 3.0, 3.2], ["419", 7, 1.5, 1.4], ["423", 6, 26, 25.5], ["427", 4, 2.0, 2.1], ["431", 3, 7.5, 7.8]];
-  const iso = (day: number, h: number) => new Date(Date.parse(at(day)) + h * 3_600_000).toISOString();
-  const timings = prs.flatMap(([pr, day, a, b]) => [{ pr, reviewer: A, reviewedAt: at(day), mergedAt: iso(day, a) }, { pr, reviewer: B, reviewedAt: at(day), mergedAt: iso(day, b) }]);
-  return { id: "cmp-sim", name: "Sample account: two reviewers on six pull requests", source: "Invented for the demo workspace. Not a Proofline result.", importedAt: at(2), basis: "simulated", findings, timings };
-}

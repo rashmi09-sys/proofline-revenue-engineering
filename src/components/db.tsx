@@ -40,13 +40,12 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       if (res.status === 401 && data.locked) { setStatus("locked"); return; }
       if (!res.ok) throw new Error(data.error ?? `Server answered ${res.status}`);
       setDb(data.db); setEnvInfo(data.env);
-      try { const e = window.localStorage.getItem("reveng.env"); if (e === "demo" || e === "live") setEnvState(e); } catch { /* storage unavailable */ }
       setStatus("ready");
     } catch (e) { setError((e as Error).message); setStatus("error"); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const setEnv = useCallback((e: EnvId) => { setEnvState(e); try { window.localStorage.setItem("reveng.env", e); } catch { /* storage unavailable */ } }, []);
+  const setEnv = useCallback((_e: EnvId) => { setEnvState("live"); }, []); // one workspace: nothing simulated exists to switch to
 
   const mutate = useCallback(async (op: Op, ok?: string) => {
     const before = ref.current;
