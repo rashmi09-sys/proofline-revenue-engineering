@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
 import opp from "../data/opportunities.json";
 import bench from "../data/benchmark/benchmark.json";
 import signals from "../data/prospect-signals.json";
@@ -32,9 +33,12 @@ describe("evidence-backed content", () => {
   it("never states a reviewer result that was not measured", () => {
     expect(bench.cases).toHaveLength(7);
     for (const c of bench.cases) { expect(c.validated).toMatch(/^2026-/); expect(c.validation.length).toBeGreaterThan(40); expect(c.introducing.commit).toMatch(/^[0-9a-f]{7,}$/); expect(c.fix.commit).toMatch(/^[0-9a-f]{7,}$/); expect(c.reproduce).toContain(c.fix.commit); }
-    const results = bench.results as { reviewer: string; raw: string; ranAt: string }[];
-    for (const r of results) { expect(r.raw).toMatch(/^https:\/\//); expect(r.ranAt).toMatch(/^2026-/); }
-    for (const r of bench.reviewers) if (!results.some((x) => x.reviewer === r.id)) expect(r.status).toBe("not tested");
+    const results = bench.results as { caseId: string; reviewer: string; outcome: string; raw: string; rawFile: string; ranAt: string; findings: number }[];
+    for (const r of results) { expect(r.raw).toMatch(/^https:\/\/github\.com\/rashmi09-sys\//); expect(r.ranAt).toMatch(/^2026-/); expect(["hit", "miss", "none"]).toContain(r.outcome); expect(existsSync(r.rawFile)).toBe(true); }
+    for (const r of results.filter((x) => x.outcome === "hit")) expect(r.raw).toMatch(/#discussion_r\d+$/); // a hit must point at the exact finding
+    for (const r of bench.reviewers) expect(r.status).toBe(results.some((x) => x.reviewer === r.id && x.outcome !== "none") ? "tested" : "not tested");
+    // stored counts match the raw files
+    for (const r of results.filter((x) => x.outcome !== "none")) { const raw = JSON.parse(readFileSync(r.rawFile, "utf8")); const login = { proofline: "prooflinedev[bot]", coderabbit: "coderabbitai[bot]" }[r.reviewer]; expect(raw.reviewComments.filter((c: { user: string }) => c.user === login)).toHaveLength(r.findings); }
     expect(JSON.stringify(bench)).not.toMatch(/outperform|better than|beats/i);
   });
 });

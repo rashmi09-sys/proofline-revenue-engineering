@@ -1,6 +1,8 @@
 # Reviewer benchmark: real defects, not planted ones
 
-Status on 2026-12-03: **case selection in progress. No reviewer has been run. No results exist.**
+Status on 2026-12-03: seven cases validated. Proofline and CodeRabbit were run through their free routes on the same pull requests; raw output is in `raw/`, scores in `benchmark.json`. Greptile was installed but posted no review. Bugbot and Claude Code Review were not tested (paid).
+
+Only one thing is judged so far: whether a finding names the defect the maintainers fixed. The other findings are not yet checked for validity.
 
 ## Method
 1. A case is a change merged into a public open-source repository that introduced a defect, where the
@@ -22,3 +24,7 @@ Status on 2026-12-03: **case selection in progress. No reviewer has been run. No
     git clone --filter=blob:none https://github.com/<repo> && cd <name>
     git diff <base>..<introducing>      # what the reviewer sees
     git show <fix>                      # the maintainers' fix (ground truth)
+
+## Collect and score
+    python3 scripts/collect-reviews.py   # stores every bot comment, unedited, in data/benchmark/raw
+    python3 scripts/score-benchmark.py   # counts findings; hit judgements are listed in the script with links

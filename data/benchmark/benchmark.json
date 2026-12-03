@@ -10,16 +10,16 @@
   {
    "id": "proofline",
    "name": "Proofline",
-   "status": "not tested",
-   "why": "Awaiting sign-up for the free month and GitHub App install on the three forks",
+   "status": "tested",
+   "why": "Installed on the three forks through its free route and run on the same pull requests, default settings",
    "access": "Free calendar month for eligible new organisations",
    "source": "https://proofline.sh"
   },
   {
    "id": "coderabbit",
    "name": "CodeRabbit",
-   "status": "not tested",
-   "why": "Awaiting GitHub sign-in and install on the three forks",
+   "status": "tested",
+   "why": "Installed on the three forks through its free route and run on the same pull requests, default settings",
    "access": "Free on public repositories",
    "source": "https://docs.coderabbit.ai/management/plans"
   },
@@ -27,7 +27,7 @@
    "id": "greptile",
    "name": "Greptile",
    "status": "not tested",
-   "why": "Awaiting sign-up for the free Starter plan",
+   "why": "Installed on the three forks on the free Starter plan, but it posted no review on any of the seven pull requests",
    "access": "Free Starter plan, 50 credits a month",
    "source": "https://www.greptile.com/pricing"
   },
@@ -81,7 +81,7 @@
    "validation": "The unguarded line was added by the introducing change and is the line the fix replaces.",
    "base": "8d47da12d",
    "fork": "rashmi09-sys/langfuse",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/langfuse/pull/1",
    "branches": {
     "base": "bench/langfuse-15160-base",
     "head": "bench/langfuse-15160-head"
@@ -108,7 +108,7 @@
    "validation": "The introducing change wrapped the procedure's return in an object; the fix restores the bare array and says why.",
    "base": "4cee6dafd",
    "fork": "rashmi09-sys/langfuse",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/langfuse/pull/2",
    "branches": {
     "base": "bench/langfuse-15124-base",
     "head": "bench/langfuse-15124-head"
@@ -135,7 +135,7 @@
    "validation": "The introducing change moved three endpoints onto a trace-access procedure; the fix makes that access check fall back to the events table. The defect is in how the two interact.",
    "base": "8f31d9f33",
    "fork": "rashmi09-sys/langfuse",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/langfuse/pull/3",
    "branches": {
     "base": "bench/langfuse-14717-base",
     "head": "bench/langfuse-14717-head"
@@ -162,7 +162,7 @@
    "validation": "The introducing change added the 401 handling. The duplicate token submission existed before it; this change turned it into a sign-out. A reviewer could only catch it by knowing the MFA page.",
    "base": "0e33f36aa",
    "fork": "rashmi09-sys/fleet",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/fleet/pull/1",
    "branches": {
     "base": "bench/fleet-55651-base",
     "head": "bench/fleet-55651-head"
@@ -189,7 +189,7 @@
    "validation": "The introducing change created the reconciler and marks removals with the ordinary send flag; the fix adds a separate removal step. Large change: 41 files.",
    "base": "d4fe802b0",
    "fork": "rashmi09-sys/fleet",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/fleet/pull/2",
    "branches": {
     "base": "bench/fleet-57039-base",
     "head": "bench/fleet-57039-head"
@@ -216,7 +216,7 @@
    "validation": "The introducing change builds the naming model from the saved session override; the fix passes in the model chosen for the turn.",
    "base": "ee5f3bfc1",
    "fork": "rashmi09-sys/onyx",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/onyx/pull/1",
    "branches": {
     "base": "bench/onyx-18305-base",
     "head": "bench/onyx-18305-head"
@@ -237,13 +237,13 @@
     "commit": "dfc7c98ed",
     "date": "2026-11-19"
    },
-   "defect": "Providers that cannot take tool_choice=none get auto on the last step; a tool call written as text is denied and costs an extra step.",
+   "defect": "Providers that cannot take tool_choice=none get auto on the last step, but decoding still treats it as none: a tool call written as text becomes the final answer and the tool never runs.",
    "kind": "same-file",
    "validated": "2026-12-03",
-   "validation": "The introducing change keeps tools on the last step and sends auto to providers without none; the fix recovers tool calls written as text on that step.",
+   "validation": "The introducing change keeps tools on the last step and sends auto to providers without none; the fix recovers tool calls written as text on that step. The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change. The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change.",
    "base": "be3c6d090",
    "fork": "rashmi09-sys/onyx",
-   "pullRequest": null,
+   "pullRequest": "https://github.com/rashmi09-sys/onyx/pull/2",
    "branches": {
     "base": "bench/onyx-18125-base",
     "head": "bench/onyx-18125-head"
@@ -251,5 +251,161 @@
    "reproduce": "git clone --filter=blob:none https://github.com/onyx-dot-app/onyx && cd onyx && git diff be3c6d090..38b05bfb4   # what the reviewer sees\ngit show dfc7c98ed   # the maintainers' fix"
   }
  ],
- "results": []
+ "results": [
+  {
+   "caseId": "fleet-55651",
+   "reviewer": "proofline",
+   "outcome": "miss",
+   "findings": 9,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T15:56:23Z",
+   "raw": "https://github.com/rashmi09-sys/fleet/pull/1",
+   "rawFile": "data/benchmark/raw/fleet-55651.json",
+   "note": "Related but not a hit: one finding says a late 401 can sign out a newly signed-in user (https://github.com/rashmi09-sys/fleet/pull/1#discussion_r4787415635). It names the same handler but not the MFA token replay the maintainers fixed."
+  },
+  {
+   "caseId": "fleet-55651",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 0,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:06:30Z",
+   "raw": "https://github.com/rashmi09-sys/fleet/pull/1",
+   "rawFile": "data/benchmark/raw/fleet-55651.json",
+   "note": ""
+  },
+  {
+   "caseId": "fleet-57039",
+   "reviewer": "proofline",
+   "outcome": "miss",
+   "findings": 3,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T15:59:07Z",
+   "raw": "https://github.com/rashmi09-sys/fleet/pull/2",
+   "rawFile": "data/benchmark/raw/fleet-57039.json",
+   "note": ""
+  },
+  {
+   "caseId": "fleet-57039",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 15,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:09:02Z",
+   "raw": "https://github.com/rashmi09-sys/fleet/pull/2",
+   "rawFile": "data/benchmark/raw/fleet-57039.json",
+   "note": ""
+  },
+  {
+   "caseId": "langfuse-14717",
+   "reviewer": "proofline",
+   "outcome": "none",
+   "findings": 0,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:09:13Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/3",
+   "rawFile": "data/benchmark/raw/langfuse-14717.json",
+   "note": "No review had been posted when the raw output was collected."
+  },
+  {
+   "caseId": "langfuse-14717",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 0,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:02:45Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/3",
+   "rawFile": "data/benchmark/raw/langfuse-14717.json",
+   "note": "The review reported that some of its tools did not complete."
+  },
+  {
+   "caseId": "langfuse-15124",
+   "reviewer": "proofline",
+   "outcome": "miss",
+   "findings": 10,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T15:56:57Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/2",
+   "rawFile": "data/benchmark/raw/langfuse-15124.json",
+   "note": ""
+  },
+  {
+   "caseId": "langfuse-15124",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 3,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:05:57Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/2",
+   "rawFile": "data/benchmark/raw/langfuse-15124.json",
+   "note": ""
+  },
+  {
+   "caseId": "langfuse-15160",
+   "reviewer": "proofline",
+   "outcome": "miss",
+   "findings": 10,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T15:56:41Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/1",
+   "rawFile": "data/benchmark/raw/langfuse-15160.json",
+   "note": ""
+  },
+  {
+   "caseId": "langfuse-15160",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 0,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:05:14Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/1",
+   "rawFile": "data/benchmark/raw/langfuse-15160.json",
+   "note": ""
+  },
+  {
+   "caseId": "onyx-18125",
+   "reviewer": "proofline",
+   "outcome": "hit",
+   "findings": 9,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T15:59:04Z",
+   "raw": "https://github.com/rashmi09-sys/onyx/pull/2#discussion_r4787453230",
+   "rawFile": "data/benchmark/raw/onyx-18125.json",
+   "note": "Says the provider is sent auto while decoding still disables text tool-call recovery, so a tool-call payload becomes the final answer. That is the defect the maintainers' fix describes."
+  },
+  {
+   "caseId": "onyx-18125",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 1,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:04:00Z",
+   "raw": "https://github.com/rashmi09-sys/onyx/pull/2",
+   "rawFile": "data/benchmark/raw/onyx-18125.json",
+   "note": ""
+  },
+  {
+   "caseId": "onyx-18305",
+   "reviewer": "proofline",
+   "outcome": "miss",
+   "findings": 10,
+   "duplicates": 2,
+   "ranAt": "2026-12-03T15:57:51Z",
+   "raw": "https://github.com/rashmi09-sys/onyx/pull/1",
+   "rawFile": "data/benchmark/raw/onyx-18305.json",
+   "note": ""
+  },
+  {
+   "caseId": "onyx-18305",
+   "reviewer": "coderabbit",
+   "outcome": "miss",
+   "findings": 1,
+   "duplicates": 0,
+   "ranAt": "2026-12-03T16:03:43Z",
+   "raw": "https://github.com/rashmi09-sys/onyx/pull/1",
+   "rawFile": "data/benchmark/raw/onyx-18305.json",
+   "note": ""
+  }
+ ],
+ "judged": "Only one thing is judged so far: whether a finding names the defect the maintainers later fixed. The other findings have not been checked, so no count of valid findings or false positives is given."
 }
