@@ -191,7 +191,7 @@
   {
    "name": "desktop /rooms states its purpose in one line",
    "pass": true,
-   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+   "detail": "1 active evaluation \u00b7 0 draft. Drafts are preparation and are not counted."
   },
   {
    "name": "desktop /rooms has exactly one primary action in the header",
@@ -546,7 +546,7 @@
   {
    "name": "tablet /rooms states its purpose in one line",
    "pass": true,
-   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+   "detail": "1 active evaluation \u00b7 0 draft. Drafts are preparation and are not counted."
   },
   {
    "name": "tablet /rooms has exactly one primary action in the header",
@@ -936,7 +936,7 @@
   {
    "name": "mobile /rooms states its purpose in one line",
    "pass": true,
-   "detail": "1 active evaluation · 0 draft. Drafts are preparation and are not counted."
+   "detail": "1 active evaluation \u00b7 0 draft. Drafts are preparation and are not counted."
   },
   {
    "name": "mobile /rooms has exactly one primary action in the header",
@@ -1231,7 +1231,7 @@
   {
    "name": "run history is append-only (2 runs)",
    "pass": true,
-   "detail": "s.\n\nRUN HISTORY\n2 · NEVER OVERWRITTEN\n\n1 Dec 11:11:42 · c7e41d8\nno supported finding\n1 Dec 11:11:41 · a3f9c12\nfinding\n\nengine: local simulator (not proofline, n"
+   "detail": "s.\n\nRUN HISTORY\n2 \u00b7 NEVER OVERWRITTEN\n\n1 Dec 11:11:42 \u00b7 c7e41d8\nno supported finding\n1 Dec 11:11:41 \u00b7 a3f9c12\nfinding\n\nengine: local simulator (not proofline, n"
   },
   {
    "name": "explanations for three audiences",
@@ -1454,7 +1454,7 @@
    "detail": ""
   },
   {
-   "name": "first year at list is 12 × Team annual",
+   "name": "first year at list is 12 \u00d7 Team annual",
    "pass": true,
    "detail": ""
   },
@@ -1469,7 +1469,7 @@
    "detail": ""
   },
   {
-   "name": "moving a slider recalculates (7 incidents → $22,440)",
+   "name": "moving a slider recalculates (7 incidents \u2192 $22,440)",
    "pass": true,
    "detail": "$22,440"
   },
@@ -1514,7 +1514,7 @@
    "detail": ""
   },
   {
-   "name": "loop draws signals → priorities → impact",
+   "name": "loop draws signals \u2192 priorities \u2192 impact",
    "pass": true,
    "detail": ""
   },
@@ -1525,11 +1525,6 @@
   },
   {
    "name": "priority drawer has evidence with sources and an engineering issue",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "PR #75 is not claimed: author named, ownership not verified",
    "pass": true,
    "detail": ""
   },

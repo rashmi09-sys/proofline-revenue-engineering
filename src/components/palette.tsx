@@ -100,7 +100,7 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
       cmd("questions", "Prepare discovery questions", "By buying-committee role", "users", () => pick("Prepare discovery questions for", questions), "", true),
       cmd("evaluation", "Create an evaluation", "Draft a decision room with success criteria", "target", () => pick("Create an evaluation for", (m) => void evaluation(m)), "room", true),
       cmd("simulate", "Run a technical simulation", "Local simulator, clearly labelled", "play", () => go("/prove/lab?run=1"), "lab prove debug"),
-      cmd("compare", "Compare code reviewers", "What each reviewer can cite, by Proofline's own pages", "scale", () => go("/prove/lab?tab=compare"), "competitors positioning"),
+      cmd("compare", "Compare code reviewers", "Import a side-by-side evaluation and count what was fixed", "scale", () => go("/prove/compare"), "competitors positioning import proof value measured"),
       cmd("outreach", "Prepare outreach", "Draft from observed evidence. Never sent", "mail", () => pick("Prepare outreach for", outreach), "email message", true),
       cmd("proposal", "Generate a commercial proposal", "List prices, founder approval required", "doc", () => pick("Generate a proposal for", (m) => void proposal(m)), "pricing deal", true),
       cmd("blocked", "Review blocked deals", blockedDeals.length + blockedRooms.length ? `${blockedDeals.length + blockedRooms.length} blocked in this workspace` : "Nothing is blocked in this workspace", "alert", () => go(blockedDeals[0] ? `/desk?d=${blockedDeals[0].id}` : blockedRooms[0] ? `/rooms/${blockedRooms[0].id}` : "/desk"), "stalled"),

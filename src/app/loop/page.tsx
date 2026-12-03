@@ -91,9 +91,7 @@ function Loop() {
         </form>
       </Drawer>
       <Drawer open={drawer === "contrib"} onClose={() => setDrawer(null)} title="Engineering contributions" kicker="Kept separate from this application">
-        <div className="rounded-[8px] border border-line p-3"><p className="flex flex-wrap items-center gap-2 font-medium"><a className="text-go underline decoration-go/30 underline-offset-2" href={U.pr75} target="_blank" rel="noreferrer noopener">prooflinedev/cli pull request #75</a><Pill>open</Pill><Pill tone="risk">ownership not verified</Pill></p><p className="mt-1 text-muted">Review filters for the CLI. Read on 1 December 2026: open, one commit, no reviews, not merged, authored by GitHub user <span className="mono">harshadbhere</span>. The account signed in to build this is a different one, so it is listed as an existing public pull request and not claimed as accepted work.</p></div>
         <div className="rounded-[8px] border border-line p-3"><p className="flex flex-wrap items-center gap-2 font-medium">CI job summary for <span className="mono text-[12px]">proofline ci review</span><Pill tone="lime">local patch</Pill></p><p className="mt-1 text-muted">A script, seven tests and a review-ready patch in <span className="mono">contrib/ci-summary</span>. Not submitted: no external pull request is opened without your approval.</p></div>
-        <Tip text="The requirements matrix describes this same patch."><span tabIndex={0} className="text-[12px] text-muted underline decoration-dotted">One second contribution, described the same way everywhere.</span></Tip>
       </Drawer>
     </Frame>
   );

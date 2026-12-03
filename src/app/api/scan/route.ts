@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { loadDb, mutateDb } from "@/lib/store";
+import { visitorOf, withVisitor } from "@/lib/visitor";
 import { guard } from "@/lib/guard";
 import { ScanError, fit, missionFromScan, missionIdFor, parseRepo, scanRepo, type ScanStep } from "@/lib/scan";
 
@@ -14,21 +15,22 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const blocked = guard(req, true);
   if (blocked) return blocked;
+  const v = visitorOf(req);
   const body = (await req.json().catch(() => ({}))) as { repo?: string; stream?: boolean };
   const run = async (onStep: (s: ScanStep) => void) => {
     const repo = parseRepo(String(body.repo ?? ""));
-    const db0 = await loadDb();
+    const db0 = await loadDb(v.id);
     const existing = db0.live.missions.find((m) => m.repo.toLowerCase() === repo.toLowerCase() || m.id === missionIdFor(repo));
     if (existing) return { id: existing.id, db: db0, existing: true };
     const scan = await scanRepo(repo, fetch, process.env.GITHUB_TOKEN ?? "", new Date(), onStep);
     const mission = missionFromScan(scan);
-    const v = fit(scan);
-    onStep({ id: "verdict", label: "Verdict", detail: `${v.label} — ${v.why}` });
-    const db = await mutateDb({ type: "add", env: "live", collection: "missions", item: mission as unknown as Record<string, unknown> });
+    const verdict = fit(scan);
+    onStep({ id: "verdict", label: "Verdict", detail: `${verdict.label} — ${verdict.why}` });
+    const db = await mutateDb(v.id, { type: "add", env: "live", collection: "missions", item: mission as unknown as Record<string, unknown> });
     return { id: mission.id, db, existing: false };
   };
   if (!body.stream) {
-    try { return NextResponse.json(await run(() => {})); }
+    try { return withVisitor(NextResponse.json(await run(() => {})), v); }
     catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: e instanceof ScanError ? e.status : 500 }); }
   }
   const enc = new TextEncoder();
@@ -40,5 +42,5 @@ export async function POST(req: Request) {
       c.close();
     },
   });
-  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+  return withVisitor(new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } }), v);
 }

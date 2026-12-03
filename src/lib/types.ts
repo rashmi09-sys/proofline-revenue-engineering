@@ -1,3 +1,5 @@
+import type { Comparison } from "./compare";
+export type { Comparison };
 export type Basis = "documented" | "observed" | "customer" | "inferred" | "proposed" | "simulated";
 export const BASIS_LABEL: Record<Basis, string> = {
   documented: "Documented", observed: "Observed", customer: "Customer-stated", inferred: "Inferred", proposed: "Proposed", simulated: "Simulated",
@@ -85,7 +87,7 @@ export interface SegmentNote { id: string; evidenceFor: string; evidenceAgainst:
 
 export interface Workspace {
   missions: Mission[]; rooms: Room[]; labRuns: LabRun[]; cases: CaseState[]; deals: Deal[]; orgs: Org[]; experiments: Experiment[];
-  feedback: Feedback[]; clusters: Cluster[]; decisions: Decision[]; milestones: Milestone[]; secQuestions: SecQuestion[]; weekly: Weekly[]; segments: SegmentNote[];
+  feedback: Feedback[]; clusters: Cluster[]; decisions: Decision[]; milestones: Milestone[]; secQuestions: SecQuestion[]; weekly: Weekly[]; segments: SegmentNote[]; comparisons: Comparison[];
 }
 export interface Audit { at: string; env: EnvId; type: string; target: string }
 export interface Db { version: number; seededAt: string; live: Workspace; demo: Workspace; audit: Audit[] }

@@ -5,12 +5,12 @@ import { applyMutation, type Mutation } from "@/lib/reducer";
 
 type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 export type Op = DistributiveOmit<Mutation, "env">;
-interface Env { storage: string; durable: boolean; proofline: boolean; locked: boolean }
+interface Env { storage: string; durable: boolean; proofline: boolean; locked: boolean; github: boolean }
 interface Toast { id: number; kind: "ok" | "error"; text: string }
 interface Ctx {
   db: Db | null; ws: Workspace | null; envInfo: Env | null; env: EnvId; setEnv(e: EnvId): void;
   status: "loading" | "ready" | "error" | "locked"; error: string | null;
-  mutate(op: Op, ok?: string): Promise<boolean>; adopt(db: Db): void; reset(): Promise<void>; reload(): void; unlock(key: string): Promise<string | null>;
+  mutate(op: Op, ok?: string): Promise<boolean>; adopt(db: Db): void; reset(scope?: "all" | "demo"): Promise<void>; reload(): void; unlock(key: string): Promise<string | null>;
   notify(kind: Toast["kind"], text: string): void; toasts: Toast[];
 }
 const C = createContext<Ctx | null>(null);
@@ -63,11 +63,11 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     } catch (e) { if (mine === seq.current) setDb(before); else void load(); notify("error", `Not saved: ${(e as Error).message}`); return false; }
   }, [env, notify, load]);
 
-  const reset = useCallback(async () => {
+  const reset = useCallback(async (scope: "all" | "demo" = "all") => {
     try {
-      const res = await fetch("/api/reset", { method: "POST" }); const data = await res.json();
+      const res = await fetch("/api/reset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scope }) }); const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setDb(data.db); notify("ok", "Both environments reset to their starting state");
+      setDb(data.db); notify("ok", scope === "demo" ? "Demo workspace reset to its starting state" : "Your workspace is reset to its starting state");
     } catch (e) { notify("error", `Reset failed: ${(e as Error).message}`); }
   }, [notify]);
 

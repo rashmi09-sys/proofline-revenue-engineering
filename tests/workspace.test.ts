@@ -18,7 +18,8 @@ import { TOUR } from "@/lib/tour";
 import { authorised, rateLimited, resetRateLimit } from "@/lib/guard";
 import { fileBackend } from "@/lib/store/file";
 import { supabaseBackend } from "@/lib/store/supabase";
-import { loadDb, mutateDb, pickBackend } from "@/lib/store";
+import { loadDb, mutateDb, pickBackend, resetDb } from "@/lib/store";
+import { visitorOf } from "@/lib/visitor";
 import { JOURNEY } from "@/lib/types";
 
 const NOW = Date.parse("2026-12-01T12:00:00Z");
@@ -190,10 +191,10 @@ describe("generated documents", () => {
     expect(PRICES).toMatchObject({ starter: { monthly: 150, annual: 125 }, team: { monthly: 750, annual: 650 }, business: { monthly: 2500, annual: 2300 } });
   });
   it("drafts an engineering issue with its evidence and linked pull request", () => {
-    const c = db.live.clusters.find((x) => x.id === "c-cli")!;
-    const issue = engineeringIssue(c, db.live.feedback.filter((f) => f.cluster === c.id));
-    expect(issue).toContain(U.pr75); expect(issue).toContain("**Evidence:** 1 item");
-    expect(db.live.feedback.find((f) => f.cluster === "c-cli")!.text).toMatch(/open and unreviewed/);
+    const c = { ...db.live.clusters.find((x) => x.id === "c-ci")!, prUrl: "https://example.test/pull/1" };
+    const items = db.live.feedback.filter((f) => f.cluster === c.id);
+    const issue = engineeringIssue(c, items);
+    expect(issue).toContain("https://example.test/pull/1"); expect(issue).toContain(`**Evidence:** ${items.length} item`);
   });
 });
 
@@ -217,7 +218,7 @@ describe("content integrity", () => {
     const ids = new Set(TRUST_NODES.map((n) => n.id));
     for (const [a, b] of TRUST_EDGES) { expect(ids.has(a)).toBe(true); expect(ids.has(b)).toBe(true); }
     for (const n of TRUST_NODES) expect(n.url).toMatch(/^https:\/\/proofline\.sh\//);
-    expect(TOUR).toHaveLength(11);
+    expect(TOUR).toHaveLength(7);
   });
 });
 
@@ -238,27 +239,57 @@ describe("access boundary, rate limit and storage", () => {
     expect(rateLimited("other", 1100)).toBe(0);
     expect(rateLimited("c", 62_000)).toBe(0);
   });
-  it("persists through the file backend, serialises concurrent writes and reseeds old versions", async () => {
-    const file = path.join(await fs.mkdtemp(path.join(os.tmpdir(), "reveng-")), "db.json");
-    const b = fileBackend(file);
-    const first = await loadDb(b);
+  it("persists through the file backend, serialises concurrent writes and ignores old versions", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "reveng-"));
+    const V = "a".repeat(32), b = fileBackend(V, dir);
+    const first = await loadDb(V, b);
+    expect(await b.read()).toBeNull(); // reading alone stores nothing
     const id = first.live.missions[0].id;
-    await Promise.all(["one", "two", "three"].map((t, i) => mutateDb({ type: "sub.add", env: "live", collection: "missions", id, list: "log", item: { id: `l${i}`, at: "2026-12-01T00:00:00Z", text: t } }, b)));
-    const again = await loadDb(fileBackend(file));
+    await Promise.all(["one", "two", "three"].map((t, i) => mutateDb(V, { type: "sub.add", env: "live", collection: "missions", id, list: "log", item: { id: `l${i}`, at: "2026-12-01T00:00:00Z", text: t } }, b)));
+    const again = await loadDb(V, fileBackend(V, dir));
     expect(again.live.missions[0].log.map((l) => l.text).sort()).toEqual(["one", "three", "two"]);
     expect(again.audit).toHaveLength(3);
-    await expect(mutateDb({ type: "patch", env: "live", collection: "missions", id: "nope", patch: {} }, b)).rejects.toThrow(ValidationError);
-    await fs.writeFile(file, JSON.stringify({ version: 1 }));
-    expect((await loadDb(fileBackend(file))).version).toBe(4);
+    await expect(mutateDb(V, { type: "patch", env: "live", collection: "missions", id: "nope", patch: {} }, b)).rejects.toThrow(ValidationError);
+    await fs.writeFile(path.join(dir, `${V}.json`), JSON.stringify({ version: 1 }));
+    expect((await loadDb(V, fileBackend(V, dir))).version).toBe(5);
   });
-  it("selects Supabase only with both variables, and talks PostgREST (mocked: no project was available)", async () => {
-    expect(pickBackend({ NODE_ENV: "test" } as NodeJS.ProcessEnv).name).toBe("local file");
-    expect(pickBackend({ NODE_ENV: "test", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" } as NodeJS.ProcessEnv)).toMatchObject({ name: "supabase", durable: true });
-    const calls: string[] = [];
-    const f = (async (url: string, init?: RequestInit) => { calls.push(`${init?.method ?? "GET"} ${url}`); return init?.method === "POST" ? new Response(null, { status: 201 }) : new Response(JSON.stringify([{ doc: { version: 2 } }])); }) as unknown as typeof fetch;
-    const s = supabaseBackend("https://x.supabase.co", "k", f);
+  it("keeps every visitor in a separate document and resets only the caller's", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "reveng-"));
+    const A = "a".repeat(32), B = "b".repeat(32);
+    const id = (await loadDb(A, fileBackend(A, dir))).live.missions[0].id;
+    await mutateDb(A, { type: "sub.add", env: "live", collection: "missions", id, list: "log", item: { id: "x", at: "2026-12-01T00:00:00Z", text: "zq-visitor-a" } }, fileBackend(A, dir));
+    expect(JSON.stringify(await loadDb(B, fileBackend(B, dir)))).not.toContain("zq-visitor-a");
+    await mutateDb(B, { type: "remove", env: "demo", collection: "comparisons", id: "cmp-sim" }, fileBackend(B, dir));
+    await resetDb(B, "all", fileBackend(B, dir));
+    expect(JSON.stringify(await loadDb(A, fileBackend(A, dir)))).toContain("zq-visitor-a");
+    // demo-only reset restores the demo workspace and keeps live work
+    await mutateDb(A, { type: "remove", env: "demo", collection: "comparisons", id: "cmp-sim" }, fileBackend(A, dir));
+    const after = await resetDb(A, "demo", fileBackend(A, dir));
+    expect(after.demo.comparisons).toHaveLength(1); expect(JSON.stringify(after.live)).toContain("zq-visitor-a");
+    for (const bad of ["main", "../etc/passwd", "A".repeat(32), "a".repeat(31), ""]) expect(() => pickBackend(bad)).toThrow("Unknown visitor");
+  });
+  it("issues an unguessable httpOnly visitor cookie and ignores malformed ones", () => {
+    const fresh = visitorOf(new Request("https://x.test/api/state"));
+    expect(fresh.id).toMatch(/^[a-f0-9]{32}$/);
+    expect(fresh.setCookie).toMatch(/^reveng_vid=[a-f0-9]{32}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+    expect(visitorOf(new Request("https://x.test/", { headers: { cookie: `a=1; reveng_vid=${"c".repeat(32)}` } }))).toEqual({ id: "c".repeat(32), setCookie: null });
+    const forged = visitorOf(new Request("https://x.test/", { headers: { cookie: "reveng_vid=main" } }));
+    expect(forged.id).not.toBe("main"); expect(forged.setCookie).not.toBeNull();
+    expect(visitorOf(new Request("https://x.test/")).id).not.toBe(fresh.id);
+  });
+  it("selects Supabase only with both variables, and reads and writes only the caller's row (mocked fetch)", async () => {
+    const V = "d".repeat(32);
+    expect(pickBackend(V, { NODE_ENV: "test" } as NodeJS.ProcessEnv).name).toBe("local file");
+    expect(pickBackend(V, { NODE_ENV: "test", SUPABASE_URL: "https://x.supabase.co" } as NodeJS.ProcessEnv).name).toBe("local file");
+    expect(pickBackend(V, { NODE_ENV: "test", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" } as NodeJS.ProcessEnv)).toMatchObject({ name: "supabase", durable: true });
+    const calls: string[] = []; const bodies: string[] = [];
+    const f = (async (url: string, init?: RequestInit) => { calls.push(`${init?.method ?? "GET"} ${url}`); if (init?.body) bodies.push(String(init.body)); return init?.method === "POST" ? new Response(null, { status: 201 }) : new Response(JSON.stringify([{ doc: { version: 2 } }])); }) as unknown as typeof fetch;
+    const s = supabaseBackend("https://x.supabase.co/", "k", V, f);
     expect(await s.read()).toEqual({ version: 2 }); await s.write({ version: 2 } as never);
-    expect(calls).toEqual(["GET https://x.supabase.co/rest/v1/reveng_state?id=eq.main&select=doc", "POST https://x.supabase.co/rest/v1/reveng_state"]);
+    expect(calls).toEqual([`GET https://x.supabase.co/rest/v1/reveng_state?id=eq.v_${V}&select=doc`, "POST https://x.supabase.co/rest/v1/reveng_state"]);
+    expect(JSON.parse(bodies[0]).id).toBe(`v_${V}`);
+    const down = supabaseBackend("https://x.supabase.co", "secret-key", V, (async () => new Response("no", { status: 500 })) as unknown as typeof fetch);
+    await expect(down.read()).rejects.toThrow(/^Storage read failed \(500\)$/); // the key never reaches an error message
   });
 });
 
@@ -282,12 +313,10 @@ describe("review fixes: evaluation counting, readiness, contribution wording", (
     expect(readiness({ criteria: [{ state: "passed" }], decisionOwner: "A person", blockers: [], objections: [] }).score).toBe(100);
     expect(readiness({ criteria: [], decisionOwner: "", blockers: [], objections: [] }).score).toBe(50);
   });
-  it("never describes pull request #75 as the candidate's own or as accepted", () => {
-    const text = JSON.stringify(db) + JSON.stringify(REQUIREMENTS) + JSON.stringify(SOURCES);
-    expect(text).not.toMatch(/my (submitted )?pull request|my PR|PR #75 \(mine\)|merged pull request #75/i);
-    expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "T2"))).toMatch(/harshadbhere/);
+  it("carries no attribution of pull request #75 anywhere", () => {
+    const text = JSON.stringify(db) + JSON.stringify(REQUIREMENTS) + JSON.stringify(SOURCES) + JSON.stringify(TOUR);
+    expect(text).not.toMatch(/#75|pull\/75|harshadbhere|my (submitted )?pull request|my PR/i);
     expect(JSON.stringify(REQUIREMENTS.find((r) => r.id === "T2"))).not.toMatch(/TypeScript SDK/);
-    expect(db.live.clusters.find((c) => c.id === "c-cli")!.status).toBe("new");
   });
   it("verifies the published prices and dataset counts the interface states", () => {
     expect(PRICES.starter).toMatchObject({ monthly: 150, annual: 125 });

@@ -1,24 +1,24 @@
-# Three-minute founder demonstration
+# Three-minute walkthrough for Mohsen
 
-Open the app. A green card at the bottom offers the **three-minute walkthrough**: press **Start**, then **Next** ten times. Each stop shows its own caption. This is what to do and say.
+Open https://proofline-revenue-engineering.vercel.app, workspace menu (top left) → **Reset everything**, then **Three-minute walkthrough**. The bar at the bottom moves you through seven screens. Say one thing per screen.
 
-| Time | Stop | Do | Say |
-|---|---|---|---|
-| 0:00 | Fleet mission | Point at the topology | "A real account, read from its public repository at a recorded commit. Repository, delivery, then what is declared in AWS. The dashed red line matters most: the running state is not read, because nothing is connected." |
-| 0:15 | Potential risks | Click **Identity and secrets** | "Red dots are hypotheses, labelled inferred. Incidents: none verified, so none shown. Close it." |
-| 0:30 | Buying committee | Click **Platform engineer** | "Five people who judge five different things. Question marks, because I have looked nobody up." |
-| 0:45 | Draft decision room | Point at the purpose line | "Criteria on a board before anything is installed. It is a draft, so it does not count as an evaluation: mission control reads zero." |
-| 1:00 | Lab: run | Press **Run evaluation** | "A scaling change. The graph shows which path fails: 340 connections needed, 197 available. This is my simulator on a fixture, and every panel says so. The arithmetic is the one in your connection-limits article." |
-| 1:25 | Lab: fix | Press **Apply the proposed fix**, then **Rerun evaluation** | "Same button, next step. The diff, then the rerun: 164 against 197. Before and after sit side by side, the unknowns stay listed, and it does not say safe." |
-| 1:45 | Clinic | Tick the setup toggle, press **Run and record** | "The CI check could not sign in. One toggle, the terminal goes from exit 1 to exit 0, and the timeline records it. Cases with a lime dot are documented product limits: those are a conversation with you, not a bug." |
-| 2:05 | Evaluation report (demo) | The report opens | "Simulated account from here. Five passed, one not met, one blocked on environment checks. The report keeps them apart." Close it and point at the ring. |
-| 2:20 | Commercial desk (demo) | Drag a slider | "Their numbers, your list prices. The bars move, the price does not. The packaging request waits for you, and the proposal stays a draft until you approve." |
-| 2:35 | Adoption (demo) | Click a row with a flag | "Registered, evaluating, retained, paying: four counts, never added. Every flag shows the rule that raised it." |
-| 2:45 | Feedback loop | The priority opens | "The blocked criterion joins your own documentation under one product priority, with an issue engineering can act on." |
-| 2:55 | Close | Open **Market thesis** | "The question I most want to ask you is the red line at the top: the mission is production evidence, and a new workspace cannot have it yet. How do we sell honestly in between?" |
+Opening line: "This is not a product pitch. It is how I would run revenue for Proofline in the first ninety days, built so you can click it. It is my own work, not affiliated with Proofline, and anything simulated is labelled."
 
-**Optional opener (20 seconds), before pressing Start:** on Customer missions, paste a repository the founder names and press **Analyse**. "Any public repository, read live: here is how they deploy and whether Proofline can evaluate it today." Needs a network connection; try it once beforehand.
+| # | Screen | Do | Say | Time |
+|---|---|---|---|---|
+| 1 | Discover → Fleet | Point at the verdict and the infrastructure tab | "Acquire. I qualify accounts from their public repository: ECS on AWS, Terraform applied from CI. That is your documented path, so this account is worth your hour. Onyx and Mattermost run EKS, so I park them and tell you why." | 25 s |
+| 2 | Engage | Open "Prepare outreach, Fleet" | "Engage. The draft is written from what their repository shows. Nothing here can send, and I have not looked anyone up. That starts when I have the job." | 20 s |
+| 3 | Evaluation lab | Press **Run evaluation** | "Evaluate. A scaling change that passes review and fails in production. This is a local simulator I wrote, and it says so on every result. It is how I open the technical conversation, not a claim about Kian." | 30 s |
+| 4 | Reviewer comparison | Point at the two big numbers, then open "fixed only via…" | "Prove. Every buyer says: we already pay for a reviewer. So both run on the same pull requests, and the customer imports what each found and what their team did with it. The number that decides is fixed defects only one reviewer raised. These rows are invented and labelled; the live workspace stays empty until a real export is imported." | 40 s |
+| 5 | Commercial desk | Move one slider | "Convert. The customer's own numbers against your published prices. Anything off the price list waits for your approval. I do not discount on my own." | 25 s |
+| 6 | Adoption | Click a flagged row | "Expand. Registered, evaluating, retained and paying are separate counts and never summed. A quiet account gets a call before the free month ends." | 20 s |
+| 7 | Founder | Open a decision | "And this is what I need from you each week: a short list of decisions with my recommendation." | 20 s |
 
-Before presenting: the walkthrough switches to the demo environment at stop eight and back to live at the end. If you have changed data while exploring, press **reset** at the bottom of the sidebar.
+Close: "Everything real in here is sourced and linked. Everything else is marked simulated or left empty. Give me one design partner and the first measured comparison is the first thing I would produce."
 
-If asked about pull request #75: it is a public pull request on the CLI by GitHub user `harshadbhere`, open and unreviewed. Say whose it is before showing it.
+## If he asks
+
+- **Is any of this data real?** The three accounts and any repository you paste are read live from public GitHub. Prices are from the pricing page. There are no customers, contacts, revenue or results in it.
+- **Try it:** press Ctrl or ⌘ K, paste any public repository, and it is qualified in a few seconds.
+- **Would another visitor see my changes?** No. Each browser has its own workspace.
+- **What does the comparison prove?** Nothing yet. It is the instrument. It counts; it does not judge severity, and a small sample proves little.

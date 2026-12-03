@@ -1,3 +1,4 @@
+import type { Comparison } from "./compare";
 import type { Cluster, Db, Decision, Feedback, Mission, Org, Room, Workspace } from "./types";
 import { JOURNEY } from "./types";
 import { buildMissions } from "./missions";
@@ -23,7 +24,6 @@ const LIVE_FEEDBACK: Feedback[] = [
   fb("f8", "Unclear positioning", "The six customer pages give a one-line description each: no stack, use, outcome or quote. A buyer cannot tell whether a company like theirs uses it.", "c-proof", U.customers),
   fb("f9", "Security concern", "The security page does not state a hosting region or any certification. Both are first questions in a vendor review.", "c-sec", U.security),
   fb("f10", "Security concern", "Zero-retention routing can be required, but no model account is attested, so those reviews end incomplete.", "c-sec", U.security),
-  fb("f11", "Workflow problem", "Finding one review among many from the terminal needed filters the reviews command did not have. Pull request #75 by GitHub user harshadbhere proposes them; it is open and unreviewed.", "c-cli", U.pr75, "observed", "Public pull request"),
   fb("f12", "Workflow problem", "A CI job that exits 2 or 4 gives a number, not a reason, in the place engineers look first: the job summary.", "c-ci", U.ci, "inferred", "Reading the CI documentation"),
 ];
 const CLUSTERS: Cluster[] = [
@@ -33,7 +33,6 @@ const CLUSTERS: Cluster[] = [
   { id: "c-first", title: "First-run experience reads as failure", impact: "slows adoption", scope: "Small: CLI messaging and documentation", status: "new", nextStep: "Propose wording for the INCOMPLETE message that names --pr.", prUrl: "" },
   { id: "c-proof", title: "Customer stories carry no proof", impact: "weakens positioning", scope: "Content, with customers' permission", status: "new", nextStep: "Interview two named customers with the founder's introduction.", prUrl: "" },
   { id: "c-sec", title: "Vendor review cannot be completed from public pages", impact: "blocks evaluation", scope: "Documentation", status: "new", nextStep: "Close the open questions in the trust center register.", prUrl: "" },
-  { id: "c-cli", title: "Reviews are hard to find from the terminal", impact: "slows adoption", scope: "Small: CLI filters", status: "new", nextStep: "Await review of pull request #75.", prUrl: U.pr75 },
   { id: "c-ci", title: "CI exit codes are not self-explanatory", impact: "slows adoption", scope: "Small: a job summary step", status: "new", nextStep: "Review the local diff in contrib/ and decide whether to offer it upstream.", prUrl: "" },
 ];
 const DECISIONS: Decision[] = [
@@ -72,7 +71,7 @@ function live(): Workspace {
     missions, rooms: [draftRoom(missions[0])], labRuns: [], cases: [], deals: [], orgs: [],
     experiments: EXPERIMENTS, feedback: LIVE_FEEDBACK, clusters: CLUSTERS, decisions: DECISIONS, milestones: MILESTONES,
     secQuestions: OPEN_QUESTIONS.map((q, i) => ({ id: `sq${i + 1}`, text: q.text, raisedBy: "Preparation for vendor review", status: "open" as const, answer: "", url: q.url })),
-    weekly: [], segments: ["agent-heavy", "ecs-terraform", "regulated", "k8s-gcp"].map((id) => ({ id, evidenceFor: "", evidenceAgainst: "", verdict: "untested" as const })),
+    weekly: [], segments: ["agent-heavy", "ecs-terraform", "regulated", "k8s-gcp"].map((id) => ({ id, evidenceFor: "", evidenceAgainst: "", verdict: "untested" as const })), comparisons: [],
   };
 }
 
@@ -123,12 +122,39 @@ function demo(now: number): Workspace {
     feedback: [fb("fs1", "Failed evaluation", "Evaluation criterion blocked: environment shows Not checked after a correct AWS setup.", "c-env", "/rooms", "simulated", "Sample account (simulated)"), fb("fs2", "Technical objection", "Asked why the Team plan costs five times Starter when the added feature is not available.", "c-pay", "/desk", "simulated", "Sample account (simulated)"), fb("fs3", "Onboarding friction", "Their CI job failed to sign in until id-token: write was added at job level.", "c-ci", "/clinic", "simulated", "Sample account (simulated)"), ...base.feedback],
     decisions: [{ id: "d0", title: "Offer Sample account a design-partner evaluation", kind: "product", context: "Simulated.", recommendation: "Yes, with written criteria.", status: "approved", decidedAt: at(17).slice(0, 10), outcome: "Evaluation ran. Five of eight criteria passed; environment checks stayed blocked.", reviewOn: at(-14).slice(0, 10) }, ...base.decisions],
     weekly: [{ id: "w1", at: at(1), happened: "One evaluation reached its review meeting. Two free-month organisations went quiet.", learned: "The security review took six days and turned on the model provider list, not the AWS role.", uncertain: "Whether the blocked environment criterion will stop the purchase." }],
+    comparisons: [simulatedComparison(at)],
     labRuns: [{ id: "lr1", scenarioId: "connections", variant: "head", at: at(9), outcome: "FINDING", findings: ["Connections run out before new tasks are healthy"] }],
     cases: [{ id: "ci-oidc", setup: { idToken: true }, runs: [{ id: "r2", at: at(12), exit: 0, ok: true }, { id: "r1", at: at(12), exit: 1, ok: false }], status: "resolved" }],
   };
 }
 
 export function buildSeed(now: number = Date.now()): Db {
-  return { version: 4, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
+  return { version: 5, seededAt: new Date(now).toISOString(), live: live(), demo: demo(now), audit: [] };
 }
 export const blankRoi = ROI_BLANK;
+
+/** Invented rows for the demo workspace only. Deliberately mixed: each reviewer has fixed findings the other missed, and each has dismissed ones. */
+function simulatedComparison(at: (d: number) => string): Comparison {
+  const A = "Proofline (simulated rows)", B = "Existing reviewer (simulated rows)";
+  const f = (pr: string, reviewer: string, file: string, line: number, title: string, outcome: Comparison["findings"][number]["outcome"]) => ({ pr, reviewer, file, line, title, outcome });
+  const findings = [
+    f("412", A, "infra/ecs/api.tf", 38, "Desired count of 24 exceeds the database connection limit", "fixed"),
+    f("412", B, "infra/ecs/variables.tf", 4, "Variable has no description", "dismissed"),
+    f("415", A, "infra/iam/deploy.tf", 12, "Deploy role loses a permission the workflow still uses", "fixed"),
+    f("415", B, "src/orders/retry.ts", 51, "Retry loop has no upper bound", "fixed"),
+    f("415", A, "src/orders/retry.ts", 52, "Unbounded retry on a failing dependency", "fixed"),
+    f("419", B, "src/orders/total.ts", 17, "Rounding applied before tax", "fixed"),
+    f("419", B, "src/orders/total.ts", 30, "Prefer const over let", "dismissed"),
+    f("423", A, "db/migrations/0042_rename.sql", 3, "Running version still reads the renamed column", "fixed"),
+    f("423", B, "db/migrations/0042_rename.sql", 3, "Column rename is not backwards compatible", "open"),
+    f("427", A, "infra/ecs/worker.tf", 71, "Health check grace period shorter than start-up time", "dismissed"),
+    f("427", B, "src/worker/queue.ts", 9, "Unused import", "fixed"),
+    f("431", A, "infra/ecs/api.tf", 88, "Target group deregistration delay removed", "fixed"),
+    f("431", B, "src/api/auth.ts", 64, "Token compared with ==", "fixed"),
+    f("431", B, "src/api/auth.ts", 120, "Function is too long", "dismissed"),
+  ];
+  const prs: [string, number, number, number][] = [["412", 9, 5.5, 6.0], ["415", 8, 3.0, 3.2], ["419", 7, 1.5, 1.4], ["423", 6, 26, 25.5], ["427", 4, 2.0, 2.1], ["431", 3, 7.5, 7.8]];
+  const iso = (day: number, h: number) => new Date(Date.parse(at(day)) + h * 3_600_000).toISOString();
+  const timings = prs.flatMap(([pr, day, a, b]) => [{ pr, reviewer: A, reviewedAt: at(day), mergedAt: iso(day, a) }, { pr, reviewer: B, reviewedAt: at(day), mergedAt: iso(day, b) }]);
+  return { id: "cmp-sim", name: "Sample account: two reviewers on six pull requests", source: "Invented for the demo workspace. Not a Proofline result.", importedAt: at(2), basis: "simulated", findings, timings };
+}

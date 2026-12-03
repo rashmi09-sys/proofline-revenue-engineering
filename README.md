@@ -54,7 +54,7 @@ src/lib/
   seed.ts                     The live workspace and the demo environment
   guard.ts                    Access key and write rate limit
   store/                      Local file and Supabase backends
-src/app/api/                  state, mutate, reset, scan, lab/run, unlock
+src/app/api/                  state, mutate, reset, scan, compare, lab/run, unlock
 src/app/*                     One page per workspace
 src/components/               shell (sidebar, command palette), kit (drawer, tabs, tooltip, ring),
                               graph (dependency graph), diff, ui, db (state and persistence)
@@ -71,7 +71,11 @@ tests/                        Vitest
 
 **The lab is a simulator.** Every result and stored run carries the engine label "LOCAL SIMULATOR (not Proofline, not Kian)". Evaluators parse the fixture files and the fixture snapshot, so editing either changes the result. Runs are append-only, as Proofline's own reruns are.
 
-**Storage.** A JSON file locally. For a hosted deployment set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` and run `supabase/schema.sql`; the sidebar footer says when storage is not durable.
+**Storage and isolation.** Every browser gets its own workspace. The server issues a random 128-bit id in an `HttpOnly; SameSite=Lax; Secure` cookie and uses it as the only key to that visitor's document; no request body can name another workspace. Locally each visitor is a JSON file under `.data/visitors`. For a hosted deployment run `supabase/schema.sql`, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`: one row per visitor, row level security on with no policies, so only the server can read the table. A visitor who changes nothing stores nothing. The workspace menu resets the demo workspace alone, or everything.
+
+**Reviewer comparison** (`/prove/compare`, `src/lib/compare.ts`). Import a CSV or JSON export of a side-by-side evaluation: one row per finding with `pr, reviewer, file, line, title, outcome, reviewed_at, merged_at`. The screen counts, per reviewer, findings fixed by the team, dismissed, raised by both (same file within three lines on the same pull request), raised alone, fixed and raised alone, and median review-to-merge time. Imports are labelled "Measured · imported" with their stated source and cannot be edited afterwards. The one seeded comparison lives in the demo workspace, is labelled "Simulated example", and the reducer refuses simulated rows in the live workspace. Nothing is computed that the rows do not contain: missing timing reads "Not imported".
+
+**Secrets.** `GITHUB_TOKEN` and the Supabase key are read only in server route handlers. The browser learns only whether a token is configured (a boolean). A browser check greps the client bundle and served HTML for both.
 
 **Safety.** No send endpoint exists. The Proofline client only reads and is unused without a token. Nothing writes to a third party. Set `REVENG_ACCESS_KEY` to lock the API.
 
@@ -97,7 +101,7 @@ Dark-first, with a light mode. Six destinations in a collapsible sidebar: Overvi
 
 ## Deploying
 
-`vercel.json` is included. Without Supabase variables a Vercel deployment keeps state in a temporary file that does not survive between sessions; the sidebar footer will say so. Not deployed by me.
+Deployed at https://proofline-revenue-engineering.vercel.app; pushes to `main` deploy automatically. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `GITHUB_TOKEN` in Vercel → Settings → Environment Variables (mark them Sensitive). Without the Supabase variables each visitor's state sits in a temporary file that does not survive a restart.
 
 ## Documents
 

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDb } from "@/components/db";
@@ -175,6 +176,7 @@ function Prove() {
                 <tbody>{POSITIONING.map((p) => <tr key={p.name} className="border-t border-line" title={p.note}><td className="py-1.5 pr-2"><a href={p.url} target="_blank" rel="noreferrer noopener" className={`hover:underline ${p.self ? "text-fg" : "text-fg2"}`}>{p.name}</a></td>{p.marks.map((mk, j) => <td key={j} className="text-center"><span className={`inline-block h-2 w-2 rounded-full ${mk ? (j === 4 ? "bg-accentfg" : "bg-fg2") : "border border-line2"}`} /></td>)}</tr>)}</tbody></table>
               <ol className="mt-3 space-y-0.5 text-[11.5px] text-fg3">{EVIDENCE_KINDS.map((k, i) => <li key={k} className={i === 4 ? "text-accentfg" : ""}>{i + 1} · {k}</li>)}</ol>
               <p className="mt-3 flex items-start gap-1.5 rounded-[8px] bg-warnsoft p-2.5 text-[11.5px] text-warn"><I.alert size={13} className="mt-px" />Not a measured comparison: no reviewer was run on this change, and column 5 is open to design partners only today.</p>
+              <Link href="/prove/compare" className="mt-2 flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-line text-[12.5px] text-fg2 hover:border-line2 hover:text-fg">Measure it: import a side-by-side evaluation<I.chevron size={12} /></Link>
             </>)}
           </div>
         </aside>

@@ -52,7 +52,7 @@ Missions are no longer limited to three hand-built accounts. Paste any public Gi
 |---|---|---|
 | A draft room counted as an active evaluation | Rooms have a status (draft, active, decided). Only active rooms count. The live workspace now reads 0 | Unit test and browser check: 0 → 1 → 0 as the status changes |
 | Matrix named a TypeScript SDK feature; report described a CLI patch | One contribution, described identically everywhere: the CLI job-summary patch in `contrib/ci-summary` | Unit test on row T2 |
-| Pull request #75 described as mine | **Ownership not verified.** It is authored by GitHub user `harshadbhere`; the account signed in for this work is `rashmi09-sys`. It is now listed as an existing public pull request, with its author, and nothing claims it | Unit and browser checks |
+| A public CLI pull request was listed although its ownership could not be verified | Removed everywhere: seed data, sources, requirements matrix, contributions drawer and documents | Unit test and browser check |
 | Simulated results could be read as Proofline's | Every lab result and stored run carries the engine label "LOCAL SIMULATOR (not Proofline, not Kian)"; simulator badges on the header, each finding and the evidence; a watermark on the graph; the clinic terminal is titled as simulated | Unit and browser checks |
 | Unverified metrics | Prices, dataset counts, room counts, return arithmetic and demo measures are asserted in tests | `tests/workspace.test.ts` |
 | A feedback cluster was marked "raised with founder" | Nothing has been raised with anyone. Reset to "new" | Unit test |
@@ -74,19 +74,19 @@ Missions are no longer limited to three hand-built accounts. Paste any public Gi
 
 | Item | Why | What it needs |
 |---|---|---|
-| Pull request #75 ownership | Author and signed-in account differ | You to say which account is yours |
 | Real Proofline CLI or SDK in the lab | No token; a review request spends an organisation's credits | A token from a consenting organisation, and your say-so |
 | Registrations, retained, paying | Need Proofline's console analytics | Access. Shown as unavailable |
 | Automatic scan | Reads one repository per company; a company's infrastructure may live elsewhere. About six scans an hour without a token. Up to 400 Terraform and 120 workflow files; the mission says when it hit a cap | A `GITHUB_TOKEN`; your eye on each result |
 | Customer conversations, contacts, incidents | None held or researched | Week one |
-| Hosted persistence | The Supabase backend is tested against a mock only | A Supabase project and two variables |
-| Deployment | Configured for Vercel, not deployed: publishing a URL is your call | `vercel deploy` |
+| Hosted persistence | Supabase backend is written and unit-tested against a mocked PostgREST; it switches on when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set in Vercel. Until then production keeps each visitor's data in a temporary file that does not survive a restart | You: a Supabase project, `supabase/schema.sql`, two variables |
+| Deployment | Live at https://proofline-revenue-engineering.vercel.app; pushes to `main` deploy automatically | — |
 | Research not read | 14 of 19 comparison pages (index only); LinkedIn; YouTube; posts on X did not render without signing in | A signed-in browser pass |
 | "Understandable in five seconds" | Checked by proxy (one-line purpose, one primary action, title in the first fold), not with people | Five minutes with someone who has not seen it |
 | Browser QA ran in headless Chrome | Your browser cannot reach the build workspace | Open it locally |
 | Not every screenshot was viewed | See `docs/test-results.md` for which were | — |
 | Decision rooms are single-user | No identities or presence; the audit log records what and when, not who | Authentication |
-| Access control | One shared key, not roles | Authentication |
+| Visitor isolation | Each browser gets its own workspace keyed by a random httpOnly cookie. It is isolation, not login: clearing cookies starts a new workspace, and there are no accounts or roles | Authentication, if several people must share one workspace |
+| Reviewer comparison | Counts what was imported. It does not verify the export, judge severity, or run either reviewer. The only comparison shipped is a simulated example in the demo workspace | A real side-by-side evaluation export |
 | Feedback clustering | By hand: the operator picks the priority | — |
 | Readiness score | A count of four visible parts. A room with no blockers or objections recorded scores those parts as clear | Treat it as a checklist, not a forecast |
 | The lab graph on a phone | Scrolls sideways inside its card | — |

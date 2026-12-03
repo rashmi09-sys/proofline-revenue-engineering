@@ -30,7 +30,6 @@ export const U = {
   terraform: "https://proofline.sh/integrations/terraform/",
   blog: "https://proofline.sh/blog/",
   oss: "https://proofline.sh/open-source/",
-  pr75: "https://github.com/prooflinedev/cli/pull/75",
 } as const;
 
 export const SOURCES: { url: string; title: string; used: string }[] = [
@@ -73,7 +72,6 @@ export const SOURCES: { url: string; title: string; used: string }[] = [
   { url: "https://github.com/prooflinedev/mcp", title: "MCP server repository", used: "Hosted MCP over stdio; results wrapped as untrusted text; pending or incomplete never establishes safety" },
   { url: "https://github.com/prooflinedev/session-recorder-chrome-extension", title: "Session Recorder repository", used: "Local-first recordings, redaction limits, optional services" },
   { url: "https://github.com/prooflinedev/skills", title: "Agent skills repository", used: "Plugins for Claude Code, Codex and Gemini CLI" },
-  { url: U.pr75, title: "prooflinedev/cli pull request #75", used: "Author harshadbhere. Open, one commit, no reviews, last activity 21 November 2026. The GitHub account connected while building this is a different login, so ownership is not confirmed here" },
 ];
 
 /** List prices in USD from the pricing page. The page also says workspace subscriptions are not active yet. */

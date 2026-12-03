@@ -1,16 +1,12 @@
 import type { EnvId } from "./types";
 export interface TourStep { title: string; say: string; href: string; env: EnvId }
-/** The default guided walkthrough: one customer journey, about three minutes. */
+/** The founder walkthrough: acquire, evaluate, convert, expand. Seven stops, about three minutes. */
 export const TOUR: TourStep[] = [
-  { title: "Find a relevant company from verified evidence", say: "Fleet's public repository, read at a recorded commit: six ECS services and Terraform applied from a GitHub Actions workflow. Every line links to its source.", href: "/missions/fleetdm-fleet", env: "live" },
-  { title: "Explain its plausible deployment problem", say: "Click a red-dotted tile: potential risks are inferred and kept apart from incidents, of which none are verified. The running state is marked not read.", href: "/missions/fleetdm-fleet", env: "live" },
-  { title: "Map technical and buying stakeholders", say: "Five people who each judge something different. Click one for their questions. No names: nobody has been looked up.", href: "/missions/fleetdm-fleet#committee", env: "live" },
-  { title: "Set evaluation success criteria", say: "A draft room: criteria on a board, readiness as a count. It is preparation, so it does not count as an evaluation.", href: "/rooms/room-fleetdm-fleet", env: "live" },
-  { title: "Demonstrate a realistic failure in a controlled environment", say: "Press Run evaluation. A scaling change meets a database connection limit, and the graph shows which path fails. A local simulator on a fixture, stamped as such.", href: "/prove/lab?s=connections", env: "live" },
-  { title: "Explain the evidence and the business impact", say: "Each citation is a code line or a recorded fact with a time. Apply the proposed fix and rerun: the before and after sit side by side, and the unknowns stay listed.", href: "/prove/lab?s=connections", env: "live" },
-  { title: "Resolve a setup blocker", say: "The CI check cannot sign in. Toggle the fix in the terminal, run and record: the output and the timeline change. Product limits are handled differently.", href: "/clinic?c=ci-oidc", env: "live" },
-  { title: "Generate the evaluation report", say: "Demo environment, simulated account. The report separates what was demonstrated from what is unresolved; one criterion is blocked and stays blocked.", href: "/rooms/room-sim-orders#report", env: "demo" },
-  { title: "Build the commercial case", say: "Move a slider: the bars follow. The customer's own figures, list prices from the pricing page, and a packaging request that waits for the founder.", href: "/desk?d=deal-sim-orders", env: "demo" },
-  { title: "Establish the adoption plan", say: "Nine stages per organisation; click a row for the rule behind each flag. Registered, evaluating, retained and paying are counted separately.", href: "/adoption", env: "demo" },
-  { title: "Feed a recurring problem into product priorities", say: "The blocked criterion joins documented evidence under one product priority, with an issue written for engineering.", href: "/loop?c=c-env", env: "demo" },
+  { title: "Acquire: choose accounts from evidence", say: "Fleet, read from its public repository: ECS on AWS, Terraform applied from CI. That is Proofline's documented path. Any repository pasted into the command bar is qualified the same way.", href: "/discover?c=fleetdm-fleet", env: "live" },
+  { title: "Engage: arrive knowing their infrastructure", say: "Each account becomes tasks: who to reach, a draft built from what the repository shows, questions only they can answer. Nothing is sent; nobody has been looked up.", href: "/engage", env: "live" },
+  { title: "Evaluate: show the failure they fear", say: "Press Run evaluation. A scaling change meets a database connection limit. A local simulator, stamped as one: a way to open the technical conversation, not a Proofline result.", href: "/prove/lab?s=connections", env: "live" },
+  { title: "Prove: against the reviewer they already pay for", say: "Both reviewers on the same pull requests; the customer imports what each found and what their team fixed. This example is simulated and says so. Live stays empty until real results are imported.", href: "/prove/compare", env: "demo" },
+  { title: "Convert: their numbers, your list prices", say: "The case uses the customer's own figures and the published prices. Anything off the price list waits for your approval.", href: "/desk?d=deal-sim-orders", env: "demo" },
+  { title: "Expand: see who is going quiet", say: "Registered, evaluating, retained and paying are counted separately, never summed. Each flag has a written rule, so a quiet account gets a call before its free month ends.", href: "/adoption", env: "demo" },
+  { title: "What I need from you", say: "Every blocker becomes a decision with a recommendation: approve, defer or reject. That is the weekly rhythm I am proposing.", href: "/founder", env: "demo" },
 ];

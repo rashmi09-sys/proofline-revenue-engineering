@@ -1,4 +1,5 @@
 import type { Db, EnvId, Workspace } from "./types";
+import { checkComparison } from "./compare";
 
 /**
  * Every state change goes through here, on the server before persisting and in the browser
@@ -12,7 +13,7 @@ export type Mutation =
   | { type: "sub.patch"; env: EnvId; collection: keyof Workspace; id: string; list: string; itemId: string; patch: Record<string, unknown> }
   | { type: "sub.remove"; env: EnvId; collection: keyof Workspace; id: string; list: string; itemId: string };
 
-const COLLECTIONS: (keyof Workspace)[] = ["missions", "rooms", "labRuns", "cases", "deals", "orgs", "experiments", "feedback", "clusters", "decisions", "milestones", "secQuestions", "weekly", "segments"];
+const COLLECTIONS: (keyof Workspace)[] = ["missions", "rooms", "labRuns", "cases", "deals", "orgs", "experiments", "feedback", "clusters", "decisions", "milestones", "secQuestions", "weekly", "segments", "comparisons"];
 const LISTS: Partial<Record<keyof Workspace, string[]>> = {
   missions: ["unknowns", "stakeholders", "questions", "assumptions", "log"],
   rooms: ["criteria", "evidence", "objections", "blockers"],
@@ -75,10 +76,11 @@ export function applyMutation(db: Db, m: Mutation, at: string = new Date().toISO
       if (typeof m.item.id !== "string" || !m.item.id) throw new ValidationError("New records need an id");
       if (rows.some((r) => r.id === m.item.id)) throw new ValidationError("A record with this id already exists");
       if (m.env === "live" && m.item.basis === "simulated" && m.collection !== "labRuns") throw new ValidationError("Simulated records belong in the demo environment");
+      if (m.collection === "comparisons") { const bad = checkComparison(m.item); if (bad) throw new ValidationError(bad); }
       check(m.collection, m.item, true);
       next = [m.item as Row, ...rows]; target = m.item.id; break;
     }
-    case "patch": find(m.id); check(m.collection, m.patch); next = rows.map((r) => (r.id === m.id ? { ...r, ...m.patch } : r)); target = m.id; break;
+    case "patch": find(m.id); if (m.collection === "comparisons" && Object.keys(m.patch).some((k) => k !== "name")) throw new ValidationError("Imported results cannot be edited. Import again instead."); check(m.collection, m.patch); next = rows.map((r) => (r.id === m.id ? { ...r, ...m.patch } : r)); target = m.id; break;
     case "remove": find(m.id); next = rows.filter((r) => r.id !== m.id); target = m.id; break;
     case "sub.add": case "sub.patch": case "sub.remove": {
       find(m.id);

@@ -1,6 +1,22 @@
 # Test results
 
-Version 4 (Linear and Raycast direction), run on 1 December 2026 against a production build.
+## Version 7 (final pass), 3 December 2026, production build
+
+- `npx vitest run`: **81 of 81** in 4 files. New: reviewer comparison (parsing, counting, limits, simulated-versus-measured rules), per-visitor storage, visitor cookie, Supabase row scoping against a mocked PostgREST.
+- `node --test contrib/ci-summary/test/*.test.mjs`: 7 of 7. `npx tsc --noEmit` and `next build`: clean.
+- Browser suite `docs/qa/scripts/final-v7.mjs`: **128 of 128** in headless Chrome. 23 routes at 1440, 820 and 390 pixels wide with no horizontal overflow and no console errors, plus:
+  - comparison: simulated example labelled in the demo, live empty until an import, a bad file refused with the reason, an imported file labelled measured with its source, the five measures checked against hand-counted values, survives a reload;
+  - isolation: a second browser context does not see the import, cannot remove it, and its reset does not touch it; a forged or path-shaped visitor id is replaced; the cookie is not readable by page scripts;
+  - secrets: with a sentinel `GITHUB_TOKEN` set, the value and the variable names are absent from `/api/state`, the served HTML and every file in `.next/static`;
+  - hardening: simulated rows refused in live, malformed and oversized imports refused, imported rows cannot be edited;
+  - the walkthrough visits its seven screens in order; no screen carries the removed pull request attribution.
+- Screenshots viewed by me: `docs/qa/v7-final/` comparison at desktop, tablet and mobile, the import drawer, the walkthrough bar on mobile, the workspace menu. The other routes were checked by the suite, not by eye, in this pass.
+- Not tested: a live Supabase project (none was available), and Safari or Firefox.
+
+
+## Version 4
+
+Linear and Raycast direction, run on 1 December 2026 against a production build.
 
 ## Automated
 
