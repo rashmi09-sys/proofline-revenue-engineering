@@ -14,6 +14,10 @@ for f in sorted(glob.glob("data/benchmark/raw/*.json")):
     for login, rid in BOTS.items():
         inline = [c for c in d["reviewComments"] if c["user"] == login]
         reviews = [r for r in d["reviews"] if r["user"] == login]
+        run = next((c for c in d.get("checkRuns", []) if c["app"] == {"proofline": "prooflinedev", "coderabbit": "coderabbitai", "greptile": "greptile-apps"}[rid] and c["status"] == "completed" and c["conclusion"] == "success"), None)
+        if not reviews and not inline and run:
+            results.append({"caseId": cid, "reviewer": rid, "outcome": "miss", "findings": 0, "duplicates": 0, "ranAt": run["completed_at"], "raw": d["pullRequest"] + "/checks", "rawFile": f, "note": f"Its check run reported: {run['title']}. It posted no comments."})
+            continue
         if not reviews and not inline: 
             if any(c["user"] == login for c in d["issueComments"]) or rid != "greptile":
                 results.append({"caseId": cid, "reviewer": rid, "outcome": "none", "findings": 0, "duplicates": 0, "ranAt": d["collectedAt"], "raw": d["pullRequest"], "rawFile": f, "note": "No review had been posted when the raw output was collected."})
@@ -28,13 +32,14 @@ B["results"] = results; B["updatedAt"] = "2026-12-03"
 tested = {r["reviewer"] for r in results if r["outcome"] != "none"}
 for r in B["reviewers"]:
     if r["id"] in tested: r["status"] = "tested"; r["why"] = "Installed on the three forks through its free route and run on the same pull requests, default settings"
-B["reviewers"][2]["why"] = "Installed on the three forks on the free Starter plan, but it posted no review on any of the seven pull requests"
+B["reviewers"][2]["why"] = "Its GitHub App is installed on the three forks, but set-up inside Greptile's own dashboard was never finished (it still asks to connect a code provider), so it reviewed nothing"
 B["judged"] = "Only one thing is judged so far: whether a finding names the defect the maintainers later fixed. The other findings have not been checked, so no count of valid findings or false positives is given."
 for c in B["cases"]:
     c["pullRequest"] = next(json.load(open(f))["pullRequest"] for f in glob.glob("data/benchmark/raw/*.json") if json.load(open(f))["case"] == c["id"])
     if c["id"] == "onyx-18125":
         c["defect"] = "Providers that cannot take tool_choice=none get auto on the last step, but decoding still treats it as none: a tool call written as text becomes the final answer and the tool never runs."
-        c["validation"] += " The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change."
+        note = " The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change."
+        c["validation"] = c["validation"].replace(note, "") + note
 json.dump(B, open("data/benchmark/benchmark.json", "w"), indent=1)
 for rid in ("proofline", "coderabbit", "greptile"):
     rs = [r for r in results if r["reviewer"] == rid]

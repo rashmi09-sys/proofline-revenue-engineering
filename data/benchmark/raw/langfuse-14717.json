@@ -1,7 +1,7 @@
 {
  "case": "langfuse-14717",
  "pullRequest": "https://github.com/rashmi09-sys/langfuse/pull/3",
- "collectedAt": "2026-12-03T16:09:13Z",
+ "collectedAt": "2026-12-03T16:16:17Z",
  "issueComments": [
   {
    "id": 7383856007,
@@ -39,5 +39,24 @@
    "user": "coderabbitai[bot]"
   }
  ],
- "reviewComments": []
+ "reviewComments": [],
+ "headSha": "5a44dcf67acbaf9a9d40bb52e0116f765e5a31e4",
+ "checkRuns": [
+  {
+   "app": "coderabbitai",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Finished",
+   "completed_at": "2026-12-03T16:02:52Z",
+   "details_url": "https://app.coderabbit.ai/change-stack/rashmi09-sys/langfuse/pull/3?scope=ghh_OusAJGA4HG8ljoOV0wJvVx8NmnZIjc2DdjmxOu0xZWA"
+  },
+  {
+   "app": "prooflinedev",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Proofline review finished: no new findings",
+   "completed_at": "2026-12-03T15:52:55Z",
+   "details_url": "https://proofline.sh/orgs/by-id/01a23c97-48ab-7025-9ded-6bbab1f0f7a2/reviews/01a23c9a-b557-712a-a1e5-6a2ad67baccb"
+  }
+ ]
 }

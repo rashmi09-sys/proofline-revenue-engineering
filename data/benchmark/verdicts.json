@@ -1,0 +1,282 @@
+{
+ "4787419917": [
+  "minor",
+  "The label is computed from navigator during render, so a server render gives Ctrl and a Mac browser gives \u2318. The mismatch is real; the effect is a hydration warning."
+ ],
+ "4787419927": [
+  "minor",
+  "The handler shown has no defaultPrevented check, so a keydown already handled elsewhere still toggles the assistant. Real, narrow."
+ ],
+ "4787419940": [
+  "minor",
+  "The test rerenders the host on its own, so it cannot detect the host being moved out of the layout. A test-coverage gap."
+ ],
+ "4787419945": [
+  "uncertain",
+  "Depends on how the delete confirmation is mounted, which is outside the lines read."
+ ],
+ "4787419958": [
+  "uncertain",
+  "Depends on whether switching projects remounts the layout, which was not read."
+ ],
+ "4787419971": [
+  "minor",
+  "The condition accepts metaKey or ctrlKey on every platform, while the hint shows only one. Confirmed in the code; small."
+ ],
+ "4787419984": [
+  "minor",
+  "The test loop dispatches keyboard events only; no click is exercised. A test-coverage gap."
+ ],
+ "4787419992": [
+  "minor",
+  "The mock returns true for eligibility unconditionally (line 13), so the guard is untested."
+ ],
+ "4787420006": [
+  "actionable",
+  "The gate is `organization && !organization.aiFeaturesEnabled`: while the organization is still loading it is undefined and the assistant opens. Confirmed in the code."
+ ],
+ "4787420021": [
+  "minor",
+  "Same unconditional eligibility mock in the launcher test (line 14). A different test file from the host test, so not a duplicate."
+ ],
+ "4787423739": [
+  "uncertain",
+  "Needs the server's metadata weighting, which was not read."
+ ],
+ "4787423750": [
+  "minor",
+  "Metadata renders only when it has keys, so metadata the server emptied shows no notice. Confirmed on the client side."
+ ],
+ "4787423759": [
+  "actionable",
+  "The caller's order comes first and event_ts DESC only breaks ties, so LIMIT 1 BY can keep an older row when versions sort differently. Confirmed in the code; CodeRabbit raised the same point."
+ ],
+ "4787423771": [
+  "minor",
+  "isIOTruncated looks only at input and output, so metadata-only truncation gets no size or download. Confirmed."
+ ],
+ "4787423781": [
+  "duplicate",
+  "Same issue as the finding two lines below it in the same review (emptied metadata shows no notice)."
+ ],
+ "4787423793": [
+  "minor",
+  "text.slice on UTF-16 can split a surrogate pair at the cap. Confirmed; cosmetic."
+ ],
+ "4787423804": [
+  "uncertain",
+  "The claim rests on usePeekNavigation not encoding values; that file was not read."
+ ],
+ "4787423820": [
+  "minor",
+  "Redundancy is decided by equal preview and equal length; the code comment itself calls this approximate. Real but a known trade-off."
+ ],
+ "4787423828": [
+  "minor",
+  "Rows inside the budget are returned whole and later ones as previews, so two identical payloads can stop comparing equal. Follows from the budget code read."
+ ],
+ "4787423839": [
+  "duplicate",
+  "Same mechanism as the span-deduplication finding six lines later in the same review."
+ ],
+ "4787548958": [
+  "actionable",
+  "Same defect Proofline raised: caller order precedes event_ts DESC, so LIMIT 1 BY can keep an older version. Confirmed in the code."
+ ],
+ "4787548970": [
+  "uncertain",
+  "Cites a coding guideline that was not read."
+ ],
+ "4787548979": [
+  "uncertain",
+  "The budget check does run before the current row is added, so a first oversized row passes. Whether rows are already capped upstream was not checked."
+ ],
+ "4787415595": [
+  "minor",
+  "On a 401 the code returns without redirecting and relies on the authenticated-routes handler, which is not mounted on public pages. Confirmed; the user is left on a public page, which is low impact."
+ ],
+ "4787415610": [
+  "minor",
+  "The saved return location is pathname plus search only; the fragment is dropped. Confirmed."
+ ],
+ "4787415619": [
+  "minor",
+  "The banner renders for any non-empty session_expired value, including 'false'. Confirmed; reachable only by a hand-made URL."
+ ],
+ "4787415635": [
+  "uncertain",
+  "The handler shown does not check which session a 401 belongs to, so the race is possible in principle. It was not reproduced, and services/index.ts was not read."
+ ],
+ "4787415649": [
+  "minor",
+  "The cache assertion runs after the navigation assertion, so the order of the two calls is not tested. A test-coverage gap."
+ ],
+ "4787415667": [
+  "minor",
+  "The only SSO assertion sets session_expired, so the token-absence path is untested. A test-coverage gap."
+ ],
+ "4787415679": [
+  "minor",
+  "The cache test's context has no current user, so re-login with a user in context is untested. Confirmed in the fixture shown."
+ ],
+ "4787415696": [
+  "minor",
+  "The test discards both request outcomes and checks only one navigation, so it passes with a single 401. Confirmed."
+ ],
+ "4787415707": [
+  "minor",
+  "The logout test asserts a rejection and no navigation only; token and return location are not checked. Confirmed."
+ ],
+ "4787453207": [
+  "uncertain",
+  "The code does accept non-blank text on the extra step even if calls are present. The README describes one extra step at most, so this may be intended."
+ ],
+ "4787453249": [
+  "uncertain",
+  "Needs the step-limit path in runtime.py, which was not traced."
+ ],
+ "4787453266": [
+  "uncertain",
+  "The test in question was not read."
+ ],
+ "4787453279": [
+  "uncertain",
+  "The earlier assertion it says was replaced was not compared."
+ ],
+ "4787453292": [
+  "minor",
+  "The resumed run is awaited inside the try, and cleanup of it on timeout is not visible in the finally block. CodeRabbit raised the same point."
+ ],
+ "4787453309": [
+  "minor",
+  "The README states the extra-step rule but not what happens when that step calls tools again. A documentation gap."
+ ],
+ "4787453319": [
+  "uncertain",
+  "Depends on how coding finalisation builds its prompt, which was not read."
+ ],
+ "4787453343": [
+  "minor",
+  "The runtime can add one step beyond the stated budget (step_limit = index + 2), which the document does not mention. Confirmed against the runtime code."
+ ],
+ "4787520845": [
+  "minor",
+  "Same test-cleanup gap Proofline raised: the resumed run is not cancelled if the wait times out."
+ ],
+ "4787436321": [
+  "uncertain",
+  "The naming thread is started inside the turn set-up, so a failure to start it would propagate. Whether the answer worker starts after this point was not read, and a thread failing to start is rare."
+ ],
+ "4787436338": [
+  "uncertain",
+  "Auto-naming applies only when the chat has no description; whether an edited root branch reaches this with an unnamed chat was not traced."
+ ],
+ "4787436346": [
+  "duplicate",
+  "Same line and same issue as the 'Serious' finding in the same review."
+ ],
+ "4787436367": [
+  "minor",
+  "may_proceed is true whenever a wait was requested, even if the lock was not acquired (line 70), so a second model call can run. Confirmed; the conditional save stops an overwrite. CodeRabbit raised the same point."
+ ],
+ "4787436386": [
+  "uncertain",
+  "The update does exclude chats with a NULL owner for signed-in users. Whether the caller still returns the unsaved title was not read."
+ ],
+ "4787436403": [
+  "duplicate",
+  "Same lock-timeout issue as the finding two lines below it in the same review."
+ ],
+ "4787436420": [
+  "duplicate",
+  "Same line and same ownerless-chat issue as another finding in the same review."
+ ],
+ "4787436433": [
+  "uncertain",
+  "Depends on followChatSession in the web client, which was not read."
+ ],
+ "4787436444": [
+  "minor",
+  "Once the streamed name arrives the end-of-turn naming call is skipped and the refreshes are fire-and-forget, so a failed refresh is not retried. Confirmed in the code."
+ ],
+ "4787436454": [
+  "duplicate",
+  "Same root cause as the other stale-title finding in this review: a failed refresh after the streamed name is not retried."
+ ],
+ "4787517050": [
+  "minor",
+  "Same defect Proofline raised: generation proceeds after the lock wait times out (line 70)."
+ ],
+ "4787453895": [
+  "minor",
+  "A wording point about a code comment. Harmless but accurate."
+ ],
+ "4787453905": [
+  "uncertain",
+  "The MIN/MAX claim needs the query in vpp.go, which was not read."
+ ],
+ "4787453924": [
+  "minor",
+  "The helper reads flags for one host but clears them for all (UPDATE without WHERE). Confirmed. CodeRabbit raised the same point."
+ ],
+ "4787591880": [
+  "uncertain",
+  "A timing race between a configuration edit and a cron scan; not traced."
+ ],
+ "4787591891": [
+  "uncertain",
+  "A timing race around install-row writes; not traced."
+ ],
+ "4787591911": [
+  "minor",
+  "Same test-helper issue Proofline raised: the cleanup UPDATE has no WHERE clause. Confirmed."
+ ],
+ "4787591920": [
+  "uncertain",
+  "A multi-step scenario across app versions and SCIM changes; not traced."
+ ],
+ "4787591933": [
+  "minor",
+  "buildAppListsToSend returns early when the app-version read fails, so profile delivery waits on it. Confirmed; it matters only when that read is failing."
+ ],
+ "4787591940": [
+  "uncertain",
+  "Depends on batch ordering in the datastore, which was not read."
+ ],
+ "4787591954": [
+  "false positive",
+  "Says the package cannot compile because a promoted field is used as a struct-literal key. The project is on Go 1.27.3 and already used the same form 53 times in one test file before this change, and the change was merged upstream."
+ ],
+ "4787591965": [
+  "uncertain",
+  "A race between the cron and a Pub/Sub verification; not traced."
+ ],
+ "4787591981": [
+  "uncertain",
+  "Depends on the standalone agent-update path, which was not read."
+ ],
+ "4787591993": [
+  "minor",
+  "The builder returns without sending when a configuration value is missing, so removals for other apps wait too. Confirmed; the comment shows it is deliberate."
+ ],
+ "4787592016": [
+  "uncertain",
+  "The in-policy version is set only when the response carries one; the verification query was not read."
+ ],
+ "4787592035": [
+  "uncertain",
+  "Depends on how BuildAndSendFleetAgentConfig treats the returned error, which was not read."
+ ],
+ "4787592049": [
+  "minor",
+  "The transfer returns on a failed resend write before its later steps. Confirmed; an error-path concern."
+ ],
+ "4787592061": [
+  "uncertain",
+  "Whether the mock store would fail on an unexpected call was not checked."
+ ],
+ "4787592079": [
+  "uncertain",
+  "Relies on replica lag between two reads; not traced."
+ ]
+}

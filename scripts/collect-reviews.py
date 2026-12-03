@@ -11,8 +11,12 @@ def get(url):
 summary = {}
 for cid, (repo, n) in PRS.items():
     base = f"https://api.github.com/repos/rashmi09-sys/{repo}"
-    raw = {"case": cid, "pullRequest": f"https://github.com/rashmi09-sys/{repo}/pull/{n}", "collectedAt": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z",
+    raw = {"case": cid, "pullRequest": f"https://github.com/rashmi09-sys/{repo}/pull/{n}", "collectedAt": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
            "issueComments": get(f"{base}/issues/{n}/comments"), "reviews": get(f"{base}/pulls/{n}/reviews"), "reviewComments": get(f"{base}/pulls/{n}/comments")}
+    head = json.load(urllib.request.urlopen(urllib.request.Request(f"{base}/pulls/{n}", headers={"User-Agent": "bench"}), timeout=60))["head"]["sha"]
+    runs = json.load(urllib.request.urlopen(urllib.request.Request(f"{base}/commits/{head}/check-runs", headers={"User-Agent": "bench"}), timeout=60)).get("check_runs", [])
+    raw["headSha"] = head
+    raw["checkRuns"] = [{"app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"], "title": c["output"].get("title"), "completed_at": c.get("completed_at"), "details_url": c.get("details_url")} for c in runs]
     keep = lambda x: {k: x.get(k) for k in ("id", "html_url", "created_at", "updated_at", "submitted_at", "body", "path", "line", "original_line", "state", "commit_id") if k in x} | {"user": x["user"]["login"]}
     for k in ("issueComments", "reviews", "reviewComments"): raw[k] = [keep(x) for x in raw[k]]
     json.dump(raw, open(f"data/benchmark/raw/{cid}.json", "w"), indent=1)

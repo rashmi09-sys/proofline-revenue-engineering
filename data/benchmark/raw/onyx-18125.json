@@ -1,7 +1,7 @@
 {
  "case": "onyx-18125",
  "pullRequest": "https://github.com/rashmi09-sys/onyx/pull/2",
- "collectedAt": "2026-12-03T16:09:18Z",
+ "collectedAt": "2026-12-03T16:16:26Z",
  "issueComments": [
   {
    "id": 7383879565,
@@ -168,6 +168,25 @@
    "original_line": 1074,
    "commit_id": "38b05bfb445f56363642f0e5121583744e476324",
    "user": "coderabbitai[bot]"
+  }
+ ],
+ "headSha": "38b05bfb445f56363642f0e5121583744e476324",
+ "checkRuns": [
+  {
+   "app": "coderabbitai",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Finished",
+   "completed_at": "2026-12-03T16:04:08Z",
+   "details_url": "https://app.coderabbit.ai/change-stack/rashmi09-sys/onyx/pull/2?scope=ghh_OusAJGA4HG8ljoOV0wJvVx8NmnZIjc2DdjmxOu0xZWA"
+  },
+  {
+   "app": "prooflinedev",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Proofline review finished: 9 findings in this run",
+   "completed_at": "2026-12-03T15:59:01Z",
+   "details_url": "https://proofline.sh/orgs/by-id/01a23c97-48ab-7025-9ded-6bbab1f0f7a2/reviews/01a23c9b-76a7-77e4-acba-fd4316f21d37"
   }
  ]
 }

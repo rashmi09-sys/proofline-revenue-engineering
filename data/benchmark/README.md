@@ -1,8 +1,11 @@
 # Reviewer benchmark: real defects, not planted ones
 
-Status on 2026-12-03: seven cases validated. Proofline and CodeRabbit were run through their free routes on the same pull requests; raw output is in `raw/`, scores in `benchmark.json`. Greptile was installed but posted no review. Bugbot and Claude Code Review were not tested (paid).
+Status on 2026-12-03: seven cases validated. Proofline and CodeRabbit each reviewed all seven pull requests through their free routes. Raw output is in `raw/`, scores in `benchmark.json`, per-finding verdicts in `verdicts.json` and `audit.json`.
 
-Only one thing is judged so far: whether a finding names the defect the maintainers fixed. The other findings are not yet checked for validity.
+- Known defect found: Proofline 1 of 7, CodeRabbit 0 of 7. Ground truth is the maintainers' fixes.
+- All 71 inline findings were then read beside the cited code and given a verdict with a reason. **These verdicts are AI-assisted (Claude) and have not been confirmed by a human engineer or a maintainer.**
+- Greptile: its GitHub App is installed but set-up in its dashboard was not finished, so it reviewed nothing. Cursor Bugbot and Claude Code Review: not tested (paid).
+- Seven cases and two reviewers are too few to rank anyone.
 
 ## Method
 1. A case is a change merged into a public open-source repository that introduced a defect, where the
@@ -28,3 +31,4 @@ Only one thing is judged so far: whether a finding names the defect the maintain
 ## Collect and score
     python3 scripts/collect-reviews.py   # stores every bot comment, unedited, in data/benchmark/raw
     python3 scripts/score-benchmark.py   # counts findings; hit judgements are listed in the script with links
+    python3 scripts/audit-findings.py    # joins verdicts.json with the raw reviews and computes the rates

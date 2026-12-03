@@ -27,7 +27,7 @@
    "id": "greptile",
    "name": "Greptile",
    "status": "not tested",
-   "why": "Installed on the three forks on the free Starter plan, but it posted no review on any of the seven pull requests",
+   "why": "Its GitHub App is installed on the three forks, but set-up inside Greptile's own dashboard was never finished (it still asks to connect a code provider), so it reviewed nothing",
    "access": "Free Starter plan, 50 credits a month",
    "source": "https://www.greptile.com/pricing"
   },
@@ -240,7 +240,7 @@
    "defect": "Providers that cannot take tool_choice=none get auto on the last step, but decoding still treats it as none: a tool call written as text becomes the final answer and the tool never runs.",
    "kind": "same-file",
    "validated": "2026-12-03",
-   "validation": "The introducing change keeps tools on the last step and sends auto to providers without none; the fix recovers tool calls written as text on that step. The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change. The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change.",
+   "validation": "The introducing change keeps tools on the last step and sends auto to providers without none; the fix recovers tool calls written as text on that step. The one-line description was corrected on 3 December after reading the full fix description; the case, its commits and its answer key did not change.",
    "base": "be3c6d090",
    "fork": "rashmi09-sys/onyx",
    "pullRequest": "https://github.com/rashmi09-sys/onyx/pull/2",
@@ -299,13 +299,13 @@
   {
    "caseId": "langfuse-14717",
    "reviewer": "proofline",
-   "outcome": "none",
+   "outcome": "miss",
    "findings": 0,
    "duplicates": 0,
-   "ranAt": "2026-12-03T16:09:13Z",
-   "raw": "https://github.com/rashmi09-sys/langfuse/pull/3",
+   "ranAt": "2026-12-03T15:52:55Z",
+   "raw": "https://github.com/rashmi09-sys/langfuse/pull/3/checks",
    "rawFile": "data/benchmark/raw/langfuse-14717.json",
-   "note": "No review had been posted when the raw output was collected."
+   "note": "Its check run reported: Proofline review finished: no new findings. It posted no comments."
   },
   {
    "caseId": "langfuse-14717",

@@ -1,7 +1,7 @@
 {
  "case": "fleet-55651",
  "pullRequest": "https://github.com/rashmi09-sys/fleet/pull/1",
- "collectedAt": "2026-12-03T16:09:14Z",
+ "collectedAt": "2026-12-03T16:16:19Z",
  "issueComments": [
   {
    "id": 7383987597,
@@ -156,6 +156,25 @@
    "original_line": 84,
    "commit_id": "935c9262f7391f4e4082bc73d2ec2e5eff53a827",
    "user": "prooflinedev[bot]"
+  }
+ ],
+ "headSha": "935c9262f7391f4e4082bc73d2ec2e5eff53a827",
+ "checkRuns": [
+  {
+   "app": "coderabbitai",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Finished",
+   "completed_at": "2026-12-03T16:06:39Z",
+   "details_url": "https://app.coderabbit.ai/change-stack/rashmi09-sys/fleet/pull/1?scope=ghh_OusAJGA4HG8ljoOV0wJvVx8NmnZIjc2DdjmxOu0xZWA"
+  },
+  {
+   "app": "prooflinedev",
+   "status": "completed",
+   "conclusion": "success",
+   "title": "Proofline review finished: 9 findings in this run",
+   "completed_at": "2026-12-03T15:56:20Z",
+   "details_url": "https://proofline.sh/orgs/by-id/01a23c97-48ab-7025-9ded-6bbab1f0f7a2/reviews/01a23c9a-deb7-748a-a8b5-6f0743157a29"
   }
  ]
 }
