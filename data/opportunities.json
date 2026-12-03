@@ -28,6 +28,28 @@
     "logReadAt": "2026-12-03",
     "headSha": "1f8459cc6791de02e2c1858b9472c185f1d9bc33"
    },
+   "brief": {
+    "why": [
+     "14 ECS resources",
+     "6 Terraform workflows in CI",
+     "33 infra changes by 10 people in 90 days"
+    ],
+    "now": [
+     "9 reverts since late August",
+     "3,352 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Business ($2,500 a month), list price"
+    ]
+   },
    "why": "83 Terraform files with 14 ECS resources, and 6 workflows that run Terraform. 33 infrastructure commits by 10 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "9 reverts merged since 25 August, for example \u201cRevert \"Delete policy membership in batches\"\u201d on 2026-12-02: changes are passing review and being undone.",
@@ -122,6 +144,27 @@
     "logReadAt": "2026-12-03",
     "headSha": "476dbd9999788eff148672f1ffb3b7612b733815"
    },
+   "brief": {
+    "why": [
+     "14 Terraform files",
+     "2 Terraform workflows in CI",
+     "132 infra changes by 36 people in 90 days"
+    ],
+    "now": [
+     "12 reverts since late August",
+     "21,752 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Business ($2,500 a month), list price"
+    ]
+   },
    "why": "14 Terraform files. 132 infrastructure commits by 36 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "12 reverts merged since 25 August, for example \u201crevert: \"feat(data-warehouse): expose warehouse table ids on query_log\" (#138760)\u201d on 2026-11-19: changes are passing review and being undone.",
@@ -191,6 +234,27 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "1a8009d3dddcd3e2b7c5dfb492ca7bb377d7329c"
+   },
+   "brief": {
+    "why": [
+     "19 ECS resources",
+     "44 Terraform workflows in CI",
+     "29 infra changes by 4 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "268 Terraform files with 19 ECS resources, and 44 workflows that run Terraform. 29 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
@@ -276,6 +340,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "815c674063241af7e67d8426a9105ee450005ab0"
    },
+   "brief": {
+    "why": [
+     "49 Terraform files",
+     "4 Terraform workflows in CI",
+     "109 infra changes by 11 people in 90 days"
+    ],
+    "now": [
+     "15 reverts since late August"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
+   },
    "why": "49 Terraform files. 109 infrastructure commits by 11 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "15 reverts merged since 25 August, for example \u201cRevert \"chore: update dev flake\"\u201d on 2026-11-30: changes are passing review and being undone.",
@@ -352,6 +436,27 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "894fe1ffa9b02e97be313eaddba5ab1c2484f1ab"
+   },
+   "brief": {
+    "why": [
+     "4 ECS resources",
+     "3 Terraform workflows in CI",
+     "25 infra changes by 5 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "124 Terraform files with 4 ECS resources, and 3 workflows that run Terraform. 25 infrastructure commits by 5 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
@@ -437,6 +542,27 @@
     "logReadAt": "2026-12-03",
     "headSha": "94f40c3a732eda3059ace9dcc981c18ab8f22c55"
    },
+   "brief": {
+    "why": [
+     "93 Terraform files",
+     "7 Terraform workflows in CI",
+     "15 infra changes by 12 people in 90 days"
+    ],
+    "now": [
+     "5 reverts since late August",
+     "2,028 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
+   },
    "why": "93 Terraform files. 15 infrastructure commits by 12 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "5 reverts merged since 25 August, for example \u201cRevert \"docs: update Agent Relay docs for GA and v0.17.0\" (#32708)\u201d on 2026-11-24: changes are passing review and being undone.",
@@ -506,6 +632,26 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "55272e9b81789b25d39b38d56697ef4f467b24b6"
+   },
+   "brief": {
+    "why": [
+     "20 Terraform files",
+     "14 infra changes by 6 people in 90 days"
+    ],
+    "now": [
+     "5 reverts since late August",
+     "1,834 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
    },
    "why": "20 Terraform files. 14 infrastructure commits by 6 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
@@ -583,6 +729,27 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "9eda2e1c0c44fb92dd1bcede4d225ae69a6ef96c"
+   },
+   "brief": {
+    "why": [
+     "14 ECS resources",
+     "3 infra changes by 2 people in 90 days"
+    ],
+    "now": [
+     "2 reverts since late August",
+     "1,500 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "11 Terraform files with 14 ECS resources, and 0 workflows that run Terraform. 3 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
@@ -677,6 +844,27 @@
     "logReadAt": "2026-12-03",
     "headSha": "bff7edc850e197284f9777b4c1b4c94a240c12ff"
    },
+   "brief": {
+    "why": [
+     "1 EKS resources",
+     "4 Terraform workflows in CI",
+     "51 infra changes by 8 people in 90 days"
+    ],
+    "now": [
+     "3 reverts since late August",
+     "2,367 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "119 Terraform files with 1 EKS resources. 51 infrastructure commits by 8 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
     "3 reverts merged since 25 August, for example \u201crevert: \"feat(chat): one scroll controller for chat and Craft (#18166)\" (#18184)\u201d on 2026-11-19: changes are passing review and being undone.",
@@ -755,6 +943,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "1ea8f44e736cfce0dd71f0502a3e561cb50467ee"
    },
+   "brief": {
+    "why": [
+     "24 Terraform files",
+     "21 infra changes by 9 people in 90 days"
+    ],
+    "now": [
+     "1 revert since late August",
+     "1,094 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
+   },
    "why": "24 Terraform files. 21 infrastructure commits by 9 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "1 revert merged since 25 August, for example \u201cRevert \"fix(db): consolidate dashboard schema migrations\"\u201d on 2026-09-15: changes are passing review and being undone.",
@@ -824,6 +1032,26 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "c60ce26e7224f716d371c303826aa536f48d5a7f"
+   },
+   "brief": {
+    "why": [
+     "6 ECS resources",
+     "1 infra changes by 1 person in 90 days"
+    ],
+    "now": [
+     "1 revert since late August"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
    },
    "why": "9 Terraform files with 6 ECS resources, and 0 workflows that run Terraform. 1 infrastructure commits by 1 person since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
@@ -910,6 +1138,27 @@
     "logReadAt": "2026-12-03",
     "headSha": "90ac2174c1754ee41328a0d707cc0d909ecedc99"
    },
+   "brief": {
+    "why": [
+     "3 ECS resources",
+     "1 Terraform workflow in CI",
+     "2 infra changes by 2 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "35 Terraform files with 3 ECS resources, and 1 workflow that run Terraform. 2 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "No dated trigger found in the repository. Lower priority until one appears."
@@ -991,6 +1240,25 @@
     "logReadAt": "2026-12-03",
     "headSha": "7ea4d468893138d6ae45cfa75564a6c16b771eae"
    },
+   "brief": {
+    "why": [
+     "4 ECS resources",
+     "Infra rarely changes"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Head of engineering or CTO",
+     "Security reviewer"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "7 Terraform files with 4 ECS resources, and 0 workflows that run Terraform. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk.",
    "whyNow": [
     "No dated trigger found in the repository. Lower priority until one appears."
@@ -1068,6 +1336,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "25fcd63e11f5b0e4039d10d0f62dc47565632ded"
    },
+   "brief": {
+    "why": [
+     "1 EKS resources",
+     "Infra rarely changes"
+    ],
+    "now": [
+     "6 reverts since late August",
+     "5,450 commits in 90 days"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
+   },
    "why": "9 Terraform files with 1 EKS resources. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
     "6 reverts merged since 25 August, for example \u201crevert: restore the request path on the fetch analytics event (#33143)\u201d on 2026-11-21: changes are passing review and being undone.",
@@ -1142,6 +1430,24 @@
     "logReadAt": "2026-12-03",
     "headSha": "d9bd56ebeb9199d3e4d58f8d70d13209bdb2d5ea"
    },
+   "brief": {
+    "why": [
+     "21 Terraform files",
+     "Infra rarely changes"
+    ],
+    "now": [
+     "2 reverts since late August"
+    ],
+    "who": [
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "21 Terraform files. Infrastructure changes are rare here, so the case rests on application review, not on deployment risk.",
    "whyNow": [
     "2 reverts merged since 25 August, for example \u201cRevert \"Revert \"Use Feuer Disk-Cache (#6962)\" (#7045)\" (#7053)\u201d on 2026-11-24: changes are passing review and being undone."
@@ -1207,6 +1513,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "df55049a61115c6ac544357d39eda0e87f6f1c07"
    },
+   "brief": {
+    "why": [
+     "17 Terraform files",
+     "1 Terraform workflow in CI",
+     "6 infra changes by 2 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "17 Terraform files. 6 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "No dated trigger found in the repository. Lower priority until one appears."
@@ -1270,6 +1596,25 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "77770f0ddc0d4e8be33024b34ec78cc6c47f49b3"
+   },
+   "brief": {
+    "why": [
+     "14 EKS resources",
+     "11 infra changes by 6 people in 90 days"
+    ],
+    "now": [
+     "1 revert since late August"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "111 Terraform files with 14 EKS resources. 11 infrastructure commits by 6 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
@@ -1339,6 +1684,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "ee7e8e715de7ee9f1a0d565334a476c85aaff31f"
    },
+   "brief": {
+    "why": [
+     "469 Terraform files",
+     "1 Terraform workflow in CI",
+     "3 infra changes by 2 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "469 Terraform files. 3 infrastructure commits by 2 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running.",
    "whyNow": [
     "No dated trigger found in the repository. Lower priority until one appears."
@@ -1403,6 +1768,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "ed94c1446bfdf420ac710073a3aec842edcbbc2e"
    },
+   "brief": {
+    "why": [
+     "3 EKS resources",
+     "1 Terraform workflow in CI",
+     "15 infra changes by 8 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
+   },
    "why": "21 Terraform files with 3 EKS resources. 15 infrastructure commits by 8 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
     "Infrastructure is changing fast: 15 human-authored commits since 25 August."
@@ -1466,6 +1851,26 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "808c2b71af5a471b068c15af3c3df1b52eae0727"
+   },
+   "brief": {
+    "why": [
+     "8 EKS resources",
+     "2 Terraform workflows in CI",
+     "11 infra changes by 3 people in 90 days"
+    ],
+    "now": [
+     "1 revert since late August"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "301 Terraform files with 8 EKS resources. 11 infrastructure commits by 3 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
@@ -1535,6 +1940,26 @@
     "logReadAt": "2026-12-03",
     "headSha": "db5cfdcf6a248d6869e53c4ca973f62c8023f496"
    },
+   "brief": {
+    "why": [
+     "6 EKS resources",
+     "2 Terraform workflows in CI",
+     "8 infra changes by 4 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on a recent merged change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Team ($750 a month), list price"
+    ]
+   },
    "why": "79 Terraform files with 6 EKS resources. 8 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [
     "No dated trigger found in the repository. Lower priority until one appears."
@@ -1595,6 +2020,26 @@
     "scannedAt": "2026-11-29",
     "logReadAt": "2026-12-03",
     "headSha": "aa87efb0eb7e4c848056f5adbbc670fedfdea2b0"
+   },
+   "brief": {
+    "why": [
+     "2 EKS resources",
+     "4 Terraform workflows in CI",
+     "6 infra changes by 4 people in 90 days"
+    ],
+    "now": [
+     "No dated trigger"
+    ],
+    "who": [
+     "Infrastructure owner",
+     "Head of engineering or CTO"
+    ],
+    "show": "Run Proofline on their latest infra change, in our fork.",
+    "convert": [
+     "Free month, one repository",
+     "Three written criteria",
+     "Starter ($150 a month), list price"
+    ]
    },
    "why": "252 Terraform files with 2 EKS resources. 6 infrastructure commits by 4 people since 25 August (bots excluded): each one is approved by someone who cannot see what is running. Honest limit: on EKS, Proofline can offer exact-commit code review only until cluster workloads are read.",
    "whyNow": [

@@ -81,9 +81,7 @@ export function Frame({ stage, title, purpose, action, children }: { stage: stri
     <>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <p className="mono text-[10.5px] uppercase tracking-[0.08em] text-muted">{stage}</p>
-          <h1 className="mt-0.5 text-[24px] leading-tight">{title}</h1>
-          <p className="mt-0.5 text-[13.5px] text-muted">{purpose}</p>
+          <h1 className="text-[20px] font-medium leading-tight" title={purpose} data-stage={stage}>{title}</h1>
         </div>
         {action && <div className="no-print flex flex-wrap items-center gap-2">{action}</div>}
       </header>

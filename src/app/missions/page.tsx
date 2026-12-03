@@ -108,7 +108,7 @@ export default function Missions() {
                 <td className="px-4 py-2 text-right"><Btn small disabled={Boolean(busy)} onClick={() => void scan(p.repo)}>{busy === p.repo ? "Reading…" : "Build mission"}</Btn></td>
               </tr>))}</tbody>
           </table></div>
-          <p className="border-t border-line px-4 py-2 text-[11.5px] text-muted">Counts are from the dataset read on 29 November 2026. Building a mission reads the repository again, live. Terraform volume is not intent to buy.</p>
+          <p className="border-t border-line px-4 py-2 text-[11.5px] text-muted">Read 29 November 2026.</p>
         </Card>)}
 
       <Drawer open={open} onClose={() => setOpen(false)} title="Enter a mission by hand" kicker="For a company with no public repository">

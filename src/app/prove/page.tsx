@@ -1,5 +1,5 @@
 "use client";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import data from "../../../data/benchmark/benchmark.json";
 import audit from "../../../data/benchmark/audit.json";
@@ -29,6 +29,7 @@ function Inner() {
   const sp = useSearchParams();
   const id = sp.get("case"), method = sp.get("method") === "1";
   const cur = data.cases.find((c) => c.id === id);
+  const [tab, setTab] = useState("Result");
   const tested = data.reviewers.filter((r) => r.status === "tested"), untested = data.reviewers.filter((r) => r.status !== "tested");
   const cell = (caseId: string, reviewer: string) => { const r = results.find((x) => x.caseId === caseId && x.reviewer === reviewer); return !r || r.outcome === "none" ? <span className="text-fg3">No review</span> : <span title={r.note}><span className={`inline-flex items-center gap-1.5 ${r.outcome === "hit" ? "font-medium text-ok" : "text-fg2"}`}><span className={`h-1.5 w-1.5 rounded-full ${r.outcome === "hit" ? "bg-ok" : "bg-fg3"}`} />{r.outcome === "hit" ? "Found" : "Missed"}</span></span>; };
   return (
@@ -44,7 +45,7 @@ function Inner() {
           <div className="mt-4 overflow-x-auto rounded-[10px] ring-1 ring-line">
             <table className="w-full text-[13px]">
               <thead><tr className="text-left text-[11.5px] text-fg3"><th className="px-4 py-2.5 font-normal">Bug</th>{tested.map((r) => <th key={r.id} className="px-3 py-2.5 font-normal">{r.name}</th>)}</tr></thead>
-              <tbody>{data.cases.map((c) => <tr key={c.id} className="cursor-pointer border-t border-line hover:bg-hover" onClick={() => router.replace(`/prove?case=${c.id}`)}>
+              <tbody>{data.cases.map((c) => <tr key={c.id} className="cursor-pointer border-t border-line hover:bg-hover" onClick={() => { setTab("Result"); router.replace(`/prove?case=${c.id}`); }}>
                 <td className="px-4 py-2.5"><button className="text-left" aria-label={c.id}><span className="font-[450]">{c.short}</span><span className="ml-2 text-[11.5px] text-fg3">{c.repo.split("/")[1]} #{c.introducing.pr}</span></button></td>
                 {tested.map((r) => <td key={r.id} className="whitespace-nowrap px-3 py-2.5 text-[12.5px]">{cell(c.id, r.id)}</td>)}</tr>)}</tbody>
             </table>
@@ -63,17 +64,23 @@ function Inner() {
           <h3 className="mt-4 text-[12px] text-fg3">Reviewer status</h3><ul className="mt-1 space-y-2">{data.reviewers.map((r) => <li key={r.id}><span className="font-[450]">{r.name}</span> <span className="text-fg3">· {r.status}</span><span className="block text-[12.5px] text-fg2">{r.why}. <A href={r.source}>{r.access}</A></span></li>)}</ul>
         </Side>)}
       {cur && (
-        <Side title={cur.defect} kicker={<>{cur.repo} · validated {cur.validated}</>} onClose={() => router.replace("/prove")}
+        <Side title={cur.short} kicker={<>{cur.repo} #{cur.introducing.pr}</>} onClose={() => router.replace("/prove")}
           actions={<><a className={sideBtn} href={gh(cur.repo, cur.introducing.pr)} target="_blank" rel="noreferrer noopener"><I.external size={12} />Change #{cur.introducing.pr}</a><a className={sideBtn} href={gh(cur.repo, cur.fix.pr)} target="_blank" rel="noreferrer noopener"><I.check size={12} />Fix #{cur.fix.pr}</a></>}>
-          <h3 className="text-[12px] text-fg3">The change under review</h3><p className="mt-1">{cur.introducing.title} <span className="text-fg3">· merged {cur.introducing.date} · {cur.introducing.commit}</span></p>
-          <h3 className="mt-4 text-[12px] text-fg3">How it was validated</h3><p className="mt-1 leading-relaxed">{cur.validation}</p><p className="mt-1 text-fg2">Fixed by the maintainers on {cur.fix.date} in {cur.fix.commit}.</p>
-          <h3 className="mt-4 text-[12px] text-fg3">Test pull request</h3><p className="mt-1"><A href={cur.pullRequest}>{cur.pullRequest.replace("https://github.com/", "")}</A> <span className="mono text-[11.5px] text-fg3">{cur.branches.base} → {cur.branches.head}</span></p>
-          <h3 className="mt-4 text-[12px] text-fg3">Reproduce</h3><pre className="mono mt-1 overflow-x-auto whitespace-pre-wrap rounded-[6px] bg-raised p-2.5 text-[11px] leading-relaxed text-fg2">{cur.reproduce}</pre>
-          <h3 className="mt-4 text-[12px] text-fg3">Results</h3>
-          {results.filter((r) => r.caseId === cur.id).length === 0 ? <p className="mt-1 text-fg2">None. No reviewer has been run on this case.</p> : <ul className="mt-1 space-y-2">{results.filter((r) => r.caseId === cur.id).map((r) => <li key={r.reviewer}><span className="font-[450]">{data.reviewers.find((x) => x.id === r.reviewer)?.name}</span>: {r.outcome === "none" ? "no review posted" : r.outcome === "hit" ? "found the known defect" : "missed the known defect"}{r.outcome !== "none" && <span className="text-fg2"> · {r.findings} inline findings, {r.duplicates} duplicated · {r.ranAt.slice(0, 16).replace("T", " ")} UTC</span>} · <A href={r.raw}>{r.outcome === "hit" ? "the finding" : "raw output"}</A>{r.note && <span className="mt-0.5 block text-[12.5px] text-fg2">{r.note}</span>}</li>)}</ul>}
-          <h3 className="mt-4 text-[12px] text-fg3">Every finding on this case · AI-assisted verdicts</h3>
-          <ul className="mt-1 divide-y divide-line">{audit.items.filter((x) => x.case === cur.id).map((x) => <li key={x.id} className="py-2"><p className="flex flex-wrap items-baseline gap-x-2"><span className={`text-[11.5px] font-medium uppercase tracking-wide ${VTONE[x.verdict]}`}>{x.verdict}</span><span className="text-[11.5px] text-fg3">{x.reviewer === "proofline" ? "Proofline" : "CodeRabbit"}{x.sharedWith ? " · raised by both" : ""}</span></p><p className="mt-0.5"><A href={x.url}>{x.title}</A></p><p className="mt-0.5 text-[12.5px] text-fg2">{x.reason}</p></li>)}</ul>
-          <h3 className="mt-4 text-[12px] text-fg3">Scoring</h3><ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12.5px] text-fg2">{data.scoring.map((s) => <li key={s}>{s}</li>)}</ul>
+          <div role="tablist" aria-label="Sections" className="-mt-1 mb-3 flex gap-1">{["Result", "Findings", "Reproduce"].map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-7 rounded-[6px] px-2.5 text-[12.5px] ${tab === t ? "bg-active text-fg" : "text-fg2 hover:bg-hover"}`}>{t}{t === "Findings" ? ` · ${audit.items.filter((x) => x.case === cur.id).length}` : ""}</button>)}</div>
+          {tab === "Result" && <>
+            <p className="leading-relaxed">{cur.defect}</p>
+            <ul className="mt-3 divide-y divide-line rounded-[8px] ring-1 ring-line">{results.filter((r) => r.caseId === cur.id).map((r) => <li key={r.reviewer} className="flex items-center gap-2 px-3 py-2"><span className="w-[92px] font-[450]">{data.reviewers.find((x) => x.id === r.reviewer)?.name}</span><span className={r.outcome === "hit" ? "font-medium text-ok" : "text-fg2"}>{r.outcome === "hit" ? "Found" : "Missed"}</span><span className="text-[12px] text-fg3">{r.findings} {r.findings === 1 ? "finding" : "findings"}</span><span className="ml-auto text-[12.5px]"><A href={r.raw}>{r.outcome === "hit" ? "The finding" : "Raw output"}</A></span></li>)}</ul>
+            <p className="mt-3 text-[12px] text-fg3">Merged {cur.introducing.date} · fixed by the maintainers {cur.fix.date} · validated {cur.validated}</p>
+          </>}
+          {tab === "Findings" && <>
+            <p className="text-[12px] text-warn">AI-assisted verdicts. Not confirmed by a human engineer.</p>
+            <ul className="mt-2 divide-y divide-line">{audit.items.filter((x) => x.case === cur.id).map((x) => <li key={x.id} className="py-2"><details><summary className="flex cursor-pointer list-none items-baseline gap-2"><span className={`w-[78px] shrink-0 text-[11px] font-medium uppercase tracking-wide ${VTONE[x.verdict]}`}>{x.verdict}</span><span className="min-w-0 flex-1">{x.title}</span><span className="shrink-0 text-[11.5px] text-fg3">{x.reviewer === "proofline" ? "PL" : "CR"}</span></summary><p className="mt-1 pl-[86px] text-[12.5px] text-fg2">{x.reason} <A href={x.url}>Open</A></p></details></li>)}</ul>
+          </>}
+          {tab === "Reproduce" && <>
+            <p><A href={cur.pullRequest}>{cur.pullRequest.replace("https://github.com/", "")}</A></p>
+            <pre className="mono mt-2 overflow-x-auto whitespace-pre-wrap rounded-[6px] bg-raised p-2.5 text-[11px] leading-relaxed text-fg2">{cur.reproduce}</pre>
+            <p className="mt-3 text-[12.5px] leading-relaxed text-fg2">{cur.validation}</p>
+          </>}
         </Side>)}
     </div>
   );

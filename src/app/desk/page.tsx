@@ -90,7 +90,7 @@ function Desk() {
         <Card title="Return calculator" action={<span>the customer&apos;s figures only</span>}>
           <div className="grid gap-x-5 gap-y-2.5 sm:grid-cols-2">{ROI_FIELDS.map(([k, l, max, step]) => <Slide key={`${d.id}-${k}`} id={k} label={l} max={max} step={step} value={d.roi[k]} onCommit={(v) => patch({ roi: { ...d.roi, [k]: v } }, "Figure recorded")} />)}
             <div className="self-end"><label htmlFor="rs" className={lab}>Who gave these figures</label><input id="rs" className={field} placeholder="No customer figures yet" defaultValue={d.roiSource} key={d.id} onBlur={(e) => e.target.value !== d.roiSource && patch({ roiSource: e.target.value })} /></div></div>
-          {!hasInputs ? <p className="mt-4 rounded-[8px] border border-dashed border-line px-3 py-3 text-[13px] text-muted">No figures entered. It stays empty until the customer supplies them; no industry averages.</p> : (
+          {!hasInputs ? <p className="mt-4 rounded-[8px] border border-dashed border-line px-3 py-3 text-[13px] text-muted">No figures entered yet.</p> : (
             <div className="mt-4 space-y-2.5">{bars.map(([label, v, tone]) => <div key={label}><div className="flex justify-between text-[12.5px]"><span>{label}</span><span className="num font-medium">{usd(v)}</span></div><div className="mt-1 h-2.5 rounded-full bg-quiet"><div className={`h-2.5 rounded-full ${tone}`} style={{ width: `${Math.max(1, (v / scale) * 100)}%`, transition: "width 200ms ease-out" }} /></div></div>)}
               <p className="num mono text-[11px] text-muted">{Math.round(r.incidentHours).toLocaleString("en-US")} h on incidents · {Math.round(r.delayHours).toLocaleString("en-US")} h on delays · arithmetic, not a promise of savings</p></div>)}
         </Card>
@@ -117,7 +117,7 @@ function Desk() {
         <form className="no-print flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = e.currentTarget.elements.namedItem("co") as HTMLInputElement; if (!t.value.trim()) return; void mutate({ type: "sub.add", collection: "deals", id: d.id, list: "objections", item: { id: uid("o"), text: t.value.trim(), answer: "" } }, "Objection recorded"); t.value = ""; }}><input name="co" aria-label="New commercial objection" className={field} placeholder="As they said it" /><Btn type="submit">Add</Btn></form>
       </Drawer>
       <Drawer open={drawer === "proposal"} onClose={() => setDrawer(null)} title="Proposal" kicker={m.company} wide>
-        {d.approval !== "approved" && <Note tone="risk">Draft. It cannot go to the customer until founder approval is recorded, and this application has no way to send it.</Note>}
+        {d.approval !== "approved" && <Note tone="risk">Draft. Needs founder approval. Cannot be sent from here.</Note>}
         <div className="no-print flex gap-1.5"><Copy text={doc} /><Download text={doc} name={`proposal-${d.id}.md`} /></div>
         <Doc text={doc} />
       </Drawer>

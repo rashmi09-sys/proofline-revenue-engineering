@@ -64,7 +64,7 @@ function Loop() {
           </svg>
         </div>
         <ul className="divide-y divide-line md:hidden">{ranked.map(({ c, items }) => <li key={c.id}><button onClick={() => pick(c.id)} className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left"><span className="min-w-0"><span className="block text-[13px] font-medium leading-snug">{c.title}</span><Pill tone={c.impact.startsWith("blocks") ? "risk" : "plain"}>{c.impact}</Pill></span><span className="num font-display text-[17px] font-semibold">{items.length}</span></button></li>)}</ul>
-        <p className="border-t border-line px-4 py-2 text-[11.5px] text-muted">Line weight is the count of evidence. Click a priority for its evidence and the issue written for engineering.</p>
+        <p className="border-t border-line px-4 py-2 text-[11.5px] text-muted">Click a priority for its evidence.</p>
       </Card>
 
       <Drawer open={drawer === "cluster" && Boolean(cur)} onClose={() => setDrawer(null)} title={cur?.c.title ?? ""} kicker={`${cur?.items.length ?? 0} evidence · ${new Set(cur?.items.map((i) => i.source)).size} source${new Set(cur?.items.map((i) => i.source)).size === 1 ? "" : "s"}`} wide>
